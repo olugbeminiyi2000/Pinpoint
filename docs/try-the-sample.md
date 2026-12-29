@@ -43,7 +43,7 @@ The first start builds Pinpoint's parts the shop uses, then the shop runs at `ht
 
 **5. Comment.** Open `http://localhost:3461/?pp=1`. A blue round button appears in the bottom right corner. Press it: comment mode is on. Move over the page; the part under the pointer is outlined. Click a part to choose it, right-click to choose what the comment is (Change, Bug, Question or Note), write it and press **Send**. Pinpoint says `Sent as SAMPLE-1`.
 
-**6. Read it.** Open `http://localhost:3475/inbox/` and the project **Fernleaf Goods (sample app)**: the comment is there with its close-up, the whole screen, the page, and the file and line of the part you chose.
+**6. Read it.** Open `http://localhost:3475/inbox/` and the project **Fernleaf Goods (sample app)**: the comment is there. Click it: it opens with the whole screen, the close-up and the page, and its **Code** tab shows the file and line of the part you chose.
 
 **7. Hand it to an agent.** In a third terminal, in `pinpoint/apps/sample`:
 

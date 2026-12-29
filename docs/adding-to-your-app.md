@@ -149,7 +149,7 @@ npm run dev:pinpoint
 
 **13. Comment.** Press the blue button: the bar opens and comment mode is on. Move over the page; the part under the pointer is outlined. Click it to choose it, then right-click and choose what the comment is: Change, Bug, Question or Note. Write it and press **Send**. Pinpoint says `Sent as SHOP-1`.
 
-**14. Read it.** In the inbox, open your project: the comment is there with its close-up, the whole screen, the page, and the file and line of the part you chose.
+**14. Read it.** In the inbox, open your project: the comment is there. Click it: it opens with the whole screen, the close-up and the page, and its **Code** tab shows the file and line of the part you chose.
 
 ## Part 4: hand comments to a coding agent
 

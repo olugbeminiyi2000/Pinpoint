@@ -2599,3 +2599,17 @@ Kinds:
 - **Tests:** lint clean; every package.json still reads; the site built (113 pages), every link checked.
 - **Affects:** README.md; docs/adding-to-your-app.md, try-the-sample.md; package.json, packages/*/package.json; site/astro.config.mjs
 - **Decided by:** the user (the address, a badge); the text badge, by me
+
+## D-202: The newcomer run of the sample shop and team pages
+
+- **Date:** 29 Dec 2026
+- **Kind:** Check and docs (M6)
+- **Done:** In a fresh Docker container (Playwright 1.65.2 image, Node.js 26, npm 11.21), Pinpoint cloned from its public GitHub repository and both pages followed step by step with their macOS and Linux commands, each promise checked in a browser in the container: "Try it on the sample shop" (install 90 s, the widget built, the server's three start lines as written, the shop at 3461, the blue round button bottom right, comment mode, outline, the four kinds, "Sent as SAMPLE-1", the project and comment in the inbox, `pull SAMPLE-1` with brief and pictures) and "A team server on your computer" (setup code, first Owner, a Developer invited and joined in another browser, the shop pointed at 3476, Sign in from the widget through the sign-in window, the comment under the Owner's name and seen by the second person, an agent key made and used by `pull --server`, back to local with `team-try.db` kept).
+- **Fixed in the pages:**
+  - The file and line are on the comment's **Code** tab, not on its first view (try-the-sample step 6, Quickstart step 14).
+  - People and Keys are reached by **Manage** on the project; the steps now name every button (team step 3 and 6).
+  - Team step 6 had only the PowerShell command; it now has the macOS and Linux one.
+- **Found, not fixed:** npm 11 warns that the install scripts of `better-sqlite3` and `esbuild` are "not yet covered by allowScripts", and still runs them. A newer npm may refuse them, and SQLite would then not load. Kept for the house-keeping pass, with a check on npm 12 (that check was stopped when Docker's engine stopped answering during it).
+- **Not run:** the PowerShell commands (the container runs Linux); the hosted pages, which need the user's own accounts.
+- **Affects:** docs/try-the-sample.md, team-on-your-computer.md, adding-to-your-app.md
+- **Decided by:** the user (the newcomer run in Docker); the fixes, by me

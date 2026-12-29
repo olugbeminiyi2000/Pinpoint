@@ -24,7 +24,7 @@ Its first start prints a one-time **setup code**.
 
 **2. Become the first Owner.** Open `http://localhost:3476/inbox/setup`, enter the setup code, your name, email and a password.
 
-**3. Invite a second person.** In the inbox, open **People**, invite someone as a Developer, and open the invitation's link in a private window to join as them. Each role can do different things:
+**3. Invite a second person.** In the inbox, press **Manage** on the project, open **People** and press **Invite someone**. Choose **Developer** under **Joins as**, press **Make the link** and copy it. Open the link in a private window and join as the second person, with a name, an email and a password of their own. Each role can do different things:
 
 | Can | Reviewer | Developer | Admin |
 |---|---|---|---|
@@ -53,11 +53,17 @@ Your own app finds its server the same way: the `server` address in its `instrum
 
 **5. Sign in and comment.** Open `http://localhost:3461/?pp=1`, press **Sign in**, sign in in the window that opens, and send a comment: it is made under your name. In the private window, sign in as the second person and see it from their side: pass comments on, tag each other with `@`, claim and mark fixed.
 
-**6. Give an agent a key.** On a team server the `pinpoint` command needs a key. In the inbox, open the project's **Keys** page and make an agent key; then, in `pinpoint/apps/sample`, give it and the server's address. In PowerShell:
+**6. Give an agent a key.** On a team server the `pinpoint` command needs a key. In the inbox, press **Manage** on the project, open **Keys**, press **Make a key**, give it a name and press **Make the key**. Copy the key now: it is shown only once. Then, in `pinpoint/apps/sample`, give it and the server's address. In PowerShell:
 
 ```
 $env:PINPOINT_KEY="<the key>"
 node ../../packages/cli/bin/pinpoint.mjs pull --server http://localhost:3476
+```
+
+On macOS and Linux:
+
+```
+PINPOINT_KEY="<the key>" node ../../packages/cli/bin/pinpoint.mjs pull --server http://localhost:3476
 ```
 
 What the agent does then shows in threads as your agent's.

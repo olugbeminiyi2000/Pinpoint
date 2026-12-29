@@ -4,7 +4,7 @@
 // request coming from one of the project's own addresses (11.5), so a token copied to another site
 // does nothing there. It acts as its person, with what they hold on the project today, never
 // managing who may do what: the widget only reads the project and sends comments.
-import { PERMISSIONS, WIDGET_TOKEN_PATTERN } from "@pinpoint/shared";
+import { PERMISSIONS, WIDGET_TOKEN_PATTERN } from "@pinpointjs/shared";
 import { EVERYTHING, keyHolds, type Held } from "../access/permissions";
 import type { AccountRecord, Store } from "../store/store";
 import { tokenHash } from "./tokens";

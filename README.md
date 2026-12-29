@@ -25,7 +25,7 @@ You need Node.js 20.12 or later and Git. Get Pinpoint once:
 git clone https://github.com/olugbeminiyi2000/Pinpoint.git pinpoint
 cd pinpoint
 npm install
-npm run build -w @pinpoint/widget
+npm run build -w @pinpointjs/widget
 ```
 
 Then start each side in a terminal of its own. First Pinpoint's server, in `pinpoint`, keeping comments in a SQLite file. On macOS and Linux:

@@ -5,8 +5,8 @@
 // Pinpoint's blue and the computer's choice. "Colour the page too" (D-183) tints every background,
 // border and word with the colour's hue, never less readable than Pinpoint's own. Nothing changes
 // until Save.
-import { DEFAULT_ACCENT, HEX_COLOUR, READABLE, readableAccent, tintColours, type ThemeAccent } from "@pinpoint/shared/appearance";
-import type { Appearance } from "@pinpoint/shared/account";
+import { DEFAULT_ACCENT, HEX_COLOUR, READABLE, readableAccent, tintColours, type ThemeAccent } from "@pinpointjs/shared/appearance";
+import type { Appearance } from "@pinpointjs/shared/account";
 import { Check, ExternalLink, RotateCcw } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { messageOf } from "../lib/api";

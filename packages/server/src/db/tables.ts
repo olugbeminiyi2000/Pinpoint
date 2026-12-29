@@ -8,7 +8,7 @@
 // M1 has the tables a local comment needs; M3 step 1 adds sign-in (sessions, password resets), step 2
 // roles, memberships and the record of changes, step 3 invites, step 4 keys, step 5 widget tokens,
 // step 7 builds and pieces (manifests from CI), step 8 deploys, step 9 limits.
-import type { AppContext, Anchor, CHANGE_KINDS, CodeLocation, CommentKind, CommentStatus, EnvironmentName, ErrorRecord, PageName, PictureKind, PieceElement, RequestRecord, StepRecord, Viewport } from "@pinpoint/shared";
+import type { AppContext, Anchor, CHANGE_KINDS, CodeLocation, CommentKind, CommentStatus, EnvironmentName, ErrorRecord, PageName, PictureKind, PieceElement, RequestRecord, StepRecord, Viewport } from "@pinpointjs/shared";
 import type { ColumnType, Generated, Selectable } from "kysely";
 
 // A JSON document: read as its shape, written as JSON text (the store's accent turns it into text).

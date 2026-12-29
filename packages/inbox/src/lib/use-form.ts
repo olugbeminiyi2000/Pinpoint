@@ -1,5 +1,5 @@
 // A form's values and what is wrong with them, checked with the same schema the server checks
-// (@pinpoint/shared), so a person sees the server's own words before anything is sent. A field is
+// (@pinpointjs/shared), so a person sees the server's own words before anything is sent. A field is
 // checked once it is left or the form is sent, then again as it is typed in.
 import { useState } from "react";
 import type * as z from "zod/mini";

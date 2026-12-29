@@ -2,7 +2,7 @@
 // and, within the four limits, inviting someone, changing a role (saved as it is chosen) and
 // removing someone, or signing them out of the widget on the app's pages (step 5). The server says
 // what this person may do to whom, so only that is offered.
-import { inviteMadeSchema, peopleSchema, widgetSignOutSchema, type InviteMade, type Member, type People } from "@pinpoint/shared/account";
+import { inviteMadeSchema, peopleSchema, widgetSignOutSchema, type InviteMade, type Member, type People } from "@pinpointjs/shared/account";
 import { Link2, LogOut, MailPlus, RefreshCw, Search, SearchX, ServerCrash, Trash2, UserMinus, UserPlus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { initials } from "../home/app-shell";

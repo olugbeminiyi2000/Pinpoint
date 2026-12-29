@@ -2,13 +2,13 @@
 // document, a ticket, a mock-up. Each says who added it and when. Anyone who may reply adds them,
 // up to the project's most; a link is only ever a link (opened in a new tab, never previewed), an
 // image is shrunk in the browser first and seen through a short-lived address, as pictures are.
-import { chosenCommentSchema, fileTicketSchema, uploadAddressSchema, type ChosenComment, type Extra } from "@pinpoint/shared/inbox";
+import { chosenCommentSchema, fileTicketSchema, uploadAddressSchema, type ChosenComment, type Extra } from "@pinpointjs/shared/inbox";
 import { ExternalLink, ImagePlus, Link2, Maximize2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { exactTime, timeAgo } from "../home/project-facts";
 import { messageOf, request, upload } from "../lib/api";
 import { NotAnImage, shrinkImage } from "../lib/shrink-image";
-import { addressWrong, linkText } from "@pinpoint/shared/extras";
+import { addressWrong, linkText } from "@pinpointjs/shared/extras";
 import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { Dialog, DialogFoot } from "../ui/dialog";

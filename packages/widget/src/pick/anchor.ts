@@ -1,6 +1,6 @@
 // Everything saved about a picked element so it can be found again later (design.md 7.2): several
 // clues, because any single one can break when the page changes.
-import type { Anchor, Rect, Words } from "@pinpoint/shared";
+import type { Anchor, Rect, Words } from "@pinpointjs/shared";
 import { readOwners } from "../chain/read-owners";
 import { readChain } from "../chain/read-chain";
 import { accessibleName, cutText, textOf } from "./plain-name";

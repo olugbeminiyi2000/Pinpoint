@@ -136,7 +136,7 @@ A review build writes its manifest to `.pinpoint/build/manifest.json` in the app
 
 - **Before it:** your source code and your normal build command. You add one wrapper to `next.config`:
   ```ts
-  import { withPinpoint } from "@pinpoint/build-plugin/next";
+  import { withPinpoint } from "@pinpointjs/build-plugin/next";
   export default withPinpoint(nextConfig, { project: "shop", sourceFolders: ["src"] });
   ```
   and build with `pinpoint-build next build` (or `pinpoint-build --dev next dev` for readable ids).

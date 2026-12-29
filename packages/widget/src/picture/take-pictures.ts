@@ -3,8 +3,8 @@
 // - the screen: the whole window, the picked part outlined, saved only when asked for.
 // Both are WebP at quality 0.8, at most 1600 px wide (PICTURE_MAX_WIDTH), as measured in the
 // pictures spike (D-029).
-import type { PictureKind } from "@pinpoint/shared";
-import { PICTURE_MAX_BYTES, PICTURE_MAX_HEIGHT, PICTURE_MAX_WIDTH } from "@pinpoint/shared/limits";
+import type { PictureKind } from "@pinpointjs/shared";
+import { PICTURE_MAX_BYTES, PICTURE_MAX_HEIGHT, PICTURE_MAX_WIDTH } from "@pinpointjs/shared/limits";
 import { captureScreen, screenDensity } from "./capture-screen";
 import { watchChanges } from "./watch-changes";
 

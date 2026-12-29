@@ -6,7 +6,7 @@
 // - A step that changed data (it was followed by a request other than a read) is never repeated
 //   (8.4, rule 6): the replay stops there, and it and the steps after it are listed for the person.
 // - A step whose part does not appear within a few seconds stops the replay the same way.
-import type { Anchor, StepRecord } from "@pinpoint/shared";
+import type { Anchor, StepRecord } from "@pinpointjs/shared";
 import { findElement, shown, tablePage, type Found } from "./find-element";
 
 export const STEP_WAIT_MS = 3000; // how long a step's part may take to appear (an app still loading)

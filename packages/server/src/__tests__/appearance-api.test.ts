@@ -5,8 +5,8 @@
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
-import { apiErrorSchema, authStateSchema, keyMadeSchema, projectAccessSchema, widgetTokenSchema, type Appearance } from "@pinpoint/shared";
-import { appearanceVariables } from "@pinpoint/shared/appearance";
+import { apiErrorSchema, authStateSchema, keyMadeSchema, projectAccessSchema, widgetTokenSchema, type Appearance } from "@pinpointjs/shared";
+import { appearanceVariables } from "@pinpointjs/shared/appearance";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { makeApp, type PinpointApp } from "../api/app";
 import { SESSION_COOKIE } from "../auth/auth-routes";

@@ -7,7 +7,7 @@
 // held busy so two claims meet at it) are set up through `arrange`, which each store writes in its
 // own terms. A test never reaches past these to a database itself; suite-is-neutral.test.ts checks
 // that.
-import type { CommentStatus } from "@pinpoint/shared";
+import type { CommentStatus } from "@pinpointjs/shared";
 import type { Store } from "../store/store";
 import { mongoUnderTest } from "./mongo-under-test";
 import { mssqlUnderTest } from "./mssql-under-test";

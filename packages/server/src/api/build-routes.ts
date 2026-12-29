@@ -10,7 +10,7 @@
 //
 // Both need `report`, the CI role's one permission (11.1, 11.6).
 import crypto from "node:crypto";
-import { anchorFileCodes, buildUploadSchema, manifestLocations, pieceSchema, sha256Schema, type BuildAnswer, type PieceAnswer } from "@pinpoint/shared";
+import { anchorFileCodes, buildUploadSchema, manifestLocations, pieceSchema, sha256Schema, type BuildAnswer, type PieceAnswer } from "@pinpointjs/shared";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { ProjectFrom, Router } from "../access/guard";

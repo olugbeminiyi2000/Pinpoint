@@ -33,7 +33,7 @@ npm install
 **2. Build the widget**, the part your app's pages load when Pinpoint is on. In `pinpoint`:
 
 ```
-npm run build -w @pinpoint/widget
+npm run build -w @pinpointjs/widget
 ```
 
 **3. Start the server.** In `pinpoint`. The quickest start keeps comments in a SQLite file, so nothing else is needed. In PowerShell:
@@ -78,7 +78,7 @@ npm run pack:host
 Its last lines say `In the host app's folder, as dev packages:`, then give the command to run, with the copies' full names. It looks like this one, but copy it from your terminal: the names change with each version of Pinpoint, and the paths are your own.
 
 ```
-npm install -D ".../pinpoint/packed/pinpoint-build-plugin-0.0.0-dev.ced31e1.tgz" ".../pinpoint/packed/pinpoint-loader-0.0.0-dev.ced31e1.tgz"
+npm install -D ".../pinpoint/packed/pinpointjs-build-plugin-0.0.0-dev.ced31e1.tgz" ".../pinpoint/packed/pinpointjs-loader-0.0.0-dev.ced31e1.tgz"
 ```
 
 Run it in `my-app`. They are dev packages: only the build and the dev server use them.
@@ -87,7 +87,7 @@ Run it in `my-app`. They are dev packages: only the build and the dev server use
 
 ```ts
 import type { NextConfig } from "next";
-import { withPinpoint } from "@pinpoint/build-plugin/next";
+import { withPinpoint } from "@pinpointjs/build-plugin/next";
 
 const nextConfig: NextConfig = {
   // your settings, as before
@@ -101,7 +101,7 @@ If the file exports a function (`export default function config(phase) {...}`), 
 **7. Start the loader.** In `my-app`, make the file `src/instrumentation-client.ts` (or `instrumentation-client.ts` beside `package.json` if your app has no `src` folder). Next runs it in the browser before the app's own code. If the file is there already, add these lines to it:
 
 ```ts
-import { startPinpoint } from "@pinpoint/loader";
+import { startPinpoint } from "@pinpointjs/loader";
 
 startPinpoint({
   project: "shop",

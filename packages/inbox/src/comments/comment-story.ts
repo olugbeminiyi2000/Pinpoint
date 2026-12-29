@@ -1,6 +1,6 @@
 // "What happened before" (D-149, as in Sentry): a comment's steps, requests and errors in one line
 // in time order, ending at the comment, so the moments before it read as a story.
-import type { ChosenComment } from "@pinpoint/shared/inbox";
+import type { ChosenComment } from "@pinpointjs/shared/inbox";
 
 export type StoryLine = { at: string; kind: "step" | "request" | "error" | "made"; words: string; detail: string | null; bad: boolean };
 

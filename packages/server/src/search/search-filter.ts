@@ -1,7 +1,7 @@
 // The search line of the inbox (13.2, D-149, D-151) as a store's list filter. Words become the
 // project's own words close to them; typed filters (status:, kind:, file:, page:, by:, #42) join
 // the filters given beside the line, so both must hold.
-import { closeWords, commentKindSchema, commentStatusSchema, foldWord, readSearch, type CommentKind, type CommentStatus } from "@pinpoint/shared";
+import { closeWords, commentKindSchema, commentStatusSchema, foldWord, readSearch, type CommentKind, type CommentStatus } from "@pinpointjs/shared";
 import type { CommentFilter, Store } from "../store/store";
 
 export type SearchResult = { filter: CommentFilter } | { nothing: true } | { refused: string };

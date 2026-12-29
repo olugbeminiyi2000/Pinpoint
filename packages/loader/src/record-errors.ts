@@ -1,6 +1,6 @@
 // Records the page's last errors (design.md 5.3): uncaught errors, promises nobody caught, and
 // what the app itself reports with console.error.
-import type { ErrorRecord } from "@pinpoint/shared";
+import type { ErrorRecord } from "@pinpointjs/shared";
 import { cut } from "./cut";
 import type { RingBuffer } from "./ring-buffer";
 

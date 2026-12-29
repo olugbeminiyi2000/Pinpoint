@@ -16,7 +16,7 @@
 // server needs a key: PINPOINT_KEY (M3 step 4).
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runGit } from "@pinpoint/line-map";
+import { runGit } from "@pinpointjs/line-map";
 import { parseArgs } from "node:util";
 import { ApiClient, DEFAULT_SERVER, PinpointError, type Fetch } from "./api-client";
 import { brief, changeStatus, fixed, projectOf, pull, pullOne, reply, type Context } from "./commands";

@@ -1,7 +1,7 @@
 // Which status changes a developer or an agent may make, from which statuses (design.md 12.1,
 // 12.2). Kept apart from every store, so the rules are written once whatever the database (D-076):
 // a store only moves a comment "from one of these, to this", in one step.
-import type { CommentKind, CommentStatus, Fix, StatusChange } from "@pinpoint/shared";
+import type { CommentKind, CommentStatus, Fix, StatusChange } from "@pinpointjs/shared";
 
 export type Move = {
   from: readonly CommentStatus[];

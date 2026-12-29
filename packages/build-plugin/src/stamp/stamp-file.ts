@@ -1,5 +1,5 @@
 import { transformAsync } from "@babel/core";
-import type { Piece } from "@pinpoint/shared";
+import type { Piece } from "@pinpointjs/shared";
 import { metadataOf, pinpointStampPlugin, type StampOptions } from "./plugin";
 
 // Stamps one source file and makes its piece. Used by the loader, on a cache miss.

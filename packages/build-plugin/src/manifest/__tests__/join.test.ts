@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { BuildManifest, Piece } from "@pinpoint/shared";
+import type { BuildManifest, Piece } from "@pinpointjs/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildPaths, type BuildPaths } from "../../build/paths";
 import { stampWithCache } from "../../cache/stamp-with-cache";

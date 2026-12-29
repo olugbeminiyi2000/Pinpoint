@@ -1,6 +1,6 @@
 import type { NodePath, PluginObj, PluginPass } from "@babel/core";
 import * as t from "@babel/types";
-import type { PieceElement } from "@pinpoint/shared";
+import type { PieceElement } from "@pinpointjs/shared";
 import { elementId } from "../ids/element-id";
 import { componentOf, stampKind } from "./classify";
 import { isClientFile, passUseIds, SERVER_CHAIN_ATTR, USE_ATTR, type ServerUsesReport } from "./server-uses";

@@ -10,7 +10,7 @@
 //    went out becomes live. A fix linked later whose commit is already out is live at once.
 //
 // Both need `report`, the CI role's one permission (11.1, 11.6).
-import { deployReportSchema, deployedEnvironmentSchema, type DeployAnswer, type DeployedEnvironment, type EnvironmentState } from "@pinpoint/shared";
+import { deployReportSchema, deployedEnvironmentSchema, type DeployAnswer, type DeployedEnvironment, type EnvironmentState } from "@pinpointjs/shared";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { ProjectFrom, Router } from "../access/guard";

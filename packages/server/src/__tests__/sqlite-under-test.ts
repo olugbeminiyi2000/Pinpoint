@@ -6,7 +6,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { CommentStatus } from "@pinpoint/shared";
+import type { CommentStatus } from "@pinpointjs/shared";
 import { sql } from "kysely";
 import { migrateUp } from "../db/connect";
 import { connectSqlite } from "../db/sqlite";

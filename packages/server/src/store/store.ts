@@ -21,8 +21,8 @@ import type {
   ProjectCard,
   ProjectLimits,
   ProjectSettings,
-} from "@pinpoint/shared";
-import type { Anchor, Appearance, DeployedEnvironment, Piece } from "@pinpoint/shared";
+} from "@pinpointjs/shared";
+import type { Anchor, Appearance, DeployedEnvironment, Piece } from "@pinpointjs/shared";
 import type { CommitPlan, CommitState, Move } from "../comment/status-rules";
 
 export type NewProject = {

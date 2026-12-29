@@ -3,7 +3,7 @@
 // signed in, coming back here), the person presses Sign in; the server makes a token for that project
 // and address, and this window hands it to the page that opened it, sent to that address only
 // (postMessage with that address as the target), then closes.
-import { WIDGET_TOKEN_MESSAGE, widgetTokenSchema, type SignedInPerson, type WidgetToken } from "@pinpoint/shared/account";
+import { WIDGET_TOKEN_MESSAGE, widgetTokenSchema, type SignedInPerson, type WidgetToken } from "@pinpointjs/shared/account";
 import { CircleCheck, LogIn, Unplug } from "lucide-react";
 import { useState } from "react";
 import { messageOf, request } from "../lib/api";

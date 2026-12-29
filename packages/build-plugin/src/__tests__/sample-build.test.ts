@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { BuildManifest, Piece } from "@pinpoint/shared";
+import type { BuildManifest, Piece } from "@pinpointjs/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 import { splitId } from "../ids/element-id";
 

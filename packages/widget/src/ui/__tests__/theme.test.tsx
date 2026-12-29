@@ -5,7 +5,7 @@
 import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PinpointHub } from "@pinpoint/loader";
+import type { PinpointHub } from "@pinpointjs/loader";
 import { COLOURS, WIDGET_CSS } from "../../isolation/styles";
 import { mountWidget } from "../../index";
 import type { ApiClient } from "../../send/api-client";

@@ -1,7 +1,7 @@
 // What list_comments answers: one short table, like the comments folder's index.md, with text
 // from outside in code marks (design.md 14.3, L-031).
-import { cell } from "@pinpoint/cli";
-import { STATUS_WORDS, type CommentSummary, type PageOf } from "@pinpoint/shared";
+import { cell } from "@pinpointjs/cli";
+import { STATUS_WORDS, type CommentSummary, type PageOf } from "@pinpointjs/shared";
 
 export function listText(page: PageOf<CommentSummary>): string {
   if (!page.items.length) return "No comments match.";

@@ -5,7 +5,7 @@
 // The server is a stand-in that keeps each comment's status as it is changed.
 import { cleanup, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ChosenComment, Status } from "@pinpoint/shared/inbox";
+import type { ChosenComment, Status } from "@pinpointjs/shared/inbox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../app/app";
 import { movesTo } from "../comments/comment-actions";

@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { withPinpoint } from "@pinpoint/build-plugin/next";
+import { withPinpoint } from "@pinpointjs/build-plugin/next";
 
 // The sample shop (D-038).
 const nextConfig: NextConfig = {

@@ -5,9 +5,9 @@
 // server's refusals and the CLI's plain messages reach the agent as they are.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { briefWithToday, changeStatus, fixed, PinpointError, projectOf, reply, type ApiClient, type Context } from "@pinpoint/cli";
-import { runGit, type Git } from "@pinpoint/line-map";
-import { commentKindSchema, commentStatusSchema, pictureKindSchema } from "@pinpoint/shared";
+import { briefWithToday, changeStatus, fixed, PinpointError, projectOf, reply, type ApiClient, type Context } from "@pinpointjs/cli";
+import { runGit, type Git } from "@pinpointjs/line-map";
+import { commentKindSchema, commentStatusSchema, pictureKindSchema } from "@pinpointjs/shared";
 import { z } from "zod";
 import { listText } from "./list-text";
 

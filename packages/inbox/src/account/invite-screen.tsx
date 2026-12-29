@@ -1,7 +1,7 @@
 // Opening an invite link (11.3, D-103). The link is read first, so a used or expired one says so at
 // once. Someone signed in joins with one press; someone new picks a name, email and password, joins
 // and is signed in. Someone with an account here who is signed out signs in first, and comes back.
-import { PASSWORD_MIN, inviteSchema, joinSchema, joinedSchema, type Invite, type SignedInPerson } from "@pinpoint/shared/account";
+import { PASSWORD_MIN, inviteSchema, joinSchema, joinedSchema, type Invite, type SignedInPerson } from "@pinpointjs/shared/account";
 import { House, Link2Off, LogIn, LogOut, UserPlus } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { exactTime } from "../home/project-facts";

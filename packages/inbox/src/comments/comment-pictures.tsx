@@ -1,7 +1,7 @@
 // A comment's pictures (rule 4: each is read through a short-lived address the server signs): the
 // whole screen with the part the comment is about drawn over it, where it was on the screen, and
 // the close-up. Pressing a picture shows it large.
-import { fileTicketSchema, SCREEN_LEFT_OUT, type ChosenComment } from "@pinpoint/shared/inbox";
+import { fileTicketSchema, SCREEN_LEFT_OUT, type ChosenComment } from "@pinpointjs/shared/inbox";
 import { ImageOff, Maximize2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { request } from "../lib/api";

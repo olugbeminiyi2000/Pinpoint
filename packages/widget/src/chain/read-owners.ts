@@ -8,7 +8,7 @@
 //
 // `_debugOwner` is not an official React API, like the fiber link itself (read-chain.ts). If it
 // changes, the chain is only left out: nothing else depends on it.
-import { OWNER_NAME_MAX, OWNERS_MAX } from "@pinpoint/shared/limits";
+import { OWNER_NAME_MAX, OWNERS_MAX } from "@pinpointjs/shared/limits";
 import { fiberOf } from "./read-chain";
 
 type Owner = { type?: unknown; name?: unknown; _debugOwner?: unknown; owner?: unknown };

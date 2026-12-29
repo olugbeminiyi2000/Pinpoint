@@ -9,7 +9,7 @@
 // inside the same transaction; "add unless it is there" and "add or change" go through
 // unlessThere and orUpdate, which say it in the database's own words.
 import { randomUUID } from "node:crypto";
-import { KEYS_PER_PERSON, PERMISSIONS, appearanceOut, pageGroupOf, type Appearance, type Change, type CodeLocation, type Comment, type CommentFacets, type CommentSummary, type DeployedEnvironment, type EnvironmentName, type Extra, type PageName, type PageOf, type Permission, type Picture, type Pin, type Pins, type Piece, type ProjectCard, type ProjectLimits, type ThreadEvent, type WaitingForFix } from "@pinpoint/shared";
+import { KEYS_PER_PERSON, PERMISSIONS, appearanceOut, pageGroupOf, type Appearance, type Change, type CodeLocation, type Comment, type CommentFacets, type CommentSummary, type DeployedEnvironment, type EnvironmentName, type Extra, type PageName, type PageOf, type Permission, type Picture, type Pin, type Pins, type Piece, type ProjectCard, type ProjectLimits, type ThreadEvent, type WaitingForFix } from "@pinpointjs/shared";
 import { sql, type Expression, type ExpressionBuilder, type Insertable, type Kysely, type SqlBool, type UpdateResult } from "kysely";
 import { DEFAULT_ROLES } from "../access/permissions";
 import { formatNumber, parseNumber } from "../comment/comment-number";

@@ -2,7 +2,7 @@
 // it before the route runs. Routes are added only through the router below, which keeps each
 // route's rule; a test reads every route the app has and fails when one has no rule, so a new
 // route cannot forget to ask.
-import type { Permission } from "@pinpoint/shared";
+import type { Permission } from "@pinpointjs/shared";
 import type { Context, Env, Hono, MiddlewareHandler, Next } from "hono";
 
 // What a route needs:

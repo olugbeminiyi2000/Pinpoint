@@ -13,8 +13,8 @@
 // number is not missed. It only reminds; nothing is changed by it.
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { Git } from "@pinpoint/line-map";
-import { readCommitWords, STATUS_WORDS, WAITING_FILES_MAX, type CommitLink, type WaitingAnswer } from "@pinpoint/shared";
+import type { Git } from "@pinpointjs/line-map";
+import { readCommitWords, STATUS_WORDS, WAITING_FILES_MAX, type CommitLink, type WaitingAnswer } from "@pinpointjs/shared";
 import { PinpointError, type ApiClient } from "./api-client";
 
 // Our lines are kept between two markers naming the project, so a repository holding two apps can

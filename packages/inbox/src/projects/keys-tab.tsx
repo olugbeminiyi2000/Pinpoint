@@ -2,7 +2,7 @@
 // and CI, sees when each was last used, and turns their own off; those with `keys` see everyone's
 // and may turn any off. A key is shown once, when made. The server says which roles a key may have,
 // so only those are offered.
-import { KEY_ENDS, KEY_MAX_DAYS, keyInputSchema, keyMadeSchema, keysSchema, type Key, type KeyMade, type Keys } from "@pinpoint/shared/account";
+import { KEY_ENDS, KEY_MAX_DAYS, keyInputSchema, keyMadeSchema, keysSchema, type Key, type KeyMade, type Keys } from "@pinpointjs/shared/account";
 import { KeyRound, PowerOff, RefreshCw, Search, SearchX, ServerCrash } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import * as z from "zod/mini";

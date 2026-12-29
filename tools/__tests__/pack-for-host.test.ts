@@ -42,7 +42,7 @@ describe("the copies made for host apps", () => {
   });
 
   it("are one tarball each for the build plugin and the loader, named with the commit", () => {
-    expect(made.map((m) => path.basename(m).replace(/-0\.0\.0-dev\.([0-9a-f]{7}(\.t\d{10})?|nogit)\.tgz$/, ""))).toEqual(["pinpoint-build-plugin", "pinpoint-loader"]);
+    expect(made.map((m) => path.basename(m).replace(/-0\.0\.0-dev\.([0-9a-f]{7}(\.t\d{10})?|nogit)\.tgz$/, ""))).toEqual(["pinpointjs-build-plugin", "pinpointjs-loader"]);
   });
 
   it("need nothing of Pinpoint's own, and hold every file they name", () => {
@@ -50,7 +50,7 @@ describe("the copies made for host apps", () => {
       const dir = unpacked(tarball);
       const manifest = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")) as Manifest;
       expect(manifest.private).toBeUndefined();
-      expect(Object.keys(manifest.dependencies ?? {}).filter((name) => name.startsWith("@pinpoint/"))).toEqual([]);
+      expect(Object.keys(manifest.dependencies ?? {}).filter((name) => name.startsWith("@pinpointjs/"))).toEqual([]);
       const named = [...Object.values(manifest.exports).flatMap((e) => (typeof e === "string" ? [e] : Object.values(e))), ...Object.values(manifest.bin ?? {})];
       for (const file of named) expect(fs.existsSync(path.join(dir, file)), `${manifest.name}: ${file}`).toBe(true);
       expect(files(dir).filter((f) => f.endsWith(".ts") && !f.endsWith(".d.ts"))).toEqual([]);

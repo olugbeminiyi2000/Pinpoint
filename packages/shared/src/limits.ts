@@ -1,5 +1,5 @@
 // The shared limits and fixed values, as plain constants with no zod: the loader and the widget
-// run in the reviewer's browser and import these from "@pinpoint/shared/limits", which keeps the
+// run in the reviewer's browser and import these from "@pinpointjs/shared/limits", which keeps the
 // schema library (about 440 KB) out of what the browser downloads. The schemas use the same values.
 
 // 7.3: characters saved before and after picked words.

@@ -73,8 +73,8 @@ From the source code, run the last two in `pinpoint/packages/server`: `node --im
 |---|---|
 | `npm run server` | Starts the server from the source code |
 | `npm run db:up`, `npm run db:down` | Starts and stops Pinpoint's own PostgreSQL in Docker, the default database |
-| `npm run build -w @pinpoint/widget` | Builds the widget, which the server hands to apps |
-| `npm run build -w @pinpoint/inbox` | Builds the inbox (the server also builds it when it starts) |
+| `npm run build -w @pinpointjs/widget` | Builds the widget, which the server hands to apps |
+| `npm run build -w @pinpointjs/inbox` | Builds the inbox (the server also builds it when it starts) |
 | `npm run pack:host` | Makes the package files an app outside Pinpoint's folder installs ([Quickstart](adding-to-your-app.md), step 5) |
 | `npm test`, `npm run lint`, `npm run typecheck` | Pinpoint's own tests and checks |
 | `npm run test:stores`, `npm run test:account`, `npm run test:e2e` | The tests on every database, on a real hosted account, and in a real browser |

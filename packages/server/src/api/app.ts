@@ -39,9 +39,9 @@ import {
   type ProjectAccess,
   type ProjectSettings,
   type UploadTicket,
-} from "@pinpoint/shared";
-import { appearanceVariables } from "@pinpoint/shared/appearance";
-import { PINS_MOST } from "@pinpoint/shared/rules";
+} from "@pinpointjs/shared";
+import { appearanceVariables } from "@pinpointjs/shared/appearance";
+import { PINS_MOST } from "@pinpointjs/shared/rules";
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { makeRouter, type RouteRule } from "../access/guard";
 import { EVERYTHING, LOCAL_AGENT, LOCAL_PERSON, whyNotAllowed, type ActorKind, type Held } from "../access/permissions";
@@ -289,7 +289,7 @@ export function makeApp(deps: AppDeps): PinpointApp {
   route.get("/inbox/*", INBOX_FILES, (c) => serveInbox(c, c.req.path.slice("/inbox/".length)));
   const serveInbox = async (c: Context, name: string) => {
     const file = await inboxFile(deps.inboxDir, name);
-    if (!file) return refuse(c, 404, "not_found", "The inbox is not built. Run \"npm run build -w @pinpoint/inbox\".");
+    if (!file) return refuse(c, 404, "not_found", "The inbox is not built. Run \"npm run build -w @pinpointjs/inbox\".");
     return c.body(new Uint8Array(file.bytes), 200, {
       "Content-Type": file.type,
       "Cache-Control": file.immutable ? "public, max-age=31536000, immutable" : "no-store",
@@ -309,7 +309,7 @@ export function makeApp(deps: AppDeps): PinpointApp {
     try {
       bytes = await fs.readFile(path.join(widgetDir, ...name.split("/")));
     } catch {
-      return refuse(c, 404, "not_found", "The widget is not built. Run \"npm run build -w @pinpoint/widget\".");
+      return refuse(c, 404, "not_found", "The widget is not built. Run \"npm run build -w @pinpointjs/widget\".");
     }
     return c.body(new Uint8Array(bytes), 200, {
       "Content-Type": type,

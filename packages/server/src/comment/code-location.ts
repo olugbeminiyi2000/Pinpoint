@@ -6,7 +6,7 @@
 //   comment's commit (4.6, M3 step 7).
 // - Otherwise (no commit, or that build not uploaded yet) the comment keeps its ids and says its
 //   places are not known yet ("none"); the build's upload places it later (build-routes.ts).
-import { anchorFileCodes, manifestLocations, readableLocations, type CodeLocation, type NewComment } from "@pinpoint/shared";
+import { anchorFileCodes, manifestLocations, readableLocations, type CodeLocation, type NewComment } from "@pinpointjs/shared";
 import type { Store } from "../store/store";
 
 export async function codeLocationOf(data: NewComment, project: { id: string; shared_folders: readonly string[] }, store: Store): Promise<CodeLocation> {

@@ -13,8 +13,8 @@
 //   count kept on their comment, raised by each new line, which also holds the comment.
 // - Time. Times are this server's clock, as the store alone writes them.
 import { randomUUID } from "node:crypto";
-import { KEYS_PER_PERSON, PERMISSIONS, appearanceOut, pageGroupOf, type Appearance, type Change, type CodeLocation, type Comment, type CommentFacets, type CommentKind, type CommentStatus, type CommentSummary, type DeployedEnvironment, type EnvironmentName, type Extra, type PageName, type PageOf, type Permission, type Picture, type Pin, type Pins, type Piece, type ProjectCard, type ProjectLimits, type ThreadEvent, type WaitingForFix } from "@pinpoint/shared";
-import { DEFAULT_COMMENT_MAX_CHARS, DEFAULT_COMMENTS_PER_DAY, DEFAULT_EXTRAS_MOST, DEFAULT_SPACE_LIMIT_BYTES } from "@pinpoint/shared/limits";
+import { KEYS_PER_PERSON, PERMISSIONS, appearanceOut, pageGroupOf, type Appearance, type Change, type CodeLocation, type Comment, type CommentFacets, type CommentKind, type CommentStatus, type CommentSummary, type DeployedEnvironment, type EnvironmentName, type Extra, type PageName, type PageOf, type Permission, type Picture, type Pin, type Pins, type Piece, type ProjectCard, type ProjectLimits, type ThreadEvent, type WaitingForFix } from "@pinpointjs/shared";
+import { DEFAULT_COMMENT_MAX_CHARS, DEFAULT_COMMENTS_PER_DAY, DEFAULT_EXTRAS_MOST, DEFAULT_SPACE_LIMIT_BYTES } from "@pinpointjs/shared/limits";
 import type { Selectable } from "kysely";
 import type { ClientSession, Collection, Db, Filter, MongoClient, WithId } from "mongodb";
 import { DEFAULT_ROLES } from "../access/permissions";

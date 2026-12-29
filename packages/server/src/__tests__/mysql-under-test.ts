@@ -7,7 +7,7 @@
 // own: its round runs on TiDB v8.5.3, the version TiDB Cloud Starter runs (port 4001, `npm run
 // db:tidb:up`). Only how waiting changes are counted differs: TiDB keeps its own list of them.
 import crypto from "node:crypto";
-import type { CommentStatus } from "@pinpoint/shared";
+import type { CommentStatus } from "@pinpointjs/shared";
 import { sql } from "kysely";
 import { inject } from "vitest";
 import { migrateUp } from "../db/connect";

@@ -1,6 +1,6 @@
 // Starts the Pinpoint server, or runs one of its commands on the server machine (design.md 11.6):
 //
-//   npm run start -w @pinpoint/server                  (the database first: npm run db:up)
+//   npm run start -w @pinpointjs/server                  (the database first: npm run db:up)
 //   PINPOINT_DATABASE_URL=sqlite:./pinpoint.db ...     on another database (store/open-store.ts)
 //   pinpoint-server reset-password ada@example.com     a one-time link to choose a new password
 //   pinpoint-server make-owner ada@example.com         make someone an Owner

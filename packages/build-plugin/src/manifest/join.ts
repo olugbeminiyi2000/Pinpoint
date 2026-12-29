@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { buildManifestSchema, pieceSchema, type BuildManifest, type Piece } from "@pinpoint/shared";
+import { buildManifestSchema, pieceSchema, type BuildManifest, type Piece } from "@pinpointjs/shared";
 import type { BuildPaths } from "../build/paths";
 import { stampWithCache } from "../cache/stamp-with-cache";
 import { writeFileAtomic } from "../fs/write-atomic";

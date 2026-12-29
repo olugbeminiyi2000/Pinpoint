@@ -20,7 +20,7 @@ A comment is far more useful with what led up to it: which requests drew the scr
 **Step 1: start before the app.** Your app starts the loader from the earliest place it has. In Next that is `instrumentation-client.ts`, which Next runs before the app's own code:
 
 ```ts
-import { startPinpoint } from "@pinpoint/loader";
+import { startPinpoint } from "@pinpointjs/loader";
 
 startPinpoint({
   project: "sample",

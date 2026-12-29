@@ -4,7 +4,7 @@
 // fetch and XMLHttpRequest are wrapped, not replaced: the wrapper calls the browser's own function
 // and hands back exactly what it gave, the same promise or the same object, so the app sees no
 // difference. The record is filled in when the answer arrives.
-import type { RequestRecord } from "@pinpoint/shared";
+import type { RequestRecord } from "@pinpointjs/shared";
 import type { RingBuffer } from "./ring-buffer";
 
 export type OnRequest = (method: string) => void;

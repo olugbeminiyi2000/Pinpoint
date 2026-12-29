@@ -2,8 +2,8 @@
 // so it shows even when the filters no longer list it. What it says, where and by whom, and what
 // the person may do to it, stay at the top; below, behind tabs held in the address: its pictures
 // and thread with the reply box, what happened before it, its places in the code, and its brief.
-import type { Permission } from "@pinpoint/shared/account";
-import { chosenCommentSchema, type ChosenComment as Chosen } from "@pinpoint/shared/inbox";
+import type { Permission } from "@pinpointjs/shared/account";
+import { chosenCommentSchema, type ChosenComment as Chosen } from "@pinpointjs/shared/inbox";
 import { OpenInAppButton } from "../home/open-app";
 import { ArrowLeft, ClipboardList, FileCode, FileQuestion, History, MessageSquare, MousePointerClick, RefreshCw, ServerCrash } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";

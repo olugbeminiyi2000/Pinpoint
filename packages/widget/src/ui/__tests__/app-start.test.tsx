@@ -3,7 +3,7 @@
 // only if the reviewer asked for it while it was on its way (D-059).
 import { render } from "preact";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { PinpointHub } from "@pinpoint/loader";
+import type { PinpointHub } from "@pinpointjs/loader";
 import type { ApiClient } from "../../send/api-client";
 import type { Outbox } from "../../send/outbox";
 import { App } from "../app";

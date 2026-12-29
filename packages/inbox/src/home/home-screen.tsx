@@ -1,7 +1,7 @@
 // The signed-in home (D-099): the server's projects, laid out by how many there are so the page
 // fits what is on it (project-views.tsx). It answers "which project?"; a project's own dashboard
 // is a later page. The inbox's comment screens replace the saved pages in M4.
-import { projectCardsSchema, type ProjectCard } from "@pinpoint/shared/account";
+import { projectCardsSchema, type ProjectCard } from "@pinpointjs/shared/account";
 import { Plus, RefreshCw, ServerCrash } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { messageOf, request } from "../lib/api";

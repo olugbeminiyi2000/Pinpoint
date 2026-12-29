@@ -2,8 +2,8 @@
 // are sent just after the comment, as its pictures are, and show in the inbox like those added there
 // later. Up to the project's most; an image is shrunk in the browser first, as in the inbox (D-156).
 import { useEffect, useRef, useState } from "preact/hooks";
-import { addressWrong, linkText, NotAnImage, shrinkImage } from "@pinpoint/shared/extras";
-import { LINK_LABEL_MAX, LINK_MAX_CHARS } from "@pinpoint/shared/limits";
+import { addressWrong, linkText, NotAnImage, shrinkImage } from "@pinpointjs/shared/extras";
+import { LINK_LABEL_MAX, LINK_MAX_CHARS } from "@pinpointjs/shared/limits";
 import type { NewExtra } from "../send/api-client";
 import { Icon } from "./icons";
 

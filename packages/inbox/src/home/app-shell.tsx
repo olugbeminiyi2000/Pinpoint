@@ -3,7 +3,7 @@
 // where a thumb reaches. It never moves or drags. It opens a menu with the name, email, the theme
 // (D-159), your colours (D-180) and sign out; in local mode there is nobody to sign out, so the menu says why instead.
 import { Menu } from "@base-ui/react/menu";
-import type { SignedInPerson } from "@pinpoint/shared/account";
+import type { SignedInPerson } from "@pinpointjs/shared/account";
 import { Check, LogOut, Palette } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTheme, type ThemeChoice } from "../lib/theme";

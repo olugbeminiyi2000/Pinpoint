@@ -3,8 +3,8 @@
 // whole-screen pictures of fixed comments are kept, and how many times one comment may be passed
 // on (D-155), and how many links and images one comment may carry (D-156). Each box is checked as it is typed; an empty box
 // means no limit (comments a day) or kept as long as the comment (pictures).
-import { EXTRAS_CEILING, SPACE_WARNING_SHARE, dayRestartsAt } from "@pinpoint/shared/limits";
-import { projectSettingsOutSchema, type ProjectLimits, type ProjectSettingsOut } from "@pinpoint/shared/account";
+import { EXTRAS_CEILING, SPACE_WARNING_SHARE, dayRestartsAt } from "@pinpointjs/shared/limits";
+import { projectSettingsOutSchema, type ProjectLimits, type ProjectSettingsOut } from "@pinpointjs/shared/account";
 import { Save } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { messageOf, request } from "../lib/api";

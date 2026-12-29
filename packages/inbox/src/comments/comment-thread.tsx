@@ -1,8 +1,8 @@
 // A comment's thread (design.md 10): every line oldest first, each with who and when, what they
 // wrote kept as they wrote it; then the reply box for those who may reply. Ctrl+Enter sends.
-import { chosenCommentSchema, STATUS_WORDS, type ChosenComment, type ThreadLine } from "@pinpoint/shared/inbox";
+import { chosenCommentSchema, STATUS_WORDS, type ChosenComment, type ThreadLine } from "@pinpointjs/shared/inbox";
 import { Send } from "lucide-react";
-import { COMMENT_TEXT_CEILING } from "@pinpoint/shared/limits";
+import { COMMENT_TEXT_CEILING } from "@pinpointjs/shared/limits";
 import { forwardRef, useLayoutEffect, useRef, useState } from "react";
 import { exactTime, timeAgo } from "../home/project-facts";
 import { messageOf, request } from "../lib/api";

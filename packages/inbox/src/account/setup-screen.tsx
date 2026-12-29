@@ -1,6 +1,6 @@
 // Setting up a new server (design.md 11.6): the first person becomes its Owner. The setup code
 // proves they run the server: it is printed in the server's log at start.
-import { setupSchema, signedInPersonSchema, PASSWORD_MIN, type SignedInPerson } from "@pinpoint/shared/account";
+import { setupSchema, signedInPersonSchema, PASSWORD_MIN, type SignedInPerson } from "@pinpointjs/shared/account";
 import { useRef, useState, type FormEvent } from "react";
 import { request } from "../lib/api";
 import { useFailure } from "../lib/use-failure";

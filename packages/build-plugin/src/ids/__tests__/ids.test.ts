@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ALPHABET, fromBase32, hashBase32, toBase32 } from "../base32";
-import { parseOpaqueId } from "@pinpoint/shared";
+import { parseOpaqueId } from "@pinpointjs/shared";
 import { elementId, fileCode, FILE_CODE_LENGTH, splitId } from "../element-id";
 import { clashPrint } from "../clash-print";
 import { makeFileCodeTable } from "../file-code-table";

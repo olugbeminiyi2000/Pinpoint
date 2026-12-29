@@ -7,7 +7,7 @@
 //   undo the comment; the status says the comment was sent without it. Links and images added in
 //   the box (D-169) go after the pictures, the same way.
 // - Kept in memory while the page is open. Leaving the page with something unsent asks first.
-import type { Comment, NewComment } from "@pinpoint/shared";
+import type { Comment, NewComment } from "@pinpointjs/shared";
 import type { Picture } from "../picture/take-pictures";
 import { SendError, type ApiClient, type NewExtra } from "./api-client";
 

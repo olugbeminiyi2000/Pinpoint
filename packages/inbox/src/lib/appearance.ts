@@ -2,8 +2,8 @@
 // so the inbox and the widget follow one choice. The server's copy wins when the inbox opens; this
 // browser keeps a copy too, so the next visit draws in the right colours before the server answers
 // (public/theme.js reads it). A change shows at once and is saved.
-import { appearanceSchema, DEFAULT_APPEARANCE, type Appearance } from "@pinpoint/shared/account";
-import { appearanceVariables, TINTED } from "@pinpoint/shared/appearance";
+import { appearanceSchema, DEFAULT_APPEARANCE, type Appearance } from "@pinpointjs/shared/account";
+import { appearanceVariables, TINTED } from "@pinpointjs/shared/appearance";
 import { useSyncExternalStore } from "react";
 import { request } from "./api";
 

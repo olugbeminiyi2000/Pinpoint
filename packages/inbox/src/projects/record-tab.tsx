@@ -1,6 +1,6 @@
 // The record of who changed the project's people, roles, keys and settings, and when (11.6, D-102,
 // D-103, D-105), newest first, in pages. Each entry is one sentence.
-import { changesSchema, type Change } from "@pinpoint/shared/account";
+import { changesSchema, type Change } from "@pinpointjs/shared/account";
 import { Crown, FolderPlus, History, KeyRound, Link2, Link2Off, LogOut, PowerOff, RefreshCw, ServerCrash, Settings, ShieldCheck, Trash2, UserCheck, UserMinus, UserPlus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { exactTime, timeAgo } from "../home/project-facts";

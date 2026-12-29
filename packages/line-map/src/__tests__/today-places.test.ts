@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { examplePlace } from "@pinpoint/shared/testing";
+import { examplePlace } from "@pinpointjs/shared/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { todayPlaces } from "../today-places";
 

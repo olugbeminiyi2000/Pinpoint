@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { BUILD_INFO_ENV, buildInfoSchema, environmentNameSchema, type BuildInfo } from "@pinpoint/shared";
+import { BUILD_INFO_ENV, buildInfoSchema, environmentNameSchema, type BuildInfo } from "@pinpointjs/shared";
 import { gitCommit } from "../build/git-commit";
 import { buildPaths } from "../build/paths";
 import { pluginFingerprint } from "../cache/stamp-with-cache";
@@ -26,7 +26,7 @@ type WithTurbopack = { distDir?: string; env?: Record<string, string | undefined
 // What the join after the build needs from here: the settings, and where Next writes the build.
 export type SavedSettings = PinpointSettings & { distDir: string };
 
-export const LOADER = "@pinpoint/build-plugin/loader";
+export const LOADER = "@pinpointjs/build-plugin/loader";
 
 // The bundled loader beside this file (dist/loader.cjs); tests give their own.
 const BUNDLED_LOADER = path.join(__dirname, "loader.cjs");

@@ -5,7 +5,7 @@
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { ApiClient, DEFAULT_SERVER } from "@pinpoint/cli";
+import { ApiClient, DEFAULT_SERVER } from "@pinpointjs/cli";
 import { makeMcpServer } from "./tools";
 
 export async function main(): Promise<void> {

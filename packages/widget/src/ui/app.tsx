@@ -1,8 +1,8 @@
 // The widget's screen: the toolbar, the outline and its menu, the words chip and the form.
 // Picking itself lives in pick/picker.ts; this connects it to what the reviewer sees.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { CommentKind, ProjectSettings } from "@pinpoint/shared";
-import type { PinpointHub } from "@pinpoint/loader";
+import type { CommentKind, ProjectSettings } from "@pinpointjs/shared";
+import type { PinpointHub } from "@pinpointjs/loader";
 import { anchorWhenReady } from "../pick/anchor";
 import { giveRoom } from "../pick/give-room";
 import { makePicker, type Outline, type Point } from "../pick/picker";

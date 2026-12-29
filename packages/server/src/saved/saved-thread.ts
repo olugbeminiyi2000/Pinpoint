@@ -1,7 +1,7 @@
 // Where a comment stands, and its thread, on the saved comment page (M2 step 6, D-089): so a
 // person sees what an agent did (claimed it, replied, marked it fixed) without opening a brief.
 // The words follow the brief's thread (format-brief.ts), so both say the same.
-import { STATUS_WORDS, type Comment, type ThreadEvent } from "@pinpoint/shared";
+import { STATUS_WORDS, type Comment, type ThreadEvent } from "@pinpointjs/shared";
 import { html, type Safe } from "./html";
 import { when } from "./saved-words";
 

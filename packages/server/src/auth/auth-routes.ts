@@ -8,7 +8,7 @@ import {
   type AuthState,
   type ResetLink,
   type SignedInPerson,
-} from "@pinpoint/shared";
+} from "@pinpointjs/shared";
 import type { Context, Hono, MiddlewareHandler, Next } from "hono";
 import type { Router } from "../access/guard";
 import { bodyLimit } from "hono/body-limit";

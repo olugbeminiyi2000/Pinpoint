@@ -12,7 +12,7 @@
 import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { Location, TodayPlace } from "@pinpoint/shared";
+import type { Location, TodayPlace } from "@pinpointjs/shared";
 import { nearestTag, opensComponent } from "./find-tag";
 import { mapLine, parseHunks, type Hunk } from "./hunks";
 

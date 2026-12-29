@@ -1,4 +1,4 @@
-import { PROJECT_KEY_PATTERN } from "@pinpoint/shared";
+import { PROJECT_KEY_PATTERN } from "@pinpointjs/shared";
 import { DEFAULT_SOURCE_FOLDERS, normaliseFolder, SourceFolderError } from "./source-condition";
 
 // What the host app tells withPinpoint (design.md 4.7).

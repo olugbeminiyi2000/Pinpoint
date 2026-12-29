@@ -3,8 +3,8 @@
 // for a person who may pass comments on, it also asks who it is for and offers the project's people
 // when an @ is typed (D-169); where the project takes them, links and images can be added.
 import { useEffect, useRef, useState } from "preact/hooks";
-import type { CommentKind } from "@pinpoint/shared";
-import { COMMENTS_LEFT_SHOWN_FROM, COMMENT_TITLE_MAX, whenCommentsReturn } from "@pinpoint/shared/limits";
+import type { CommentKind } from "@pinpointjs/shared";
+import { COMMENTS_LEFT_SHOWN_FROM, COMMENT_TITLE_MAX, whenCommentsReturn } from "@pinpointjs/shared/limits";
 import type { ScreenBox } from "../picture/take-pictures";
 import type { NewExtra, PassTarget } from "../send/api-client";
 import { fitting, putTag, taggedIn, typingTag } from "../send/tagging";

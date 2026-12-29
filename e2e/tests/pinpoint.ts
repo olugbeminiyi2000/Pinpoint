@@ -1,7 +1,7 @@
 // What every whole-flow test does with Pinpoint on the sample app: open it, choose a part of the
 // page, write and send a comment, and read back what the server saved.
 import { expect, type Locator, type Page } from "@playwright/test";
-import { commentSchema, type Comment } from "@pinpoint/shared";
+import { commentSchema, type Comment } from "@pinpointjs/shared";
 import { APP, SERVER } from "../playwright.config";
 
 export { APP, SERVER };

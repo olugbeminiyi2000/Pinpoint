@@ -3,7 +3,7 @@
 // many comments picking it gives (the counts leave out their own part, D-150), so a person sees
 // where the work is before choosing. A part with nothing to choose is left out, and a long part
 // (pages, people) gets its own search over all its choices.
-import { COMMENT_KINDS, COMMENT_STATUSES, ENVIRONMENTS, type CommentCounts, type Environment } from "@pinpoint/shared/inbox";
+import { COMMENT_KINDS, COMMENT_STATUSES, ENVIRONMENTS, type CommentCounts, type Environment } from "@pinpointjs/shared/inbox";
 import { CalendarCheck, CalendarClock, CalendarDays, CalendarRange, Check, File, FolderSearch, Inbox, Search, X, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { initials } from "../home/app-shell";

@@ -1,6 +1,6 @@
 // The newest comments waiting for someone, on a big project card (D-099): the room a big card has
 // is used for what to look at first. Each opens its saved page.
-import { waitingCommentsSchema, type ProjectCard, type WaitingComment } from "@pinpoint/shared/account";
+import { waitingCommentsSchema, type ProjectCard, type WaitingComment } from "@pinpointjs/shared/account";
 import { KINDS } from "../comments/comment-words";
 import { useCallback, useEffect, useState } from "react";
 import { useFreshen } from "../lib/use-freshen";

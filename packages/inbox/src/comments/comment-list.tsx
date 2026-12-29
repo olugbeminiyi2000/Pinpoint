@@ -1,7 +1,7 @@
 // The middle of the comments page (13.1): the search line, then the comments found, newest first or
 // best match first while searching (D-151), in pages. Each line is a real link to its own address,
 // so it opens in a new tab too; pressing it shows the comment beside the list.
-import type { CommentLine, CommentLines } from "@pinpoint/shared/inbox";
+import type { CommentLine, CommentLines } from "@pinpointjs/shared/inbox";
 import { CircleCheck, Columns3, Inbox, List, RefreshCw, SearchX, ServerCrash, Search, X } from "lucide-react";
 import { forwardRef, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { initials } from "../home/app-shell";

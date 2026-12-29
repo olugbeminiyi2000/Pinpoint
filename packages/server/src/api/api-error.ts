@@ -1,6 +1,6 @@
-// Refused requests answer with one shape (apiErrorSchema in @pinpoint/shared): a stable code for
+// Refused requests answer with one shape (apiErrorSchema in @pinpointjs/shared): a stable code for
 // code to act on, and a plain-English message for a person.
-import type { ApiError } from "@pinpoint/shared";
+import type { ApiError } from "@pinpointjs/shared";
 import type { Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { z } from "zod";

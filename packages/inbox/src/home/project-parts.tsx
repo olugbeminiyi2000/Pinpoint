@@ -1,6 +1,6 @@
 // The pieces every project card is built from: its tile, the bar of where its comments stand with
 // its key, and when the last comment came in.
-import type { ProjectCard } from "@pinpoint/shared/account";
+import type { ProjectCard } from "@pinpointjs/shared/account";
 import { Clock } from "lucide-react";
 import { Hint } from "../ui/hint";
 import { STANDING, exactTime, tileOf, timeAgo } from "./project-facts";

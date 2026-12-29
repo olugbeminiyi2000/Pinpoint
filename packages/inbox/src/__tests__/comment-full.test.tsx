@@ -6,7 +6,7 @@
 // changed, as the real one does.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ChosenComment } from "@pinpoint/shared/inbox";
+import type { ChosenComment } from "@pinpointjs/shared/inbox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../app/app";
 import { ACTIONS, actionsFor } from "../comments/comment-actions";
@@ -15,7 +15,7 @@ import { boxOnScreen } from "../comments/comment-pictures";
 import { before, storyOf } from "../comments/comment-story";
 import { addressWrong, linkText } from "../comments/comment-extras";
 import { isMessage, REPLY_TALLEST, threadWords } from "../comments/comment-thread";
-import { COMMENT_TEXT_CEILING } from "@pinpoint/shared/limits";
+import { COMMENT_TEXT_CEILING } from "@pinpointjs/shared/limits";
 import { NotAnImage, shrinkImage } from "../lib/shrink-image";
 import { openInApp } from "../home/open-app";
 import { HintProvider } from "../ui/hint";

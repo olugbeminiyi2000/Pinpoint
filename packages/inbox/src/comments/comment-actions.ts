@@ -1,9 +1,9 @@
 // What the person may do to the chosen comment (12.2, D-153): only the actions their role holds,
 // and only those the comment's status allows, each with its key (D-149). The server checks again
 // and says why in plain words when it refuses: someone else may have changed it a moment before.
-import type { Permission } from "@pinpoint/shared/account";
-import { allowedActions, type ActionName } from "@pinpoint/shared/rules";
-import type { ChosenComment } from "@pinpoint/shared/inbox";
+import type { Permission } from "@pinpointjs/shared/account";
+import { allowedActions, type ActionName } from "@pinpointjs/shared/rules";
+import type { ChosenComment } from "@pinpointjs/shared/inbox";
 import type { Standing } from "../home/project-facts";
 import { STANDING_OF } from "./comment-words";
 

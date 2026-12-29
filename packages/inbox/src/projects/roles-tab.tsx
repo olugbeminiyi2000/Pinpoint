@@ -1,7 +1,7 @@
 // A project's roles (11.6, D-103): the six every project starts with and any its admins make, what
 // each may do and how many people have it. Those with `roles` make, change and delete them, never
 // putting in a role more than they may do themselves; the Admin role always holds everything.
-import { roleInputSchema, roleNameSchema, rolesSchema, type Permission, type ProjectRole, type Roles } from "@pinpoint/shared/account";
+import { roleInputSchema, roleNameSchema, rolesSchema, type Permission, type ProjectRole, type Roles } from "@pinpointjs/shared/account";
 import { Bot, Pencil, Plus, RefreshCw, ServerCrash, ShieldPlus, Trash2 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { messageOf, send } from "../lib/api";

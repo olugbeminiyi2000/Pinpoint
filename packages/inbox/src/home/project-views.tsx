@@ -4,7 +4,7 @@
 //   1 to 3     big cards with room for where every comment stands
 //   4 to 12    a compact grid: the main facts only, the whole card a link
 //   13 or more a dense list with a search and pages
-import type { ProjectCard } from "@pinpoint/shared/account";
+import type { ProjectCard } from "@pinpointjs/shared/account";
 import { ArrowRight, ChevronRight, CircleCheck, Inbox, KeyRound, MessageSquareDashed, MessageSquareText, Plus, Search, SearchX, Settings2 } from "lucide-react";
 import { useState } from "react";
 import { PinpointScene } from "../account/pinpoint-scene";

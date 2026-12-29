@@ -9,11 +9,11 @@ import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { ApiClient } from "@pinpoint/cli";
-import { commentSchema, uploadTicketSchema, type Comment, type NewComment } from "@pinpoint/shared";
-import { exampleAnchor, exampleNewComment } from "@pinpoint/shared/testing";
-import { makeApp, seedProjects, type PinpointApp } from "@pinpoint/server";
-import { freshPictures, freshStore, type PicturesUnderTest, type StoreUnderTest } from "@pinpoint/server/testing";
+import { ApiClient } from "@pinpointjs/cli";
+import { commentSchema, uploadTicketSchema, type Comment, type NewComment } from "@pinpointjs/shared";
+import { exampleAnchor, exampleNewComment } from "@pinpointjs/shared/testing";
+import { makeApp, seedProjects, type PinpointApp } from "@pinpointjs/server";
+import { freshPictures, freshStore, type PicturesUnderTest, type StoreUnderTest } from "@pinpointjs/server/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { makeMcpServer } from "../tools";
 

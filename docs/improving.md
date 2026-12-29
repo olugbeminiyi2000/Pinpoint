@@ -27,7 +27,7 @@ Inside each package: one kind of thing per file, and its tests in `__tests__` be
 ## Running it while you change it
 
 - **The server** runs from the source code: `npm run server` in Pinpoint's folder. Restart it after changing the server. It builds the inbox again each time it starts.
-- **The widget** is served from its built file: after changing it, run `npm run build -w @pinpoint/widget` and reload the app's page. The server reads the file on every request, so it needs no restart.
+- **The widget** is served from its built file: after changing it, run `npm run build -w @pinpointjs/widget` and reload the app's page. The server reads the file on every request, so it needs no restart.
 - **The sample shop** runs with `npm run dev:pinpoint` in `apps/sample`, which first builds the build plugin, the loader and the widget.
 
 ## The tests

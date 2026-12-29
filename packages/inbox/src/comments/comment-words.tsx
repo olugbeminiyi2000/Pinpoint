@@ -1,9 +1,9 @@
 // How the inbox names and marks a comment's kind, status and environment, in one place, so the
 // home's cards and the comments page say the same. Status colours follow the home's four places a
 // comment can stand (D-099): waiting, being worked on, fixed, done.
-import { STATUS_WORDS, type Environment, type Kind, type Status } from "@pinpoint/shared/inbox";
+import { STATUS_WORDS, type Environment, type Kind, type Status } from "@pinpointjs/shared/inbox";
 import { Ban, Bug, Circle, CircleCheck, CircleCheckBig, CircleHelp, Globe, Laptop, LoaderCircle, MessageCircleReply, MessageSquare, Pencil, Presentation, Rocket, RotateCcw, type LucideIcon } from "lucide-react";
-import { STANDING_OF } from "@pinpoint/shared/rules";
+import { STANDING_OF } from "@pinpointjs/shared/rules";
 import { initials } from "../home/app-shell";
 
 export const KINDS: Record<Kind, { icon: LucideIcon; words: string; many: string }> = {

@@ -2,12 +2,12 @@
 // of changes, each a tab with its own address. Only the tabs the person's role allows are shown:
 // everyone on a project has Keys, for their own agents. Local mode has one person and no keys, so it
 // has no people, roles or keys to manage.
-import { projectAccessSchema, type Permission, type ProjectAccess } from "@pinpoint/shared/account";
+import { projectAccessSchema, type Permission, type ProjectAccess } from "@pinpointjs/shared/account";
 import { ArrowLeft, ArrowRight, FolderX, History, KeyRound, Lock, RefreshCw, ServerCrash, Settings, ShieldCheck, Users } from "lucide-react";
 import { useLayoutEffect, type ReactNode } from "react";
 import { projectPath, type ProjectTab } from "../lib/pages";
 import { appLink, navigate } from "../lib/router";
-import { SPACE_WARNING_SHARE } from "@pinpoint/shared/limits";
+import { SPACE_WARNING_SHARE } from "@pinpointjs/shared/limits";
 import { Alert } from "../ui/alert";
 import { Button, ButtonLink } from "../ui/button";
 import { OpenAppButton } from "../home/open-app";

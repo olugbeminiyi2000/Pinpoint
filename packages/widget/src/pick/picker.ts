@@ -26,7 +26,7 @@
 // frame and the outline redrawn when it moved. A scroll event alone is not enough: a page pulled
 // past its top (the elastic "bounce" of a touchpad), an animation or a change of layout moves
 // elements without one (D-050).
-import type { Rect } from "@pinpoint/shared";
+import type { Rect } from "@pinpointjs/shared";
 import { shieldEvent } from "../isolation/shield";
 import { anchorOf } from "./anchor";
 import { makeFreezer } from "./freeze";

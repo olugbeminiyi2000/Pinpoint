@@ -2,7 +2,7 @@
 // on a project are their role's there; an Owner holds every permission on every project. Local mode
 // (design.md 15) has two: the local person, who holds everything, and the agent, with the Agent
 // role. A key (step 4) holds its role's permissions that its person still holds, less managing.
-import { MANAGING, PERMISSIONS, type Permission } from "@pinpoint/shared";
+import { MANAGING, PERMISSIONS, type Permission } from "@pinpointjs/shared";
 
 export type Held = ReadonlySet<Permission>;
 

@@ -4,7 +4,7 @@
 // one that manages who may do what. A key that is turned off, past its end date, or whose person is
 // turned off or no longer on the project, is refused with the reason, so whoever set it up knows
 // what to do.
-import { KEY_PATTERN } from "@pinpoint/shared";
+import { KEY_PATTERN } from "@pinpointjs/shared";
 import { EVERYTHING, keyHolds, type Held } from "../access/permissions";
 import type { AccountRecord, Store } from "../store/store";
 import { tokenHash } from "./tokens";

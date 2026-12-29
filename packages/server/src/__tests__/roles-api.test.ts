@@ -5,8 +5,8 @@
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
-import { apiErrorSchema, changesSchema, commentSchema, commitLinksSchema, projectAccessSchema, projectCardsSchema, type Comment } from "@pinpoint/shared";
-import { exampleNewComment } from "@pinpoint/shared/testing";
+import { apiErrorSchema, changesSchema, commentSchema, commitLinksSchema, projectAccessSchema, projectCardsSchema, type Comment } from "@pinpointjs/shared";
+import { exampleNewComment } from "@pinpointjs/shared/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { routeRules } from "../access/guard";
 import { DEFAULT_ROLES } from "../access/permissions";

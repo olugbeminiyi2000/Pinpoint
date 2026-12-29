@@ -3,7 +3,7 @@
 // that asks for them; marking fixed asks for the commit and a note. What the server refuses, and
 // why, is said in the box (or under the buttons), in its own words: someone may have changed the
 // comment a moment before.
-import { chosenCommentSchema, type ChosenComment } from "@pinpoint/shared/inbox";
+import { chosenCommentSchema, type ChosenComment } from "@pinpointjs/shared/inbox";
 import { Menu } from "@base-ui/react/menu";
 import { Check, ChevronDown, CircleCheck, Ellipsis, Forward, Hand, MessageCircleQuestion, RotateCcw, Undo2, Wrench, X } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";

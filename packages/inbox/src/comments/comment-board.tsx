@@ -3,8 +3,8 @@
 // paged on its own. A card moves by dragging it to another column, or by its menu, which works
 // from the keyboard and on a phone; only to a column an action the person may do leads to. A
 // move is the same action as the comment's own buttons, with the same boxes and refusals.
-import type { Permission } from "@pinpoint/shared/account";
-import { commentLinesSchema, type CommentCounts, type CommentLine, type Status } from "@pinpoint/shared/inbox";
+import type { Permission } from "@pinpointjs/shared/account";
+import { commentLinesSchema, type CommentCounts, type CommentLine, type Status } from "@pinpointjs/shared/inbox";
 import { Menu } from "@base-ui/react/menu";
 import { ChevronLeft, ChevronRight, Ellipsis, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";

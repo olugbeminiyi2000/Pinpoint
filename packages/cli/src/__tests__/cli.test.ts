@@ -5,10 +5,10 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { commentSchema, uploadTicketSchema, type Comment, type NewComment } from "@pinpoint/shared";
-import { exampleAnchor, exampleNewComment } from "@pinpoint/shared/testing";
-import { makeApp, seedProjects, type PinpointApp } from "@pinpoint/server";
-import { freshPictures, freshStore, type PicturesUnderTest, type StoreUnderTest } from "@pinpoint/server/testing";
+import { commentSchema, uploadTicketSchema, type Comment, type NewComment } from "@pinpointjs/shared";
+import { exampleAnchor, exampleNewComment } from "@pinpointjs/shared/testing";
+import { makeApp, seedProjects, type PinpointApp } from "@pinpointjs/server";
+import { freshPictures, freshStore, type PicturesUnderTest, type StoreUnderTest } from "@pinpointjs/server/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ApiClient, PinpointError } from "../api-client";
 import { brief, changeStatus, fixed, projectOf, pull, pullOne, reply, type Context } from "../commands";
@@ -242,7 +242,7 @@ describe("finding the project and the server", () => {
 
   it("a server that cannot be reached is said plainly", async () => {
     const down = new ApiClient({ server: "http://127.0.0.1:9", asAgent: false, fetch: () => Promise.reject(new Error("connect ECONNREFUSED")) });
-    await expect(down.comment("SAMPLE-1")).rejects.toThrow('Cannot reach the Pinpoint server at http://127.0.0.1:9 (connect ECONNREFUSED). Is it running? Start it with "npm run start -w @pinpoint/server".');
+    await expect(down.comment("SAMPLE-1")).rejects.toThrow('Cannot reach the Pinpoint server at http://127.0.0.1:9 (connect ECONNREFUSED). Is it running? Start it with "npm run start -w @pinpointjs/server".');
   });
 });
 

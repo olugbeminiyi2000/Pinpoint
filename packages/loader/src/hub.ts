@@ -1,7 +1,7 @@
 // window.__pinpoint: how the host app, the loader and the widget reach each other on the page
 // (design.md 5.4). It exists only while Pinpoint is awake, so `window.__pinpoint?.setContext(...)`
 // in the app does nothing for everyone else.
-import type { AppContext, BuildInfo, ErrorRecord, RequestRecord, StepRecord } from "@pinpoint/shared";
+import type { AppContext, BuildInfo, ErrorRecord, RequestRecord, StepRecord } from "@pinpointjs/shared";
 
 export const HUB_VERSION = 1;
 

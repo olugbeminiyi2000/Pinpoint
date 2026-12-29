@@ -15,8 +15,8 @@ import {
   projectSettingsOutSchema,
   rolesSchema,
   type People,
-} from "@pinpoint/shared";
-import { exampleNewComment } from "@pinpoint/shared/testing";
+} from "@pinpointjs/shared";
+import { exampleNewComment } from "@pinpointjs/shared/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { makeApp, type PinpointApp } from "../api/app";
 import { SESSION_COOKIE } from "../auth/auth-routes";

@@ -2,7 +2,7 @@
 // hook's route and for a deploy. Only this project's own numbers count: a number with another key
 // ("UTF-8", "OTHER-3") is passed by without a word. Each of ours is looked up as written; one with
 // no comment is said so and nothing changes. `plan` says what a commit does to a comment.
-import { firstLine, readCommitWords, type CommitLink } from "@pinpoint/shared";
+import { firstLine, readCommitWords, type CommitLink } from "@pinpointjs/shared";
 import type { Actor, ProjectRecord, Store } from "../store/store";
 import type { CommitPlan, CommitState } from "./status-rules";
 

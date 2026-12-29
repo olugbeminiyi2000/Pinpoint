@@ -75,7 +75,7 @@ export default defineConfig({
           timeout: 120_000,
         },
         {
-          command: "npm run dev:pinpoint -w @pinpoint/sample",
+          command: "npm run dev:pinpoint -w @pinpointjs/sample",
           cwd: "..",
           url: APP,
           reuseExistingServer: true,

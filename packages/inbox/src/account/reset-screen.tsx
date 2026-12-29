@@ -1,6 +1,6 @@
 // Choosing a new password from a one-time link (design.md 11.6), made by whoever runs the server
 // with `pinpoint-server reset-password`. The link is read first, so a used one says so at once.
-import { newPasswordSchema, resetLinkSchema, signedInPersonSchema, PASSWORD_MIN, type ResetLink, type SignedInPerson } from "@pinpoint/shared/account";
+import { newPasswordSchema, resetLinkSchema, signedInPersonSchema, PASSWORD_MIN, type ResetLink, type SignedInPerson } from "@pinpointjs/shared/account";
 import { Link2Off, LogIn } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { messageOf, request } from "../lib/api";

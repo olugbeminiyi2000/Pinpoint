@@ -1,7 +1,7 @@
 // An Owner adds a project in the inbox (D-100, D-103): its name, a short key, the addresses its app
 // runs at and its shared folders. Its maker becomes its Admin. Then the page shows the two pieces
 // of code that put Pinpoint in the app, filled in, and the way to invite the team.
-import { ADDRESSES_MAX, FOLDERS_MAX, appAddressSchema, newProjectKeySchema, projectMadeSchema, projectNameSchema, sharedFolderSchema } from "@pinpoint/shared/account";
+import { ADDRESSES_MAX, FOLDERS_MAX, appAddressSchema, newProjectKeySchema, projectMadeSchema, projectNameSchema, sharedFolderSchema } from "@pinpointjs/shared/account";
 import { ArrowLeft, Lock, Plus, Settings, UserPlus } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import * as z from "zod/mini";
@@ -192,7 +192,7 @@ function ProjectMade({ made, local }: { made: Made; local: boolean }) {
             Put Pinpoint in the app
           </h2>
           <p className="soft">
-            Add the dev packages <code>@pinpoint/build-plugin</code> and <code>@pinpoint/loader</code> to the app, then these three pieces of code. None of them changes anything until Pinpoint is turned on. They stay in the project's Settings, to copy again at any time.
+            Add the dev packages <code>@pinpointjs/build-plugin</code> and <code>@pinpointjs/loader</code> to the app, then these three pieces of code. None of them changes anything until Pinpoint is turned on. They stay in the project's Settings, to copy again at any time.
           </p>
           <CopyBox label="Wrap the app's config" file="next.config.ts" text={configLines(made.key, made.folders)} />
           <CopyBox label="Start the loader" file="src/instrumentation-client.ts" text={loaderLines(made.key, server)} />

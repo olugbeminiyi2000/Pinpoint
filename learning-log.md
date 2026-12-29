@@ -401,7 +401,7 @@ Cards L-002 onwards are written when the work reaches them.
 **Start from what you know:** the real app's frontend is one app with one `package.json`. Pinpoint's repository has many: the sample app, the build plugin, the widget, the server. This is a **monorepo**.
 
 **Step by step:**
-1. **npm workspaces link the packages.** `node_modules/@pinpoint/build-plugin` is a link to `packages/build-plugin`. The sample app installs it like any package, but edits show up at once.
+1. **npm workspaces link the packages.** `node_modules/@pinpointjs/build-plugin` is a link to `packages/build-plugin`. The sample app installs it like any package, but edits show up at once.
 2. **Two module systems.** Older Node code uses `require(...)` and `module.exports` (**CommonJS**); newer code uses `import` and `export` (**ES modules**). Turbopack calls a loader the old way, as `module.exports`, and cannot run TypeScript.
 3. **A bundler joins files into one.** esbuild reads our TypeScript, follows every import, and writes one plain CommonJS file per entry: `dist/loader.cjs`, `dist/next.cjs`, `dist/build.cjs`. Babel stays outside, as a normal dependency. `npm run build` in the plugin's folder makes them; the sample app does it before every run.
 4. **Next measures paths from its root folder.** In a monorepo, Next picks the topmost folder with a lockfile (`package-lock.json`) as its root: our repository's top folder, not `apps/sample`. So to Turbopack, the sample app's files are `apps/sample/src/...`, and our rule for `src/...` matched nothing at first.
@@ -891,7 +891,7 @@ Write anything here, in any words. Claude answers in the next session.
 
 **Step by step:**
 1. **Naming the command.** `packages/cli/package.json` says `"bin": { "pinpoint": "bin/pinpoint.mjs" }`.
-2. **The launcher.** When npm installs the workspace, it makes `node_modules/.bin/pinpoint` (and `pinpoint.cmd` on Windows) that runs that file with Node. Adding `bin` to a package already installed needs npm to link it again (`npm rebuild @pinpoint/cli`).
+2. **The launcher.** When npm installs the workspace, it makes `node_modules/.bin/pinpoint` (and `pinpoint.cmd` on Windows) that runs that file with Node. Adding `bin` to a package already installed needs npm to link it again (`npm rebuild @pinpointjs/cli`).
 3. **TypeScript.** Node runs JavaScript, and the CLI is written in TypeScript, so `bin/pinpoint.mjs` first turns on tsx (which translates TypeScript as files load), then loads `src/main.ts`. The server starts the same way.
 4. **Finding it.** `npx pinpoint` looks for the launcher in `node_modules/.bin` of the current folder and the folders above it, so it works in `apps/sample` too.
 

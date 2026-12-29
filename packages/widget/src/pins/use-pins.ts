@@ -3,7 +3,7 @@
 // a second, since apps change pages without loading them), every 30 seconds while the page is
 // looked at and when it is come back to, by its tab or its window (D-104, D-181), and after the person changes something. A failed
 // read in the background keeps what is shown.
-import type { EnvironmentName, Permission, Pin } from "@pinpoint/shared";
+import type { EnvironmentName, Permission, Pin } from "@pinpointjs/shared";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { SendError, type ApiClient } from "../send/api-client";
 

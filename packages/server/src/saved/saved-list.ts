@@ -1,7 +1,7 @@
 // The list of a project's saved comments, newest first, paged (D-057). One environment at a time:
 // local comments are listed apart from the demo's (design.md 15), with a tab for each environment
 // that has comments.
-import type { CommentSummary, EnvironmentName, PageOf } from "@pinpoint/shared";
+import type { CommentSummary, EnvironmentName, PageOf } from "@pinpointjs/shared";
 import { html } from "./html";
 import { savedPage } from "./saved-shell";
 import { statusTag } from "./saved-thread";

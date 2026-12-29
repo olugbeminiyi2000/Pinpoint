@@ -2,7 +2,7 @@
 // the session cookie goes with each call by itself. A refusal comes back as `ApiFailure` carrying
 // the server's own plain-English message; a server that cannot be reached gets one of ours. No
 // address or status number is ever shown to a person (a house rule).
-import { apiErrorSchema } from "@pinpoint/shared/api-error";
+import { apiErrorSchema } from "@pinpointjs/shared/api-error";
 import type * as z from "zod/mini";
 
 export class ApiFailure extends Error {

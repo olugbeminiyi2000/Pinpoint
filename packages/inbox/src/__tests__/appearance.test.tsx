@@ -5,7 +5,7 @@
 // checks a written colour as it is typed, saves, and resets to Pinpoint's own.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { accentVariables, appearanceVariables, readableAccent, tintColours } from "@pinpoint/shared/appearance";
+import { accentVariables, appearanceVariables, readableAccent, tintColours } from "@pinpointjs/shared/appearance";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

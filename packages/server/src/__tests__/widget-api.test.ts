@@ -7,8 +7,8 @@
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
-import { WIDGET_TOKEN_PATTERN, apiErrorSchema, changesSchema, commentSchema, uploadTicketSchema, widgetTokenSchema, type Comment } from "@pinpoint/shared";
-import { exampleNewComment } from "@pinpoint/shared/testing";
+import { WIDGET_TOKEN_PATTERN, apiErrorSchema, changesSchema, commentSchema, uploadTicketSchema, widgetTokenSchema, type Comment } from "@pinpointjs/shared";
+import { exampleNewComment } from "@pinpointjs/shared/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { makeApp, type PinpointApp } from "../api/app";
 import { SESSION_COOKIE } from "../auth/auth-routes";

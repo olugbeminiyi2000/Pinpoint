@@ -4,7 +4,7 @@
 // it also sets the loader's remembered switch, so Pinpoint wakes on this app's pages from then on
 // (5.2). A local server needs none.
 
-// The words the sign-in window and the widget share; the same as @pinpoint/shared's (tested), kept
+// The words the sign-in window and the widget share; the same as @pinpointjs/shared's (tested), kept
 // here because the widget carries no zod (D-047).
 export const WIDGET_TOKEN_MESSAGE = "pinpoint:widget-token";
 export const WIDGET_TOKEN_PATTERN = /^ppw_[A-Za-z0-9_-]{43}$/;

@@ -6,9 +6,9 @@
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
-import { apiErrorSchema, changesSchema, commentSchema, keyMadeSchema, pageOf, commentSummarySchema, rolesSchema, type Comment } from "@pinpoint/shared";
-import { passTargetsSchema } from "@pinpoint/shared/inbox";
-import { exampleNewComment } from "@pinpoint/shared/testing";
+import { apiErrorSchema, changesSchema, commentSchema, keyMadeSchema, pageOf, commentSummarySchema, rolesSchema, type Comment } from "@pinpointjs/shared";
+import { passTargetsSchema } from "@pinpointjs/shared/inbox";
+import { exampleNewComment } from "@pinpointjs/shared/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEFAULT_ROLES } from "../access/permissions";
 import { makeApp, type PinpointApp } from "../api/app";

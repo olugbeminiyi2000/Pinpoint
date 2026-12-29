@@ -2,8 +2,8 @@
 // instrumentation-client.ts, before the app's own code runs). For a normal user it checks two
 // things and stops: no requests, no timers, nothing patched (rule 2). It never throws into the
 // app (rule 1).
-import type { AppContext, BuildInfo, ErrorRecord, RequestRecord, StepRecord } from "@pinpoint/shared";
-import { MAX_CONTEXT_KEYS, MAX_ERRORS, MAX_REQUESTS, MAX_STEPS } from "@pinpoint/shared/limits";
+import type { AppContext, BuildInfo, ErrorRecord, RequestRecord, StepRecord } from "@pinpointjs/shared";
+import { MAX_CONTEXT_KEYS, MAX_ERRORS, MAX_REQUESTS, MAX_STEPS } from "@pinpointjs/shared/limits";
 import { HUB_VERSION, SHIELDED_EVENTS, type PinpointHub } from "./hub";
 import { keepWebGLDrawings } from "./keep-webgl";
 import { loadWidget, makeLauncher } from "./launcher";

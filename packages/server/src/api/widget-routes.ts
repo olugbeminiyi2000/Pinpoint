@@ -6,7 +6,7 @@
 // - The widget sends it with each call; signing out of the widget ends it.
 // - Those with `people` sign someone out of the widget on every page at once.
 // Local mode has nobody to sign in: the widget needs no token there.
-import { WIDGET_TOKEN_DAYS, WIDGET_TOKEN_PREFIX, widgetTokenInputSchema, type WidgetSignOut, type WidgetToken } from "@pinpoint/shared";
+import { WIDGET_TOKEN_DAYS, WIDGET_TOKEN_PREFIX, widgetTokenInputSchema, type WidgetSignOut, type WidgetToken } from "@pinpointjs/shared";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { ProjectFrom, Router } from "../access/guard";

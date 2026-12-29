@@ -5,9 +5,9 @@
 // - The panel: this page's comments, narrowed to all, mine, waiting or to check, done ones only on
 //   request; those that could not be placed, with their close-up; each opens its thread, with what
 //   the person may do (the same rule as the inbox), a reply box, and Open in Pinpoint.
-import type { Permission, Pin, StepRecord } from "@pinpoint/shared";
-import { allowedActions, type ActionName } from "@pinpoint/shared/rules";
-import { COMMENT_TEXT_CEILING } from "@pinpoint/shared/limits";
+import type { Permission, Pin, StepRecord } from "@pinpointjs/shared";
+import { allowedActions, type ActionName } from "@pinpointjs/shared/rules";
+import { COMMENT_TEXT_CEILING } from "@pinpointjs/shared/limits";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { ACTION_WORDS, ASKS, FILTER_HINTS, FILTER_WORDS, isMessage, passes, pinNumber, STANDING_OF, statusWords, threadWords, timeAgo, type PinFilter } from "../pins/pin-words";
 import { stepWords, type Replayed } from "../pins/open-comment";

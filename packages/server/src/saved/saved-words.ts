@@ -1,5 +1,5 @@
 // The words the saved-comments pages use for stored values (D-057).
-import type { CommentKind, Location } from "@pinpoint/shared";
+import type { CommentKind, Location } from "@pinpointjs/shared";
 
 export const KIND_NAMES: Record<CommentKind, string> = { change: "Change", bug: "Bug", question: "Question", note: "Note" };
 

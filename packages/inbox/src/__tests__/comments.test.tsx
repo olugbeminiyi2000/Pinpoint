@@ -11,7 +11,7 @@ import { EMPTY_VIEW, listQuery, readView, sinceOf, writeView } from "../comments
 import { LONG_PART } from "../comments/filters-panel";
 import { pageOf } from "../lib/pages";
 import { HintProvider } from "../ui/hint";
-import type { ChosenComment } from "@pinpoint/shared/inbox";
+import type { ChosenComment } from "@pinpointjs/shared/inbox";
 import { fullComment } from "./comment-fixture";
 import { ADA, ROLE_PERMISSIONS, fakeServer, openAt, refusal, type Reply } from "./fake-server";
 

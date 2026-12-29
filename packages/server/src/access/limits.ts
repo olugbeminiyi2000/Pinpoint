@@ -2,7 +2,7 @@
 // D-103). Each answers null when the change is allowed, or why not, in plain English. The other two
 // limits are about keys (step 4): a key never holds more than its person, and never manages anything.
 // Requests made with a key are worked out in permissions.ts (keyHolds); making one is checked here.
-import { MANAGING, type Permission } from "@pinpoint/shared";
+import { MANAGING, type Permission } from "@pinpointjs/shared";
 import type { Held } from "./permissions";
 
 // Who is making the change.

@@ -1,8 +1,8 @@
 // Words picked with the mouse (design.md 6.3, 7.3), saved the way the W3C Web Annotation standard
 // does: the exact words, and up to 32 characters before and after them inside the same stamped
 // element. The words around tell two identical phrases on one page apart.
-import type { Words } from "@pinpoint/shared";
-import { WORDS_CONTEXT } from "@pinpoint/shared/limits";
+import type { Words } from "@pinpointjs/shared";
+import { WORDS_CONTEXT } from "@pinpointjs/shared/limits";
 import { stampedFrom } from "./stamped";
 
 export type PickedWords = { element: Element; words: Words; box: DOMRect };

@@ -3,7 +3,7 @@
 // situations no route makes, written in MongoDB's terms. The only test code besides the other
 // *-under-test.ts files and test-database.ts that speaks to a database.
 import crypto from "node:crypto";
-import type { CommentStatus } from "@pinpoint/shared";
+import type { CommentStatus } from "@pinpointjs/shared";
 import type { CommandFailedEvent, CommandStartedEvent, CommandSucceededEvent, Document } from "mongodb";
 import { inject } from "vitest";
 import { connectMongo, setUpMongo } from "../db/mongo";

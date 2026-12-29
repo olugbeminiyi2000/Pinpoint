@@ -14,14 +14,14 @@ ARG NODE_IMAGE=node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app
 COPY . .
-RUN npm ci --include-workspace-root -w @pinpoint/widget -w @pinpoint/inbox -w @pinpoint/server --no-audit --no-fund
-RUN npm run build -w @pinpoint/widget && npm run build -w @pinpoint/inbox
+RUN npm ci --include-workspace-root -w @pinpointjs/widget -w @pinpointjs/inbox -w @pinpointjs/server --no-audit --no-fund
+RUN npm run build -w @pinpointjs/widget && npm run build -w @pinpointjs/inbox
 
 # 2. What the server needs to run, and nothing it needs only to be built or tested.
 FROM ${NODE_IMAGE} AS deps
 WORKDIR /app
 COPY . .
-RUN npm ci --omit=dev -w @pinpoint/server --no-audit --no-fund
+RUN npm ci --omit=dev -w @pinpointjs/server --no-audit --no-fund
 
 # 3. The image: the server and its shapes as source (run by tsx), the built widget and inbox.
 FROM ${NODE_IMAGE}

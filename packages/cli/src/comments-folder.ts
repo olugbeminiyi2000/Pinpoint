@@ -11,8 +11,8 @@
 // A copy, not the record: claims, replies and fixes go back through the CLI or the MCP server.
 import fs from "node:fs/promises";
 import path from "node:path";
-import { todayPlaces, runGit, type Git } from "@pinpoint/line-map";
-import { code, commentSchema, formatBrief, formatThread, STATUS_WORDS, type Comment, type Picture } from "@pinpoint/shared";
+import { todayPlaces, runGit, type Git } from "@pinpointjs/line-map";
+import { code, commentSchema, formatBrief, formatThread, STATUS_WORDS, type Comment, type Picture } from "@pinpointjs/shared";
 
 export const FOLDER = path.join(".pinpoint", "comments");
 export const PICTURE_FILES: Record<Picture["kind"], string> = { close_up: "closeup.webp", screen: "screen.webp" };

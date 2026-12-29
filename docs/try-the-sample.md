@@ -15,7 +15,7 @@ npm install
 **2. Build the widget**, the part the shop's pages load when Pinpoint is on. In `pinpoint`:
 
 ```
-npm run build -w @pinpoint/widget
+npm run build -w @pinpointjs/widget
 ```
 
 **3. Start Pinpoint's server**, which keeps the comments and serves the inbox. In `pinpoint`, keeping comments in a SQLite file so nothing else is needed. In PowerShell:

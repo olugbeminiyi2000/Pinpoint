@@ -4,7 +4,7 @@
 // A list of the parts stands beside the card shown, so every part is known at once; pressing one
 // shows its card in place of the other (D-121, D-122). Deleting is a quiet button at the foot of
 // General.
-import { ADDRESSES_MAX, FOLDERS_MAX, appAddressSchema, projectNameSchema, projectSettingsOutSchema, sharedFolderSchema, type ProjectSettingsOut } from "@pinpoint/shared/account";
+import { ADDRESSES_MAX, FOLDERS_MAX, appAddressSchema, projectNameSchema, projectSettingsOutSchema, sharedFolderSchema, type ProjectSettingsOut } from "@pinpointjs/shared/account";
 import { Check, FileCode2, FileCog, Gauge, RefreshCw, Save, ServerCrash, SlidersHorizontal, SquareTerminal, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import * as z from "zod/mini";

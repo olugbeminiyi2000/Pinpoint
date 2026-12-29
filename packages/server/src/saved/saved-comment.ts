@@ -4,7 +4,7 @@ const placeWords = (at: Location) => html`<code>${at.file}</code>, line ${at.lin
 // One saved comment in full (D-057): everything the server stored, laid out to be checked by eye.
 // The picked box is drawn over the whole-screen picture, where it was on the screen when the
 // comment was made, so it can be seen that the right thing was picked.
-import { SCREEN_LEFT_OUT, type Comment, type Location, type Picture } from "@pinpoint/shared";
+import { SCREEN_LEFT_OUT, type Comment, type Location, type Picture } from "@pinpointjs/shared";
 import { html, type Safe } from "./html";
 import { savedPage } from "./saved-shell";
 import { standing, statusTag, threadCard } from "./saved-thread";

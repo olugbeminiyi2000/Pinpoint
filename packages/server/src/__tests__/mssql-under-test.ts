@@ -6,7 +6,7 @@
 // Each test database reads without waiting for changes still going on (READ_COMMITTED_SNAPSHOT), as
 // the start check asks of every SQL Server database (store/start-check.ts, readsDoNotWait).
 import crypto from "node:crypto";
-import type { CommentStatus } from "@pinpoint/shared";
+import type { CommentStatus } from "@pinpointjs/shared";
 import { sql } from "kysely";
 import { inject } from "vitest";
 import { migrateUp } from "../db/connect";

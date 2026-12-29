@@ -1,7 +1,7 @@
 // The comments page's state lives in its address (13.1): filters, search, the chosen comment and
 // the page reached, so a reload, Back and a copied link all land on the same view. Read here and
 // written here, in one place, so the page and its links agree; anything unknown is left out.
-import { COMMENT_KINDS, COMMENT_STATUSES, ENVIRONMENTS, type Environment, type Kind, type Status } from "@pinpoint/shared/inbox";
+import { COMMENT_KINDS, COMMENT_STATUSES, ENVIRONMENTS, type Environment, type Kind, type Status } from "@pinpointjs/shared/inbox";
 
 export const WHEN_CHOICES = ["any", "today", "7d", "30d"] as const;
 export type When = (typeof WHEN_CHOICES)[number];

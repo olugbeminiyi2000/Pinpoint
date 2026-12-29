@@ -7,7 +7,7 @@
 // fingerprint still matches.
 import fs from "node:fs";
 import path from "node:path";
-import { buildUploadSchema, type BuildAnswer } from "@pinpoint/shared";
+import { buildUploadSchema, type BuildAnswer } from "@pinpointjs/shared";
 import { PinpointError, type ApiClient } from "./api-client";
 
 export const BUILD_FOLDER = path.join(".pinpoint", "build");

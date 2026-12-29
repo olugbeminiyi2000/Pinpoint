@@ -16,7 +16,7 @@
 // another part (lines moved: a dev id is the file, line and column; tags added above: a build id
 // counts the file's tags), and the places a part was used at are shared by everything on its page.
 // Nowhere is better than a wrong part shown as sure (M5, T-18 to T-20).
-import type { Anchor } from "@pinpoint/shared";
+import type { Anchor } from "@pinpointjs/shared";
 import { readChain } from "../chain/read-chain";
 import { accessibleName, cutText, textOf } from "../pick/plain-name";
 import { STAMP, USE, idOf } from "../pick/stamped";

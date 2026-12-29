@@ -1,5 +1,5 @@
 // What a person may do to a comment, and where each status stands, with no zod: the widget's pins
-// (D-112, D-157) and the inbox (D-153) import it from "@pinpoint/shared/rules", so a pin offers what
+// (D-112, D-157) and the inbox (D-153) import it from "@pinpointjs/shared/rules", so a pin offers what
 // the inbox offers. The server checks every action again and says why when it refuses.
 import type { Permission } from "../account/account-schemas";
 import type { CommentKind, CommentStatus } from "./comment-schemas";

@@ -1,7 +1,7 @@
 // Who a comment is passed on to (D-108, D-155): a choice from the project's people who can see it,
 // read when the box opens. While it loads, the field's shape; when it cannot be read, why; when no
 // one else can see the project, what would change that.
-import { passTargetsSchema, type PassTarget } from "@pinpoint/shared/inbox";
+import { passTargetsSchema, type PassTarget } from "@pinpointjs/shared/inbox";
 import { Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { messageOf, request } from "../lib/api";

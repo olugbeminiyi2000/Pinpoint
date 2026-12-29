@@ -2,7 +2,7 @@
 // name, and tips saying what the mouse and keys do now), the right-click menu of kinds, and the chip
 // offered over selected words. The outline and label never catch the mouse.
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import type { CommentKind } from "@pinpoint/shared";
+import type { CommentKind } from "@pinpointjs/shared";
 import { Icon, Key, type IconName } from "./icons";
 import type { Outline, Point } from "../pick/picker";
 import type { PickedWords } from "../pick/words";

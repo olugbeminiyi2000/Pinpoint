@@ -1,6 +1,6 @@
 // What the home screen says about a project, in words: where its comments stand, when the last one
 // came in, and which size of card it is shown with.
-import type { ProjectCard } from "@pinpoint/shared/account";
+import type { ProjectCard } from "@pinpointjs/shared/account";
 
 // How the projects are laid out, by how many there are (D-099): the fewer, the bigger each one.
 export type Layout = "welcome" | "feature" | "grid" | "list";

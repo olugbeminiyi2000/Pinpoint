@@ -5,8 +5,8 @@
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
-import { apiErrorSchema, commentSchema, commitLinksSchema, waitingAnswerSchema, type Comment, type CommitLink, type WaitingAnswer } from "@pinpoint/shared";
-import { exampleNewComment } from "@pinpoint/shared/testing";
+import { apiErrorSchema, commentSchema, commitLinksSchema, waitingAnswerSchema, type Comment, type CommitLink, type WaitingAnswer } from "@pinpointjs/shared";
+import { exampleNewComment } from "@pinpointjs/shared/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ACTING_AS_HEADER, makeApp, type PinpointApp } from "../api/app";
 import { DiskStorage } from "../pictures/disk-storage";

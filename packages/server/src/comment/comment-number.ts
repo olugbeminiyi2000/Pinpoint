@@ -1,6 +1,6 @@
 // A comment's number as people see it: the project key in capitals, a dash, then the number the
 // comment got in that project ("SAMPLE-12", design.md 1).
-import { commentNumberSchema } from "@pinpoint/shared";
+import { commentNumberSchema } from "@pinpointjs/shared";
 
 export function formatNumber(projectKey: string, n: number): string {
   return `${projectKey.toUpperCase()}-${n}`;

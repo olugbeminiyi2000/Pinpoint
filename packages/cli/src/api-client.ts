@@ -28,7 +28,7 @@ import {
   type StatusChange,
   waitingAnswerSchema,
   type WaitingAnswer,
-} from "@pinpoint/shared";
+} from "@pinpointjs/shared";
 import type { z } from "zod";
 
 export const DEFAULT_SERVER = "http://127.0.0.1:3475";
@@ -71,7 +71,7 @@ export class ApiClient {
     try {
       response = await this.fetch(`${this.server}${pathname}`, { ...init, headers });
     } catch (error) {
-      throw new PinpointError(`Cannot reach the Pinpoint server at ${this.server} (${(error as Error).message}). Is it running? Start it with "npm run start -w @pinpoint/server".`);
+      throw new PinpointError(`Cannot reach the Pinpoint server at ${this.server} (${(error as Error).message}). Is it running? Start it with "npm run start -w @pinpointjs/server".`);
     }
     if (!response.ok) {
       const body: unknown = await response.json().catch(() => null);

@@ -1,7 +1,7 @@
 // The inbox app (D-093): asks the server how it runs and who is signed in, then shows the screen
 // that fits. A team server nobody has set up shows setup; a signed-out person signs in and is
 // brought back where they were going; local mode goes straight home.
-import { authStateSchema, type AuthState, type SignedInPerson } from "@pinpoint/shared/account";
+import { authStateSchema, type AuthState, type SignedInPerson } from "@pinpointjs/shared/account";
 import { RefreshCw, ServerCrash } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { InviteScreen } from "../account/invite-screen";

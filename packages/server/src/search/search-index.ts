@@ -2,7 +2,7 @@
 // it was found in. The store keeps them in Pinpoint's own word index (comment_word), so a search is
 // a lookup of plain words that every store runs the same way. A word found in a better place counts
 // for more when the results are ranked.
-import { wordsOf, type CodeLocation } from "@pinpoint/shared";
+import { wordsOf, type CodeLocation } from "@pinpointjs/shared";
 
 export const WEIGHT = { title: 4, text: 3, plainName: 2, other: 1 } as const;
 

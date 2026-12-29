@@ -3,7 +3,7 @@
 // The scripts start and build the app with Pinpoint's ids: without them nothing is stamped (D-191).
 export function configLines(key: string, sharedFolders: readonly string[]): string {
   const folders = sharedFolders.length ? `\n  sharedFolders: [${sharedFolders.map((f) => JSON.stringify(f)).join(", ")}],` : "";
-  return `import { withPinpoint } from "@pinpoint/build-plugin/next";
+  return `import { withPinpoint } from "@pinpointjs/build-plugin/next";
 
 export default withPinpoint(nextConfig, {
   project: ${JSON.stringify(key)},
@@ -12,7 +12,7 @@ export default withPinpoint(nextConfig, {
 }
 
 export function loaderLines(key: string, server: string): string {
-  return `import { startPinpoint } from "@pinpoint/loader";
+  return `import { startPinpoint } from "@pinpointjs/loader";
 
 startPinpoint({
   project: ${JSON.stringify(key)},

@@ -2,8 +2,8 @@
 // the widget uses, so a server and widget that disagree fail with a plain message, not a broken
 // screen. The shared zod schemas are not used here: they would add about 440 KB to the widget
 // (D-047); the server checks everything it is sent against them.
-import type { Comment, EnvironmentName, NewComment, Permission, Pin, PictureKind, ProjectSettings, ThreadEvent, UploadTicket } from "@pinpoint/shared";
-import type { ActionName } from "@pinpoint/shared/rules";
+import type { Comment, EnvironmentName, NewComment, Permission, Pin, PictureKind, ProjectSettings, ThreadEvent, UploadTicket } from "@pinpointjs/shared";
+import type { ActionName } from "@pinpointjs/shared/rules";
 import type { Picture } from "../picture/take-pictures";
 
 // Why a request failed. `retry`: worth trying again later (no network, the server busy or down);

@@ -6,7 +6,7 @@ What M4 added, to try in your own browser, one step at a time. Each table says w
 
 | # | Window | Action | Expected result |
 |---|---|---|---|
-| 0.1 | Terminal | In Pinpoint's folder: `npm.cmd install`, then `npm.cmd run build -w @pinpoint/widget` and `npm.cmd run build -w @pinpoint/inbox` | Both builds end without errors |
+| 0.1 | Terminal | In Pinpoint's folder: `npm.cmd install`, then `npm.cmd run build -w @pinpointjs/widget` and `npm.cmd run build -w @pinpointjs/inbox` | Both builds end without errors |
 | 0.2 | Terminal | `npm.cmd run db:up`, then `npm.cmd run server` | It ends with `Pinpoint server: http://localhost:3475 (local mode, this machine only).` |
 | 0.3 | Second terminal | In `apps/sample`: `npm.cmd run dev:pinpoint` | The sample app runs at `http://localhost:3461` |
 | 0.4 | Browser | Open `http://localhost:3461/?pp=1`, press the round button, choose three or four parts on different pages and comment on each (one as a Bug, one as a Question, one on words you highlight) | Each says "Sent as SAMPLE-n" |

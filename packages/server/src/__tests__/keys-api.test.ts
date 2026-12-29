@@ -6,8 +6,8 @@
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
-import { KEY_MAX_DAYS, KEY_PATTERN, KEYS_PER_PERSON, apiErrorSchema, changesSchema, commentSchema, keyMadeSchema, keysSchema, pageOf, commentSummarySchema, type Comment } from "@pinpoint/shared";
-import { exampleNewComment } from "@pinpoint/shared/testing";
+import { KEY_MAX_DAYS, KEY_PATTERN, KEYS_PER_PERSON, apiErrorSchema, changesSchema, commentSchema, keyMadeSchema, keysSchema, pageOf, commentSummarySchema, type Comment } from "@pinpointjs/shared";
+import { exampleNewComment } from "@pinpointjs/shared/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { routeRules } from "../access/guard";
 import { makeApp, type PinpointApp } from "../api/app";

@@ -3,7 +3,7 @@
 // every scroll and resize, so the pin moves with the part. A part found but with nothing to see (in
 // a closed menu or tab), a part whose code draws nothing on the page now (a closed tooltip or panel)
 // and a part not found go to the panel's "Could not place", each with its own words (D-187).
-import type { Pin } from "@pinpoint/shared";
+import type { Pin } from "@pinpointjs/shared";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { findElement, notDrawn, shown, tablePage, type Found } from "./find-element";
 

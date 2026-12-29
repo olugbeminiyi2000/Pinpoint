@@ -12,10 +12,10 @@ import { HelpPanel, readShowTips, saveShowTips, Tips, TIPS_SELECTED } from "../t
 import { giveRoom } from "../../pick/give-room";
 import { roomHeight, setBarHeight } from "../bar-room";
 import { HINT_DELAY_MS, hintPlace } from "../hint";
-import { NotAnImage, shrinkImage } from "@pinpoint/shared/extras";
+import { NotAnImage, shrinkImage } from "@pinpointjs/shared/extras";
 
 // jsdom cannot draw images: the shrink stands in, giving a small WebP or refusing (D-169).
-vi.mock("@pinpoint/shared/extras", async (real) => ({ ...(await real<typeof import("@pinpoint/shared/extras")>()), shrinkImage: vi.fn() }));
+vi.mock("@pinpointjs/shared/extras", async (real) => ({ ...(await real<typeof import("@pinpointjs/shared/extras")>()), shrinkImage: vi.fn() }));
 
 let root: HTMLElement;
 beforeEach(() => {

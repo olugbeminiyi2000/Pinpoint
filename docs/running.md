@@ -61,8 +61,8 @@ This runs the server's side ([the two sides](#the-two-sides)). It needs Node.js 
 2. Build the widget and the inbox, which the server serves:
 
    ```
-   npm run build -w @pinpoint/widget
-   npm run build -w @pinpoint/inbox
+   npm run build -w @pinpointjs/widget
+   npm run build -w @pinpointjs/inbox
    ```
 
 3. Start a database. The default is Pinpoint's own PostgreSQL in Docker:

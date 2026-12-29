@@ -4,7 +4,7 @@
 // says who it is signed in as, with Sign out.
 import { render } from "preact";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { PinpointHub } from "@pinpoint/loader";
+import type { PinpointHub } from "@pinpointjs/loader";
 import { SendError, type ApiClient } from "../../send/api-client";
 import type { Outbox } from "../../send/outbox";
 import { readSignIn, saveSignIn, WIDGET_TOKEN_MESSAGE } from "../../send/sign-in";

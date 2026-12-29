@@ -1,7 +1,7 @@
 // Pinpoint's loader (design.md 5), started here because Next runs this file before the app's own
 // code: the request, error and step recording then sees everything the app does. For anyone who
 // has not turned Pinpoint on (?pp=1) it checks two things and stops.
-import { startPinpoint } from "@pinpoint/loader";
+import { startPinpoint } from "@pinpointjs/loader";
 
 startPinpoint({
   project: "sample",

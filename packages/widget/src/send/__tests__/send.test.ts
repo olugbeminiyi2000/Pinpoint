@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { exampleNewComment } from "@pinpoint/shared/testing";
-import type { Comment } from "@pinpoint/shared";
+import { exampleNewComment } from "@pinpointjs/shared/testing";
+import type { Comment } from "@pinpointjs/shared";
 import { apiClient, SendError, type ApiClient as WholeClient, type NewExtra } from "../api-client";
 
 // The outbox uses only the calls that send; the stand-ins give those and the project.

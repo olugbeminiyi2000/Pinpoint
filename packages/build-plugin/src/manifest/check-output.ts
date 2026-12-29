@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Piece } from "@pinpoint/shared";
+import type { Piece } from "@pinpointjs/shared";
 import { splitId } from "../ids/element-id";
 
 // Reads the ids written into the built app and finds any the manifest cannot lead back to a tag

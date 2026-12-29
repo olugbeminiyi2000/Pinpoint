@@ -2,7 +2,7 @@
 // adds (design.md 16.2), the build plugin and the loader, as npm tarballs in packed/ (or the folder
 // given), for an app outside this repo such as a private copy of the real app:
 //
-//   npm install -D ../pinpoint/packed/pinpoint-build-plugin-0.0.0-dev.abc1234.tgz
+//   npm install -D ../pinpoint/packed/pinpointjs-build-plugin-0.0.0-dev.abc1234.tgz
 //
 // In the repo they point at their TypeScript source and at Pinpoint's own shared package, which no
 // other app has. Each copy here has only what runs: the bundle (shared code inside it), the
@@ -30,7 +30,7 @@ const PACKAGES = [
       exports: { "./next": { types: "./types/next.d.ts", default: "./dist/next.cjs" }, "./loader": "./dist/loader.cjs", "./package.json": "./package.json" },
       bin: source.bin,
       // Babel stays outside the bundle; Pinpoint's own packages are inside it.
-      dependencies: Object.fromEntries(Object.entries(source.dependencies ?? {}).filter(([name]) => !name.startsWith("@pinpoint/"))),
+      dependencies: Object.fromEntries(Object.entries(source.dependencies ?? {}).filter(([name]) => !name.startsWith("@pinpointjs/"))),
     }),
   },
   {

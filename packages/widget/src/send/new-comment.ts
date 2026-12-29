@@ -1,8 +1,8 @@
 // Putting together everything a comment saves (design.md 7.1) from the picked element, what the
 // reviewer wrote, and what the loader recorded.
-import type { Anchor, CommentKind, NewComment, Rect } from "@pinpoint/shared";
-import { COMMENT_TITLE_MAX } from "@pinpoint/shared/limits";
-import type { PinpointHub } from "@pinpoint/loader";
+import type { Anchor, CommentKind, NewComment, Rect } from "@pinpointjs/shared";
+import { COMMENT_TITLE_MAX } from "@pinpointjs/shared/limits";
+import type { PinpointHub } from "@pinpointjs/loader";
 import { visibleArea, type ScreenBox } from "../picture/take-pictures";
 
 // Read at the moment of picking: the page may scroll or change while the reviewer writes.

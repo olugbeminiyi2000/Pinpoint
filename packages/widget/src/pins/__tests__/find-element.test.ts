@@ -2,8 +2,8 @@
 // Finding a comment's part of the page again (design.md 8.1, 8.2, D-157): by its id, by the places
 // it was used at when the id is gone, by its CSS path, by its text, in that order; sure only when
 // one part is clearly it.
-import type { Anchor, Pin } from "@pinpoint/shared";
-import { exampleAnchor } from "@pinpoint/shared/testing";
+import type { Anchor, Pin } from "@pinpointjs/shared";
+import { exampleAnchor } from "@pinpointjs/shared/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { closeText, editDistance, fileOf, findElement, scoreOf, tablePage } from "../find-element";
 import { placeAll } from "../use-places";

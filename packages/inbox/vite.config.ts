@@ -1,5 +1,5 @@
 // The inbox app's build (D-093). Served by the Pinpoint server at /inbox, so every file's address
-// starts there. `npm run dev -w @pinpoint/inbox` serves it with live reload on port 3476 and sends
+// starts there. `npm run dev -w @pinpointjs/inbox` serves it with live reload on port 3476 and sends
 // the API to the Pinpoint server on 3475.
 import { defineConfig } from "vite";
 

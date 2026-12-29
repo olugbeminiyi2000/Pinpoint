@@ -2,7 +2,7 @@
 // and turns their own off; those with `keys` see and turn off everyone's. A key's role is never one
 // that manages, nor one that can do more than its maker. Its full text is shown once, now; the
 // server keeps only its SHA-256. Keys are for people to make: a key cannot list or make keys.
-import { KEY_PREFIX, keyInputSchema, type Key, type KeyMade, type Keys } from "@pinpoint/shared";
+import { KEY_PREFIX, keyInputSchema, type Key, type KeyMade, type Keys } from "@pinpointjs/shared";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { ProjectFrom, Router } from "../access/guard";

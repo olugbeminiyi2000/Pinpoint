@@ -2,8 +2,8 @@
 // calls these; tests call them directly.
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runGit, type Git } from "@pinpoint/line-map";
-import type { Comment, StatusChange } from "@pinpoint/shared";
+import { runGit, type Git } from "@pinpointjs/line-map";
+import type { Comment, StatusChange } from "@pinpointjs/shared";
 import { PinpointError, type ApiClient, type ListFilter } from "./api-client";
 import { briefWithToday, keepOutOfGit, PICTURE_FILES, readSaved, refreshBriefs, writeComment, writeIndex } from "./comments-folder";
 

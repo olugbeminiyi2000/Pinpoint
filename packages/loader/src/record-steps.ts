@@ -3,7 +3,7 @@
 //
 // A step followed within a second by a request that is not a read (not GET or HEAD) is marked
 // `wrote`: replaying a comment only lists such a step, never presses it (rule 6).
-import type { StepRecord } from "@pinpoint/shared";
+import type { StepRecord } from "@pinpointjs/shared";
 import { cut } from "./cut";
 import type { RingBuffer } from "./ring-buffer";
 

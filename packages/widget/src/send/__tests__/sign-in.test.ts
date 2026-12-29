@@ -2,7 +2,7 @@
 // The widget's sign-in on the app's page (design.md 11.2, M3 step 5, D-109): kept for one project in
 // this browser until it runs out, keeping it wakes Pinpoint on the app's pages, and a message counts
 // as a sign-in only from the Pinpoint server's own address, for this project.
-import * as shared from "@pinpoint/shared";
+import * as shared from "@pinpointjs/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { forgetSignIn, openSignInWindow, readSignIn, saveSignIn, signInFrom, WIDGET_TOKEN_MESSAGE, WIDGET_TOKEN_PATTERN } from "../sign-in";
 

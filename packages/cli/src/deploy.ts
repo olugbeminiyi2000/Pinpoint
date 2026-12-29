@@ -9,8 +9,8 @@
 // 4. Sends it all; the server answers which comments a message fixed and which are now live.
 // A copy of the repository holding only its newest commits (CI's usual quick download) cannot show
 // what went out, so the result says so, for the command to warn (D-120).
-import { deployedEnvironmentSchema, type DeployAnswer, type DeployedEnvironment } from "@pinpoint/shared";
-import { runGit, type Git } from "@pinpoint/line-map";
+import { deployedEnvironmentSchema, type DeployAnswer, type DeployedEnvironment } from "@pinpointjs/shared";
+import { runGit, type Git } from "@pinpointjs/line-map";
 import { PinpointError, type ApiClient } from "./api-client";
 import { fullCommit } from "./commands";
 

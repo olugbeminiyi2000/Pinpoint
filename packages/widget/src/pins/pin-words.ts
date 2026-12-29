@@ -1,7 +1,7 @@
 // What the pins and their panel say (6.6, D-157), in the inbox's words: a comment's status, its
 // thread's lines, how long ago, and the four ways to narrow the pins.
-import type { Pin, ThreadEvent } from "@pinpoint/shared";
-import { STANDING_OF, STATUS_WORDS, type ActionName, type Standing } from "@pinpoint/shared/rules";
+import type { Pin, ThreadEvent } from "@pinpointjs/shared";
+import { STANDING_OF, STATUS_WORDS, type ActionName, type Standing } from "@pinpointjs/shared/rules";
 
 export const statusWords = (status: Pin["status"]): string => STATUS_WORDS[status].charAt(0).toUpperCase() + STATUS_WORDS[status].slice(1);
 

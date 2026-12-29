@@ -4,8 +4,8 @@
 // done ones on request, "Could not place" with the close-up; a comment's thread with what the role
 // may do, each action's words checked before sending and the server's refusal said; the reply box;
 // and the pins read again on another page, every 30 seconds, and after a change.
-import type { Permission, Pin, StepRecord, ThreadEvent } from "@pinpoint/shared";
-import { exampleAnchor, exampleNewComment } from "@pinpoint/shared/testing";
+import type { Permission, Pin, StepRecord, ThreadEvent } from "@pinpointjs/shared";
+import { exampleAnchor, exampleNewComment } from "@pinpointjs/shared/testing";
 import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -1,7 +1,7 @@
 // The pins and their panel, as the widget shows them (6.6, D-157): read, placed, narrowed and
 // opened here. The choices (the filter, done ones, pins on the page) are kept in this browser for
 // the project, so they stay as the person left them.
-import type { EnvironmentName } from "@pinpoint/shared";
+import type { EnvironmentName } from "@pinpointjs/shared";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { findPart, forgetOpen, openNumber, planReplay, replay, type Replayed } from "../pins/open-comment";
 import { passes, type PinFilter } from "../pins/pin-words";

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Open in app (design.md 13.3, 8.4, D-158): which steps are repeated, how a press is made, where the
 // replay stops and what it leaves for the person, and the address forgetting `pp_open`.
-import type { StepRecord } from "@pinpoint/shared";
+import type { StepRecord } from "@pinpointjs/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FORGET_AGAIN_MS, forgetOpen, openNumber, stateToKeep, pageOf, planReplay, press, replay, STEP_GAP_MS, STEP_WAIT_MS, stepElement, stepWords } from "../open-comment";
 

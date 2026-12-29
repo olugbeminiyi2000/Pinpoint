@@ -55,7 +55,7 @@ describe("withPinpoint", () => {
     expect(out.turbopack.rules["*.jsx"]).toBe(rule);
     expect(rule.condition.all[1].path.test("src/page.tsx")).toBe(true);
     expect(rule.condition.all[1].path.test("other/page.tsx")).toBe(false);
-    expect(rule.loaders[0].loader).toBe("@pinpoint/build-plugin/loader");
+    expect(rule.loaders[0].loader).toBe("@pinpointjs/build-plugin/loader");
     expect(rule.loaders[0].options).toEqual({
       root: app,
       mode: "build",
@@ -81,7 +81,7 @@ describe("withPinpoint", () => {
       expect(out.env.PHASE).toBe("phase-production-build");
       expect(out.env.PINPOINT_BUILD_INFO).toContain('"project":"sample"');
       expect(out.reactStrictMode).toBe(true);
-      expect(out.turbopack.rules["*.tsx"]!.loaders[0].loader).toBe("@pinpoint/build-plugin/loader");
+      expect(out.turbopack.rules["*.tsx"]!.loaders[0].loader).toBe("@pinpointjs/build-plugin/loader");
     }
     expect(fs.existsSync(buildPaths(app).fileCodes)).toBe(true);
   });

@@ -3,8 +3,8 @@
 // works from the keyboard as in Linear (D-149), stays fresh without a reload (D-104), and fits the
 // screen: three columns on a wide one, the filters in a box of their own on a middle one, and the
 // list and the comment one at a time on a phone.
-import { projectAccessSchema, type ProjectAccess } from "@pinpoint/shared/account";
-import { commentCountsSchema, commentLinesSchema, ENVIRONMENTS } from "@pinpoint/shared/inbox";
+import { projectAccessSchema, type ProjectAccess } from "@pinpointjs/shared/account";
+import { commentCountsSchema, commentLinesSchema, ENVIRONMENTS } from "@pinpointjs/shared/inbox";
 import { ArrowLeft, FolderX, Inbox, Keyboard, Lock, MessageSquarePlus, RefreshCw, ServerCrash, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { OpenAppButton } from "../home/open-app";

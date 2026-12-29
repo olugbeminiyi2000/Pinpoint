@@ -1,7 +1,7 @@
 // The Postgres store under test (D-124): a fresh database per test file (test-database.ts), and the
 // situations no route makes, written in SQL. The only test code besides test-database.ts that
 // speaks to Postgres itself.
-import type { CommentStatus } from "@pinpoint/shared";
+import type { CommentStatus } from "@pinpointjs/shared";
 import { sql as kyselySql } from "kysely";
 import postgres from "postgres";
 import type { Arrange, StoreUnderTest } from "./store-under-test";

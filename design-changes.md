@@ -2613,3 +2613,14 @@ Kinds:
 - **Not run:** the PowerShell commands (the container runs Linux); the hosted pages, which need the user's own accounts.
 - **Affects:** docs/try-the-sample.md, team-on-your-computer.md, adding-to-your-app.md
 - **Decided by:** the user (the newcomer run in Docker); the fixes, by me
+
+## D-203: npm 12 approves Pinpoint's two install programs
+
+- **Date:** 30 Dec 2026
+- **Kind:** Fix (M6 house-keeping, found in D-202)
+- **Done:** Checked in a fresh Docker container (Node.js 24.24, npm 12.2.3, now npm's "latest"). npm 12 blocks install programs not listed in `allowScripts`: a fresh `npm install` exits 0, but `better-sqlite3` never fetches its compiled part, so the server's SQLite fails with "Could not locate the bindings file". `esbuild` still works (its install program only checks itself). The root `package.json` now has `"allowScripts": { "better-sqlite3": true, "esbuild": true }`. Plain names, not the exact versions `npm install-scripts approve` writes, so the approval survives upgrades; checked that npm 12 accepts them.
+- **Checked:** with the new `package.json`, a fresh install on npm 12.2.3 and on npm 11.21.3 both finish with no install-script warning, SQLite 3.53.2 works and esbuild runs. The config test (reads the root `package.json`) passes.
+- **Found, not fixed:** a fresh install rewrites `package-lock.json` with or without this change (the `license` field from D-199, and unused `lightningcss` entries dropped): the committed lock is a little behind `package.json`. Harmless; refreshed when the lock is next regenerated.
+- **For later (npm publish):** `allowScripts` applies only to the project being installed. When the server is published to npm, the people installing it need their own approval for `better-sqlite3`; the publish docs must say so.
+- **Affects:** package.json
+- **Decided by:** the user (run the npm 12 check); the fix, by me

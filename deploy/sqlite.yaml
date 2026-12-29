@@ -1,0 +1,21 @@
+# Pinpoint with SQLite: the database is one file in Pinpoint's own /data volume, with the pictures.
+# The simplest choice, for one server (docs/running.md, D-141).
+#
+#   docker compose -f deploy/sqlite.yaml up -d
+name: pinpoint-server
+
+services:
+  pinpoint:
+    build: ..
+    image: pinpoint
+    restart: unless-stopped
+    ports:
+      - "${PINPOINT_HOST_PORT:-3475}:3475"
+    environment:
+      PINPOINT_PUBLIC_URL: ${PINPOINT_PUBLIC_URL:-http://localhost:${PINPOINT_HOST_PORT:-3475}}
+      PINPOINT_DATABASE_URL: sqlite:/data/pinpoint.db
+    volumes:
+      - pinpoint-data:/data
+
+volumes:
+  pinpoint-data:

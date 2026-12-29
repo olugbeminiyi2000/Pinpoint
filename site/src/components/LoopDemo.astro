@@ -1,0 +1,442 @@
+---
+// The home page's live loop: what Pinpoint does, shown on a small sample shop before a word is
+// read. One round (about 6 s), then it stops; "Play again" replays it. With less motion asked
+// for, the finished state shows at once. The sample shop is Pinpoint's own sample app (a shop).
+import Pin from './Pin.astro';
+const steps = ['Comment', 'Brief', 'Fix', 'Fixed'];
+---
+
+<pp-loop class="pp-loop not-content" data-step="0">
+	<div class="window">
+		<div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>localhost:3000</span></div>
+		<div class="shop" aria-hidden="true">
+			<div class="photo"></div>
+			<div class="item">
+				<p class="name">Desk lamp</p>
+				<p class="price">$48</p>
+				<span class="buy"><span class="buy-word">Add to ca…</span></span>
+			</div>
+			<span class="drop">
+				<span class="pp-swap">
+					<span class="open"><Pin /></span>
+					<span class="fixed" data-off><Pin /></span>
+				</span>
+			</span>
+			<div class="bubble">
+				<p class="head"><b>SHOP-1</b><span class="tag">Bug</span><span class="state">Open</span></p>
+				<p>The button's words are cut off.</p>
+			</div>
+		</div>
+		<div class="brief">
+			<div class="lines" aria-hidden="true">
+				<p class="line">Brief for SHOP-1</p>
+				<p class="line"><code>src/app/page.tsx:16</code></p>
+				<p class="line"><code>&lt;button className="buy"&gt;</code></p>
+			</div>
+			<button type="button" class="again" aria-label="Play again" hidden>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"></path><path d="M3.5 4v4.5H8"></path></svg>
+			</button>
+		</div>
+	</div>
+	<ol class="steps">
+		{steps.map((s, i) => <li data-n={i + 1}><span>{i + 1}</span>{s}</li>)}
+	</ol>
+	<p class="sr-only">
+		A reviewer pins a comment to the Add to cart button, whose words are cut off. Pinpoint makes a
+		brief naming src/app/page.tsx line 16. The coding agent's fix lands and the pin turns green.
+	</p>
+</pp-loop>
+
+<script>
+	import { lessMotion, textSwap } from '../scripts/motion';
+
+	const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+	class PpLoop extends HTMLElement {
+		connectedCallback() {
+			const again = this.querySelector<HTMLButtonElement>('.again')!;
+			const word = this.querySelector<HTMLElement>('.buy-word')!;
+			const state = this.querySelector<HTMLElement>('.state')!;
+			const [open, fixed] = this.querySelectorAll<HTMLElement>('.pp-swap > span');
+			const step = (n: number) => (this.dataset.step = String(n));
+			const reset = () => {
+				step(0);
+				word.textContent = 'Add to ca…';
+				state.textContent = 'Open';
+				open.toggleAttribute('data-off', false);
+				fixed.toggleAttribute('data-off', true);
+			};
+			const finish = () => {
+				step(4);
+				word.textContent = 'Add to cart';
+				state.textContent = 'Fixed';
+				open.toggleAttribute('data-off', true);
+				fixed.toggleAttribute('data-off', false);
+			};
+			const play = async () => {
+				again.hidden = true;
+				reset();
+				await wait(500);
+				step(1); // the pin drops and the comment opens
+				await wait(1600);
+				step(2); // the brief arrives
+				await wait(1700);
+				step(3); // the agent's fix lands
+				textSwap(word, 'Add to cart');
+				await wait(900);
+				open.toggleAttribute('data-off', true); // the pin turns green
+				fixed.toggleAttribute('data-off', false);
+				textSwap(state, 'Fixed');
+				step(4);
+				await wait(600);
+				again.hidden = false;
+			};
+			again.addEventListener('click', play);
+			if (lessMotion()) {
+				finish();
+				again.hidden = true;
+				return;
+			}
+			new IntersectionObserver((seen, watcher) => {
+				if (!seen.some((s) => s.isIntersecting)) return;
+				watcher.disconnect();
+				play();
+			}, { threshold: 0.4 }).observe(this);
+		}
+	}
+	customElements.define('pp-loop', PpLoop);
+</script>
+
+<style>
+	.pp-loop {
+		display: grid;
+		gap: 1rem;
+		justify-items: center;
+	}
+	.window {
+		position: relative;
+		width: min(100%, 30rem);
+		border: 1px solid var(--sl-color-hairline-light);
+		border-radius: 1rem;
+		background: var(--pp-panel);
+		box-shadow: 0 24px 60px -30px rgb(15 23 42 / 0.45);
+		overflow: hidden;
+	}
+	.chrome {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.6rem 0.8rem;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+	}
+	.chrome i {
+		width: 0.55rem;
+		height: 0.55rem;
+		border-radius: 50%;
+		background: var(--sl-color-gray-5);
+	}
+	.chrome span {
+		margin-left: 0.5rem;
+		font-family: var(--sl-font-mono);
+	}
+	.shop {
+		position: relative;
+		display: grid;
+		grid-template-columns: 7.5rem 1fr;
+		gap: 1.1rem;
+		padding: 1.6rem 1.4rem 1.8rem;
+		min-height: 11.5rem;
+	}
+	.photo {
+		aspect-ratio: 1;
+		border-radius: 0.75rem;
+		background:
+			radial-gradient(circle at 50% 38%, var(--sl-color-gray-1) 0 9%, transparent 10%),
+			linear-gradient(180deg, transparent 52%, var(--sl-color-gray-4) 52% 56%, transparent 56%),
+			color-mix(in srgb, var(--sl-color-gray-5) 60%, var(--pp-panel));
+	}
+	.item p {
+		margin: 0;
+	}
+	.name {
+		font-family: var(--pp-serif);
+		font-size: var(--sl-text-h3);
+		color: var(--sl-color-white);
+	}
+	.price {
+		color: var(--sl-color-gray-3);
+		font-variant-numeric: tabular-nums;
+	}
+	.buy {
+		display: inline-flex;
+		justify-content: center;
+		margin-top: 0.9rem;
+		width: 7.25rem;
+		padding: 0.45rem 0;
+		border-radius: 0.5rem;
+		background: var(--pp-blue);
+		color: var(--sl-color-black);
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		outline: 2px dashed transparent;
+		outline-offset: 4px;
+		transition: outline-color var(--pp-quick) ease;
+	}
+	:global(:root[data-theme='light']) .buy {
+		color: #ffffff;
+	}
+	[data-step='1'] .buy,
+	[data-step='2'] .buy {
+		outline-color: var(--pp-red);
+	}
+
+	/* The pin drops onto the button and lands with a squash. */
+	.drop {
+		position: absolute;
+		left: calc(1.4rem + 7.5rem + 1.1rem + 6.4rem);
+		top: 5.6rem;
+		width: 1.1rem;
+		color: var(--pp-red);
+		transform-origin: 50% 100%;
+		opacity: 0;
+		translate: 0 -40px;
+	}
+	.drop :global(.pp-pin) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.drop .fixed {
+		color: var(--pp-green);
+	}
+	.pp-loop:not([data-step='0']) .drop {
+		opacity: 1;
+		translate: 0 0;
+		animation: pp-drop 450ms var(--pp-ease-out);
+	}
+	@keyframes pp-drop {
+		0% {
+			opacity: 0;
+			translate: 0 -40px;
+			scale: 0.9 1.15;
+		}
+		55% {
+			opacity: 1;
+			translate: 0 0;
+			scale: 0.9 1.15;
+		}
+		75% {
+			scale: 1.2 0.8;
+		}
+		90% {
+			scale: 0.97 1.03;
+		}
+	}
+
+	/* The comment, opening from the pin. */
+	.bubble {
+		position: absolute;
+		right: 1rem;
+		top: 1.1rem;
+		width: 12.5rem;
+		padding: 0.6rem 0.75rem;
+		border: 1px solid var(--sl-color-hairline-light);
+		border-radius: 0.75rem;
+		background: var(--pp-panel);
+		box-shadow: 0 12px 30px -16px rgb(15 23 42 / 0.5);
+		font-size: var(--sl-text-xs);
+		line-height: 1.4;
+		color: var(--sl-color-gray-2);
+		transform-origin: 30% 100%;
+		opacity: 0;
+		scale: 0.9;
+		filter: blur(2px);
+		transition: opacity var(--pp-fast) var(--pp-ease-out), scale var(--pp-fast) var(--pp-ease-out),
+			filter var(--pp-fast) var(--pp-ease-out);
+	}
+	.bubble p {
+		margin: 0;
+	}
+	.pp-loop:not([data-step='0']) .bubble {
+		opacity: 1;
+		scale: 1;
+		filter: none;
+		transition-delay: 350ms;
+	}
+	.head {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin-bottom: 0.2rem !important;
+	}
+	.head b {
+		color: var(--sl-color-white);
+	}
+	.tag {
+		padding: 0 0.4rem;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--pp-red) 16%, transparent);
+		color: var(--pp-red);
+	}
+	.state {
+		margin-left: auto;
+		color: var(--sl-color-gray-3);
+	}
+	[data-step='4'] .state {
+		color: var(--pp-green);
+		font-weight: 600;
+	}
+
+	/* The brief, its lines arriving one after another, and at its right end the button that plays
+	   the loop again. */
+	.brief {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.8rem 1.4rem 1rem;
+		border-top: 1px solid var(--sl-color-hairline-light);
+		background: var(--sl-color-gray-6);
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-2);
+	}
+	.lines {
+		display: grid;
+		gap: 0.2rem;
+		min-width: 0;
+	}
+	.brief p {
+		margin: 0;
+		opacity: 0.25;
+		translate: 0 4px;
+		transition: opacity var(--pp-fast) var(--pp-ease-out), translate var(--pp-fast) var(--pp-ease-out);
+	}
+	.brief code {
+		font-size: inherit;
+		color: var(--pp-blue);
+	}
+	.pp-loop:is([data-step='2'], [data-step='3'], [data-step='4']) .brief p {
+		opacity: 1;
+		translate: 0 0;
+	}
+	.brief p:nth-child(2) {
+		transition-delay: 40ms;
+	}
+	.brief p:nth-child(3) {
+		transition-delay: 80ms;
+	}
+
+	/* The four steps, the current one marked. */
+	.steps {
+		display: flex;
+		gap: 0.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+	}
+	.steps li {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.3rem 0.65rem 0.3rem 0.35rem;
+		border-radius: 999px;
+		border: 1px solid transparent;
+		transition: color var(--pp-quick) ease, border-color var(--pp-quick) ease, background-color var(--pp-quick) ease;
+	}
+	.steps span {
+		display: inline-grid;
+		place-items: center;
+		width: 1.25rem;
+		height: 1.25rem;
+		border-radius: 50%;
+		background: var(--sl-color-gray-6);
+		font-variant-numeric: tabular-nums;
+	}
+	[data-step='1'] [data-n='1'],
+	[data-step='2'] [data-n='2'],
+	[data-step='3'] [data-n='3'],
+	[data-step='4'] [data-n='4'] {
+		color: var(--sl-color-white);
+		border-color: var(--sl-color-hairline-light);
+		background: var(--pp-panel);
+	}
+	[data-step='4'] [data-n='4'] span {
+		background: var(--pp-green);
+		color: var(--sl-color-black);
+	}
+	/* Play again: a round icon button; on hover it fills and its arrow turns back once. */
+	.again {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 2.5rem;
+		height: 2.5rem;
+		padding: 0;
+		border: 1.5px solid var(--pp-blue);
+		border-radius: 50%;
+		background: var(--pp-panel);
+		color: var(--pp-blue);
+		cursor: pointer;
+		transition: background-color var(--pp-quick) ease, color var(--pp-quick) ease, scale 80ms ease-out;
+	}
+	/* Hidden while the loop plays, keeping its place so the brief never moves. */
+	.again[hidden] {
+		visibility: hidden;
+	}
+	.again:hover {
+		background: var(--pp-blue);
+		color: var(--sl-color-black);
+	}
+	:global(:root[data-theme='light']) .again:hover {
+		color: #ffffff;
+	}
+	.again svg {
+		width: 1.15rem;
+		height: 1.15rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.again:hover svg {
+		animation: pp-spin-back 500ms var(--pp-ease-out);
+	}
+	@keyframes pp-spin-back {
+		from {
+			rotate: 0deg;
+		}
+		to {
+			rotate: -360deg;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.again:hover svg {
+			animation: none;
+		}
+	}
+	@media (max-width: 30rem) {
+		.shop {
+			grid-template-columns: 5rem 1fr;
+		}
+		.drop {
+			left: calc(1.4rem + 5rem + 1.1rem + 6.4rem);
+		}
+		/* On a phone the comment opens below the button, so the fix stays in view. */
+		.shop {
+			padding-bottom: 5.5rem;
+		}
+		.bubble {
+			top: auto;
+			bottom: 0.9rem;
+			left: 1.4rem;
+			right: 1.4rem;
+			width: auto;
+			transform-origin: 70% 0;
+		}
+	}
+</style>

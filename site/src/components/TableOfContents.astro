@@ -1,0 +1,129 @@
+---
+// "On this page", with the pin beside the part being read (docs/m6-docs-design.md: the pin marks
+// where you are). Starlight's own list marks that part with aria-current; the pin follows it.
+import Default from '@astrojs/starlight/components/TableOfContents.astro';
+import Pin from './Pin.astro';
+---
+
+<pp-toc-pin>
+	<Default />
+	<span class="pp-toc-pin" aria-hidden="true" hidden><Pin /></span>
+</pp-toc-pin>
+
+<script>
+	import { lessMotion } from '../scripts/motion';
+
+	/**
+	 * The pin's move from one heading to the next: it lifts and stretches, travels on a short arc
+	 * out to the left, and lands with a squash on the new heading. 350 ms, ease-in-out.
+	 * The first place it takes, and every move with less motion asked for, is at once.
+	 */
+	class TocPin extends HTMLElement {
+		connectedCallback() {
+			const pin = this.querySelector<HTMLElement>('.pp-toc-pin')!;
+			const list = this.querySelector<HTMLElement>('nav > ul');
+			if (!list) return;
+			let y: number | null = null;
+			let moving: Animation | undefined;
+
+			const place = () => {
+				const current = list.querySelector<HTMLElement>('a[aria-current="true"]');
+				if (!current) return;
+				const box = this.getBoundingClientRect();
+				const at = current.getBoundingClientRect();
+				const to = at.top - box.top + at.height / 2 - 9;
+				if (y === null || lessMotion()) {
+					pin.hidden = false;
+					moving?.cancel();
+					pin.style.translate = `0 ${to}px`;
+					y = to;
+					return;
+				}
+				if (to === y) return;
+				// From wherever the pin is now, even mid-move.
+				const now = pin.getBoundingClientRect().top - box.top;
+				moving?.cancel();
+				const out = -Math.min(14, 6 + Math.abs(to - now) / 12);
+				moving = pin.animate(
+					[
+						{ translate: `0 ${now}px`, scale: '1 1' },
+						{ translate: `${out * 0.5}px ${now - 6}px`, scale: '0.88 1.12', offset: 0.2 },
+						{ translate: `${out}px ${(now + to) / 2 - 6}px`, scale: '0.9 1.1', offset: 0.5 },
+						{ translate: `0 ${to}px`, scale: '1.14 0.86', offset: 0.82 },
+						{ translate: `0 ${to}px`, scale: '1 1' },
+					],
+					{ duration: 350, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
+				);
+				pin.style.translate = `0 ${to}px`;
+				y = to;
+			};
+
+			// Which part is being read: the last heading above the top third of the window. Worked
+			// out here on every scroll, as Starlight's own marking can skip a part on a fast scroll;
+			// the mark is set here too, so the bold link and the pin agree.
+			const links = [...list.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+			const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+			const mark = () => {
+				const line = innerHeight / 3;
+				let at = 0;
+				heads.forEach((h, i) => {
+					if (h && h.getBoundingClientRect().top < line) at = i;
+				});
+				if (links.some((a, i) => (a.getAttribute('aria-current') === 'true') !== (i === at))) {
+					links.forEach((a, i) => (i === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+				}
+				place();
+			};
+			let queued = false;
+			addEventListener('scroll', () => {
+				if (queued) return;
+				queued = true;
+				requestAnimationFrame(() => {
+					queued = false;
+					mark();
+				});
+			}, { passive: true });
+			// Starlight's own marking, arriving later, is put right; mark writes only when it differs.
+			new MutationObserver(mark).observe(list, { subtree: true, attributeFilter: ['aria-current'] });
+			requestAnimationFrame(mark);
+		}
+	}
+	customElements.define('pp-toc-pin', TocPin);
+</script>
+
+<style>
+	pp-toc-pin {
+		display: block;
+		position: relative;
+	}
+	pp-toc-pin :global(nav > ul) {
+		padding-inline-start: 1.1rem;
+		border-inline-start: 1px solid var(--sl-color-hairline-light);
+		margin-inline-start: 0.4rem;
+	}
+	pp-toc-pin :global(h2) {
+		font-size: var(--sl-text-xs);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--sl-color-gray-3);
+		font-weight: 600;
+	}
+	pp-toc-pin :global(a[aria-current='true']) {
+		color: var(--sl-color-white);
+		font-weight: 600;
+	}
+	.pp-toc-pin {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 0.85rem;
+		color: var(--pp-red);
+		transform-origin: 50% 100%;
+		pointer-events: none;
+	}
+	.pp-toc-pin :global(.pp-pin) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+</style>

@@ -1,0 +1,42 @@
+# Pinpoint with PostgreSQL 17 beside it (docs/running.md, D-141). The database is reached only by
+# Pinpoint, inside this compose network; its port is not opened on the computer.
+#
+#   docker compose -f deploy/postgres.yaml up -d
+#
+# PINPOINT_DB_PASSWORD (letters and numbers) sets the database's password; "pinpoint" when unset.
+name: pinpoint-server
+
+services:
+  pinpoint:
+    build: ..
+    image: pinpoint
+    restart: unless-stopped
+    ports:
+      - "${PINPOINT_HOST_PORT:-3475}:3475"
+    environment:
+      PINPOINT_PUBLIC_URL: ${PINPOINT_PUBLIC_URL:-http://localhost:${PINPOINT_HOST_PORT:-3475}}
+      PINPOINT_DATABASE_URL: postgres://pinpoint:${PINPOINT_DB_PASSWORD:-pinpoint}@postgres:5432/pinpoint
+    volumes:
+      - pinpoint-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pinpoint
+      POSTGRES_PASSWORD: ${PINPOINT_DB_PASSWORD:-pinpoint}
+      POSTGRES_DB: pinpoint
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pinpoint -d pinpoint"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  pinpoint-data:
+  postgres-data:

@@ -1,0 +1,58 @@
+# Pinpoint with SQL Server 2025 beside it (docs/running.md, D-141): the Express edition, free for
+# real use up to 10 GB a database. SQL Server needs 2 GB of memory of its own. A one-time step
+# makes the database with READ_COMMITTED_SNAPSHOT on, which Pinpoint needs (readers do not wait).
+# The database is reached only by Pinpoint, inside this compose network.
+#
+#   docker compose -f deploy/mssql.yaml up -d
+#
+# PINPOINT_DB_PASSWORD sets the password: at least 8 characters with upper and lower case letters,
+# a number and a sign such as "-", as SQL Server asks. "Pinpoint-local-1" when unset.
+name: pinpoint-server
+
+services:
+  pinpoint:
+    build: ..
+    image: pinpoint
+    restart: unless-stopped
+    ports:
+      - "${PINPOINT_HOST_PORT:-3475}:3475"
+    environment:
+      PINPOINT_PUBLIC_URL: ${PINPOINT_PUBLIC_URL:-http://localhost:${PINPOINT_HOST_PORT:-3475}}
+      # The copy in Docker has a certificate it signed itself, so it is trusted as it is.
+      PINPOINT_DATABASE_URL: mssql://sa:${PINPOINT_DB_PASSWORD:-Pinpoint-local-1}@mssql:1433/pinpoint?trustServerCertificate=true
+    volumes:
+      - pinpoint-data:/data
+    depends_on:
+      mssql-setup:
+        condition: service_completed_successfully
+
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${PINPOINT_DB_PASSWORD:-Pinpoint-local-1}
+    volumes:
+      - mssql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q 'select 1' > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  # Runs once, then stops: makes the database if it is not there, with readers that do not wait.
+  mssql-setup:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    environment:
+      MSSQL_SA_PASSWORD: ${PINPOINT_DB_PASSWORD:-Pinpoint-local-1}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - /opt/mssql-tools18/bin/sqlcmd -S mssql -U sa -P "$$MSSQL_SA_PASSWORD" -C -b -Q "if db_id('pinpoint') is null create database pinpoint; alter database pinpoint set read_committed_snapshot on;"
+    depends_on:
+      mssql:
+        condition: service_healthy
+
+volumes:
+  pinpoint-data:
+  mssql-data:

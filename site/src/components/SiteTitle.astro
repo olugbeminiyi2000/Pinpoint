@@ -1,0 +1,51 @@
+---
+// The site's name in the header: the pin, then "Pinpoint" in the serif. Also loads what every
+// page does (src/scripts/site.ts), as this is on every page.
+import Pin from './Pin.astro';
+const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+---
+
+<a href={siteTitleHref} class="pp-site-title">
+	<Pin />
+	<span translate="no">{siteTitle}</span>
+	<span class="pp-tag">docs</span>
+</a>
+
+<script>
+	import '../scripts/site';
+</script>
+
+<style>
+	.pp-site-title {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--sl-color-white);
+		text-decoration: none;
+		font-family: var(--pp-serif);
+		font-size: 1.75rem;
+		line-height: 1;
+		white-space: nowrap;
+	}
+	.pp-site-title :global(.pp-pin) {
+		width: 1.05rem;
+		height: auto;
+		color: var(--pp-red);
+		translate: 0 -1px;
+		transition: translate var(--pp-fast) var(--pp-overshoot);
+	}
+	.pp-site-title:hover :global(.pp-pin) {
+		translate: 0 -4px;
+	}
+	.pp-tag {
+		font-family: var(--sl-font);
+		font-size: var(--sl-text-xs);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--sl-color-gray-3);
+		border: 1px solid var(--sl-color-hairline-light);
+		border-radius: 999px;
+		padding: 0.2rem 0.5rem;
+		translate: 0 2px;
+	}
+</style>

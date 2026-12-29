@@ -1,0 +1,150 @@
+# Pinpoint's own Postgres for local development and the server's tests (design.md 18).
+# Port 5434 on this machine only, away from any other app's database on 5432.
+name: pinpoint
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: pinpoint
+      POSTGRES_PASSWORD: pinpoint
+      POSTGRES_DB: pinpoint
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - pinpoint-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pinpoint -d pinpoint"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  # MySQL 8.4 for the store suite's MySQL round (D-128), on port 3307 of this machine only. Started
+  # only when asked (`npm run db:mysql:up`), so the everyday `npm run db:up` starts Postgres alone.
+  mysql:
+    image: mysql:8.4
+    profiles: ["mysql"]
+    # For tests only: no replication log, and changes written to disk about once a second rather
+    # than at every commit, so making a test database's tables takes seconds, not tens of seconds.
+    # A crash may lose the last second of test data, which the tests make again anyway.
+    command: ["--skip-log-bin", "--innodb-flush-log-at-trx-commit=2", "--innodb-doublewrite=OFF"]
+    environment:
+      MYSQL_ROOT_PASSWORD: pinpoint
+      MYSQL_USER: pinpoint
+      MYSQL_PASSWORD: pinpoint
+      MYSQL_DATABASE: pinpoint
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - pinpoint-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -ppinpoint --silent"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+  # TiDB v8.5.3, the version TiDB Cloud Starter runs, for the store suite's TiDB round (D-127): a
+  # look-alike that speaks MySQL's language with its own engine. On port 4001 of this machine only,
+  # started only when asked (`npm run db:tidb:up`). One TiDB server keeping its data in its own
+  # folder inside the container (the "unistore" store): a test copy, gone when the container goes.
+  # Docker's machine here is small (1.86 GB), so TiDB is held to 768 MB: unheld, beside Postgres,
+  # the test MySQL and another 640 MB container, it filled the machine and Docker stopped (24 Dec).
+  # Each `npm run db:tidb:up` starts a fresh copy, as TiDB's notes on old test databases add up.
+  tidb:
+    image: pingcap/tidb:v8.5.3
+    profiles: ["tidb"]
+    mem_limit: 768m
+    # Notes TiDB keeps on every database, which the tests do not need, turned off (tidb-test.sql).
+    command: ["--initialize-sql-file=/tidb-test.sql"]
+    volumes:
+      - ./tidb-test.sql:/tidb-test.sql:ro
+    ports:
+      - "127.0.0.1:4001:4000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:10080/status"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+  # SQL Server 2025, the free Developer edition (for development and tests only), for the store
+  # suite's SQL Server round (D-131), on port 1434 of this machine only, started only when asked
+  # (`npm run db:mssql:up`). SQL Server will not start with less than 2000 MB, so it is held to
+  # 2.2 GB and told to keep to 1.5 GB of it; its round runs with the test MySQL and TiDB stopped.
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    profiles: ["mssql"]
+    mem_limit: 2200m
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: Pinpoint-test-1
+      MSSQL_MEMORY_LIMIT_MB: "1536"
+    ports:
+      - "127.0.0.1:1434:1433"
+    volumes:
+      - pinpoint-mssql:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Pinpoint-test-1 -C -b -Q 'select 1' > /dev/null"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+  # MongoDB 8.0, the version Atlas's free clusters run, for the store suite's MongoDB round (D-133),
+  # on port 27018 of this machine only, started only when asked (`npm run db:mongo:up`). MongoDB does
+  # transactions only on a replica set, as Atlas always runs, so this is a replica set of one, set up
+  # by its health check the first time. Its cache is held to a quarter of a GB, and the container to
+  # 768 MB, as Docker's machine here is small (2 GB). The health check runs MongoDB's shell, itself a
+  # Node program taking most of a processor for a moment: every 2 s while MongoDB starts, then once a
+  # minute. Run every 2 s throughout, it kept MongoDB's machine busy and every query slow (25 Dec).
+  mongo:
+    image: mongo:8.0
+    profiles: ["mongo"]
+    mem_limit: 768m
+    init: true
+    command: ["--replSet", "rs0", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - pinpoint-mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status() } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27017' }] }) } if (!db.hello().isWritablePrimary) quit(1)"]
+      interval: 60s
+      start_period: 120s
+      start_interval: 2s
+      timeout: 20s
+      retries: 3
+  # A single MongoDB server, not a replica set, as a plain `docker run mongo` starts: the start
+  # check's tests (db/__tests__/start-check.test.ts) show it is refused, as it cannot do
+  # transactions. On port 27019 of this machine only, started with the other by `npm run db:mongo:up`.
+  mongo-single:
+    image: mongo:8.0
+    profiles: ["mongo"]
+    mem_limit: 512m
+    init: true
+    command: ["--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    ports:
+      - "127.0.0.1:27019:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 60s
+      start_period: 120s
+      start_interval: 2s
+      timeout: 20s
+      retries: 3
+  # Pictures in an S3-compatible bucket, for step 14's tests (D-137), on port 9010 of this machine
+  # only, started only when asked (npm run db:minio:up). MinIO stopped publishing its own images in
+  # October 2025; this is Chainguard's free rebuild of it, pinned to one build (MinIO
+  # RELEASE.2026-12-21). Its pictures are test pictures, kept in memory and gone when it stops. The
+  # image has no shell or tools to check its health with, so the tests wait for it themselves.
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:c993248207127cc1e7d551822093bfc1c23b11b23fa27dea9b97544de95571b7
+    profiles: ["minio"]
+    mem_limit: 512m
+    command: ["server", "/data", "--address", ":9000"]
+    environment:
+      MINIO_ROOT_USER: pinpoint
+      MINIO_ROOT_PASSWORD: pinpoint-test-1
+    tmpfs:
+      - /data:uid=65532,gid=65532,size=256m
+    ports:
+      - "127.0.0.1:9010:9000"
+volumes:
+  pinpoint-db:
+  pinpoint-mysql:
+  pinpoint-mssql:
+  pinpoint-mongo:

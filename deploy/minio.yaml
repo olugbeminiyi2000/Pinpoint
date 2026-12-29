@@ -1,0 +1,60 @@
+# Pictures in a bucket on MinIO beside Pinpoint, instead of a folder (docs/running.md, D-141). Not
+# run alone: add it after the file of the database you chose.
+#
+#   docker compose -f deploy/postgres.yaml -f deploy/minio.yaml up -d
+#
+# PINPOINT_BUCKET_PASSWORD (8 characters or more) sets MinIO's password; "pinpoint-local-1" when unset.
+services:
+  pinpoint:
+    environment:
+      PINPOINT_PICTURE_BUCKET: s3://pinpoint-pictures/
+      AWS_ENDPOINT_URL_S3: http://minio:9000
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: pinpoint
+      AWS_SECRET_ACCESS_KEY: ${PINPOINT_BUCKET_PASSWORD:-pinpoint-local-1}
+    depends_on:
+      minio-setup:
+        condition: service_completed_successfully
+
+  # MinIO stopped publishing its own images in October 2025; this is Chainguard's free rebuild,
+  # pinned to one build (MinIO RELEASE.2026-12-21), as in docker/docker-compose.yml.
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:c993248207127cc1e7d551822093bfc1c23b11b23fa27dea9b97544de95571b7
+    restart: unless-stopped
+    command: ["server", "/data", "--address", ":9000"]
+    environment:
+      MINIO_ROOT_USER: pinpoint
+      MINIO_ROOT_PASSWORD: ${PINPOINT_BUCKET_PASSWORD:-pinpoint-local-1}
+    volumes:
+      - minio-data:/data
+
+  # Runs once, then stops: makes the bucket if it is not there, with the S3 library Pinpoint's image
+  # already holds (MinIO's image has no tools of its own). It waits for MinIO to answer first.
+  minio-setup:
+    image: pinpoint
+    environment:
+      AWS_ENDPOINT_URL_S3: http://minio:9000
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: pinpoint
+      AWS_SECRET_ACCESS_KEY: ${PINPOINT_BUCKET_PASSWORD:-pinpoint-local-1}
+    entrypoint: ["node", "--input-type=module", "-e"]
+    command:
+      - |
+        import { S3Client, CreateBucketCommand } from "@aws-sdk/client-s3";
+        const s3 = new S3Client({ forcePathStyle: true });
+        for (let tries = 1; ; tries++) {
+          try {
+            await s3.send(new CreateBucketCommand({ Bucket: "pinpoint-pictures" }));
+            console.log('The bucket "pinpoint-pictures" is made.');
+            break;
+          } catch (error) {
+            if (error.name === "BucketAlreadyOwnedByYou") { console.log('The bucket "pinpoint-pictures" is there.'); break; }
+            if (tries === 30) throw error;
+            await new Promise((done) => setTimeout(done, 2000));
+          }
+        }
+    depends_on:
+      - minio
+
+volumes:
+  minio-data:

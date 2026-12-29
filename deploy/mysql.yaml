@@ -1,0 +1,47 @@
+# Pinpoint with MySQL 8.4 beside it (docs/running.md, D-141). Text is compared exactly, case and
+# accents included (utf8mb4_bin), as in Pinpoint's tests; MySQL's own default rule also passed them.
+# The database is reached only by Pinpoint, inside this compose network.
+#
+#   docker compose -f deploy/mysql.yaml up -d
+#
+# PINPOINT_DB_PASSWORD (letters and numbers) sets the database's passwords; "pinpoint" when unset.
+name: pinpoint-server
+
+services:
+  pinpoint:
+    build: ..
+    image: pinpoint
+    restart: unless-stopped
+    ports:
+      - "${PINPOINT_HOST_PORT:-3475}:3475"
+    environment:
+      PINPOINT_PUBLIC_URL: ${PINPOINT_PUBLIC_URL:-http://localhost:${PINPOINT_HOST_PORT:-3475}}
+      # MySQL 8 signs a user in the first time with its public key; inside this network, which no
+      # one outside sees, Pinpoint may fetch it (over the internet, use TLS instead: docs/running.md).
+      PINPOINT_DATABASE_URL: mysql://pinpoint:${PINPOINT_DB_PASSWORD:-pinpoint}@mysql:3306/pinpoint?allowPublicKeyRetrieval=true
+    volumes:
+      - pinpoint-data:/data
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_bin"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${PINPOINT_DB_PASSWORD:-pinpoint}
+      MYSQL_USER: pinpoint
+      MYSQL_PASSWORD: ${PINPOINT_DB_PASSWORD:-pinpoint}
+      MYSQL_DATABASE: pinpoint
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+volumes:
+  pinpoint-data:
+  mysql-data:

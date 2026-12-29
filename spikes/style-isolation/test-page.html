@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- Style-isolation spike: a made-up app that does everything that could clash with a widget.
+     Harsh global styles, a 90% root text size, a dark colour scheme, style variables with common
+     names, the browser's own dialog and popover, a library-style dialog that keeps focus, closes on
+     a click outside and switches the rest of the page off, a menu that closes when focus leaves,
+     and a chat bubble fixed in the same corner as the widget at the highest z-index. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Style-isolation test page</title>
+<style>
+  html { font-size: 90%; color-scheme: dark; --accent: #e01e5a; --radius: 0px; --ink: #ff00ff; --panel: #222222; --line: #ff0000; --soft: #00ffff; }
+  body { margin: 0; font: italic 17px/2 "Times New Roman", serif; color: #0a7d22; background: #fdf6e3;
+         letter-spacing: 1.5px; word-spacing: 4px; text-transform: uppercase; text-align: center; cursor: crosshair; zoom: 1.1; }
+  *, *::before, *::after { box-sizing: content-box; margin: 7px; text-decoration: underline; }
+  button { all: unset; background: yellow; padding: 2px 6px; cursor: pointer; }
+  div { padding: 3px; border: 1px dotted #999; }
+  textarea { background: black; color: lime; font-size: 20px; }
+  h1 { font-size: 2.2rem; }
+  h3 { font-size: 30px; }
+  p { text-indent: 40px; }
+  dialog::backdrop { background: rgba(0, 0, 0, .55); }
+  #native-pop { padding: 20px; border: 3px solid purple; }
+  .lib-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .5); z-index: 2147483646; }
+  .lib-dialog { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); background: #fff; z-index: 2147483647; padding: 20px; }
+  .lib-menu { position: absolute; left: 40px; top: 230px; background: #fff; z-index: 2147483647; padding: 10px; }
+  #toast { position: fixed; inset: auto 0 0 auto; margin: 0; width: 360px; height: 200px; background: #333; color: #fff; border: 0; }
+  .chat-bubble { position: fixed; right: 0; bottom: 0; width: 160px; height: 120px; background: #ff7a00; z-index: 2147483647; border-radius: 0; }
+</style>
+</head>
+<body>
+  <h1>A hostile app</h1>
+  <p>Every style here would change a widget that is not sealed off.</p>
+  <div id="openers">
+    <button id="open-native-dialog">Open the browser's dialog</button>
+    <button id="open-popover" popovertarget="native-pop">Open the browser's popover</button>
+    <button id="open-lib-dialog">Open a library dialog</button>
+    <button id="open-menu">Open a library menu</button>
+    <button id="open-toast">Show a toast</button>
+  </div>
+  <div id="content"><h3>Some content</h3><p>Lorem ipsum, a paragraph of the app.</p><textarea>The app's own box</textarea></div>
+
+  <dialog id="native-dialog"><h3>The browser's dialog</h3><p>Modal: the rest of the page is inert.</p><button id="native-action">Dialog action</button></dialog>
+  <div id="native-pop" popover><h3>The browser's popover</h3><button id="pop-action">Popover action</button></div>
+  <div class="chat-bubble" id="chat-bubble">A chat bubble</div>
+  <div id="toast" popover="manual"><button id="toast-action">Toast action</button> Saved</div>
+
+<script>
+  window.__appLog = [];
+  const log = (what) => window.__appLog.push(what);
+  const $ = (id) => document.getElementById(id);
+  $("open-native-dialog").addEventListener("click", () => $("native-dialog").showModal());
+  $("native-action").addEventListener("click", () => log("native-action"));
+  $("pop-action").addEventListener("click", () => log("pop-action"));
+
+  // A dialog the way UI libraries draw one: added at the end of the page, above everything by
+  // z-index; keeps focus inside, closes on a press outside and on Esc, switches the rest off.
+  $("open-lib-dialog").addEventListener("click", () => {
+    const portal = document.createElement("div");
+    portal.id = "lib-portal";
+    portal.innerHTML = '<div class="lib-backdrop"></div><div class="lib-dialog" id="lib-dialog" role="dialog" aria-modal="true">' +
+      '<h3>A library dialog</h3><button id="lib-action">Library action</button> <input id="lib-input" value="its own box"></div>';
+    document.body.append(portal);
+    const dialog = $("lib-dialog");
+    const hidden = [...document.body.children].filter((el) => el !== portal);
+    for (const el of hidden) { el.setAttribute("inert", ""); el.setAttribute("aria-hidden", "true"); }
+    $("lib-action").addEventListener("click", () => log("lib-action"));
+    const close = (why) => {
+      log("lib-closed:" + why);
+      portal.remove();
+      for (const el of hidden) { el.removeAttribute("inert"); el.removeAttribute("aria-hidden"); }
+      document.removeEventListener("focusin", trap, true);
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("keydown", esc, true);
+    };
+    const trap = (e) => { if (!dialog.contains(e.target)) { log("lib-trap"); $("lib-action").focus(); } };
+    const outside = (e) => { if (!dialog.contains(e.target)) close("outside"); };
+    const esc = (e) => { if (e.key === "Escape") close("escape"); };
+    document.addEventListener("focusin", trap, true);
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("keydown", esc, true);
+    $("lib-action").focus();
+  });
+
+  // A menu: closes on a press outside, and when focus leaves it.
+  $("open-menu").addEventListener("click", () => {
+    const menu = document.createElement("div");
+    menu.id = "lib-menu";
+    menu.className = "lib-menu";
+    menu.setAttribute("role", "menu");
+    menu.innerHTML = '<button id="menu-action" role="menuitem">Menu action</button>';
+    document.body.append(menu);
+    $("menu-action").addEventListener("click", () => log("menu-action"));
+    const close = (why) => { log("menu-closed:" + why); menu.remove(); document.removeEventListener("pointerdown", outside, true); };
+    const outside = (e) => { if (!menu.contains(e.target)) close("outside"); };
+    menu.addEventListener("focusout", (e) => { if (!menu.contains(e.relatedTarget)) close("focusout"); });
+    setTimeout(() => document.addEventListener("pointerdown", outside, true));
+    $("menu-action").focus();
+  });
+
+  // A notification the way newer apps show one: in the browser's top layer, in the corner.
+  $("open-toast").addEventListener("click", () => $("toast").showPopover());
+  $("toast-action").addEventListener("click", () => log("toast-action"));
+
+  window.__app = {
+    "toast": () => $("toast").matches(":popover-open"),
+    "native-dialog": () => $("native-dialog").open,
+    "popover": () => $("native-pop").matches(":popover-open"),
+    "lib-dialog": () => !!$("lib-dialog"),
+    "menu": () => !!$("lib-menu"),
+  };
+</script>
+</body>
+</html>

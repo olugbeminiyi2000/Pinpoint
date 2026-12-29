@@ -1,0 +1,144 @@
+---
+// Each page's top: which part of the site it is in, its title in the serif, and "Copy as
+// Markdown" for handing the page to a coding agent. The copy pours the page into the button
+// (genie), then the icon swaps to a tick and the words morph to "Copied".
+const { entry } = Astro.locals.starlightRoute;
+const { title, kind, tag, markdown, template } = entry.data as { title: string; kind?: string; tag?: string; markdown?: string; template?: string };
+// The home page draws its own top.
+const show = template !== 'splash';
+---
+
+{show && (<div class="pp-page-top">
+	{kind && <p class="pp-kind"><span class="dot"></span>{kind}{tag && <span class="tag">{tag}</span>}</p>}
+	<h1 id="_top">{title}</h1>
+	{
+		markdown && (
+			<button type="button" class="pp-copy-md pp-button" data-md={markdown}>
+				<span class="pp-swap" aria-hidden="true">
+					<svg data-icon="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
+					<svg data-icon="done" viewBox="0 0 24 24" data-off><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+				</span>
+				<span class="word">Copy as Markdown</span>
+			</button>
+		)
+	}
+</div>)}
+
+<script>
+	import { genie, textSwap } from '../scripts/motion';
+
+	document.querySelectorAll<HTMLButtonElement>('.pp-copy-md').forEach((button) => {
+		const word = button.querySelector<HTMLElement>('.word')!;
+		const [copy, done] = button.querySelectorAll<SVGElement>('[data-icon]');
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		button.addEventListener('click', async () => {
+			const text = await (await fetch(button.dataset.md!)).text();
+			await navigator.clipboard.writeText(text);
+			// The part of the page in view is what pours into the button.
+			const content = document.querySelector('.sl-markdown-content')!.getBoundingClientRect();
+			const seen = new DOMRect(
+				content.left,
+				Math.max(content.top, 0),
+				content.width,
+				Math.min(content.bottom, innerHeight) - Math.max(content.top, 0),
+			);
+			await genie(seen, button);
+			copy.toggleAttribute('data-off', true);
+			done.toggleAttribute('data-off', false);
+			textSwap(word, 'Copied');
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				copy.toggleAttribute('data-off', false);
+				done.toggleAttribute('data-off', true);
+				textSwap(word, 'Copy as Markdown');
+			}, 2000);
+		});
+	});
+</script>
+
+<style>
+	.pp-page-top {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: end;
+		gap: 0.5rem 1rem;
+		margin-top: 1rem;
+	}
+	.pp-kind {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0;
+		font-size: var(--sl-text-xs);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		font-weight: 600;
+		color: var(--pp-blue);
+	}
+	.tag {
+		padding: 0.1rem 0.5rem;
+		border: 1px solid var(--sl-color-hairline-light);
+		border-radius: 999px;
+		color: var(--sl-color-gray-2);
+		letter-spacing: 0.04em;
+	}
+	.dot {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: var(--pp-red);
+	}
+	h1 {
+		margin: 0;
+		font-family: var(--pp-serif);
+		font-weight: 400;
+		font-size: var(--sl-text-h1);
+		line-height: 1.05;
+		letter-spacing: -0.015em;
+		color: var(--sl-color-white);
+		text-wrap: balance;
+	}
+	.pp-copy-md {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		height: 2.25rem;
+		padding: 0 0.85rem;
+		margin-bottom: 0.4rem;
+		border: 1px solid var(--sl-color-hairline-light);
+		border-radius: 999px;
+		background: var(--pp-panel);
+		color: var(--sl-color-gray-2);
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		cursor: pointer;
+		white-space: nowrap;
+		transition: border-color var(--pp-quick) ease, color var(--pp-quick) ease, scale 80ms ease-out;
+	}
+	.pp-copy-md:hover {
+		border-color: var(--pp-blue);
+		color: var(--sl-color-white);
+	}
+	.pp-copy-md svg {
+		width: 1rem;
+		height: 1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.pp-copy-md [data-icon='done'] {
+		stroke: var(--pp-green);
+		stroke-width: 2.4;
+	}
+	@media (max-width: 50rem) {
+		.pp-page-top {
+			grid-template-columns: 1fr;
+		}
+		.pp-copy-md {
+			justify-self: start;
+		}
+	}
+</style>

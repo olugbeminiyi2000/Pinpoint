@@ -1,0 +1,99 @@
+---
+// Light and dark: one button that goes Auto → Light → Dark. Its icon swaps (laptop, sun, moon)
+// and its word morphs. Keeps Starlight's own key, so its early script sets the theme before the
+// page shows (no flash).
+---
+
+<pp-theme>
+	<button type="button" class="pp-theme" aria-label="Colours: follow this computer">
+		<span class="pp-swap" aria-hidden="true">
+			<svg data-theme-icon="auto" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M2 20h20"></path></svg>
+			<svg data-theme-icon="light" viewBox="0 0 24 24" data-off><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+			<svg data-theme-icon="dark" viewBox="0 0 24 24" data-off><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
+		</span>
+		<span class="word">Auto</span>
+	</button>
+</pp-theme>
+
+<script>
+	import { textSwap } from '../scripts/motion';
+
+	type Theme = 'auto' | 'light' | 'dark';
+	const key = 'starlight-theme';
+	const words: Record<Theme, string> = { auto: 'Auto', light: 'Light', dark: 'Dark' };
+	const labels: Record<Theme, string> = {
+		auto: 'Colours: follow this computer',
+		light: 'Colours: light',
+		dark: 'Colours: dark',
+	};
+	const next: Record<Theme, Theme> = { auto: 'light', light: 'dark', dark: 'auto' };
+	const load = (): Theme => {
+		const t = localStorage.getItem(key);
+		return t === 'light' || t === 'dark' ? t : 'auto';
+	};
+	const system = (): 'light' | 'dark' => (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+
+	class PpTheme extends HTMLElement {
+		connectedCallback() {
+			const button = this.querySelector('button')!;
+			const word = this.querySelector<HTMLElement>('.word')!;
+			const show = (theme: Theme, animate: boolean) => {
+				this.querySelectorAll<SVGElement>('[data-theme-icon]').forEach((icon) =>
+					icon.toggleAttribute('data-off', icon.dataset.themeIcon !== theme),
+				);
+				if (animate) textSwap(word, words[theme]);
+				else word.textContent = words[theme];
+				button.setAttribute('aria-label', labels[theme]);
+			};
+			const apply = (theme: Theme) => {
+				document.documentElement.dataset.theme = theme === 'auto' ? system() : theme;
+				localStorage.setItem(key, theme === 'auto' ? '' : theme);
+			};
+			show(load(), false);
+			button.addEventListener('click', () => {
+				const theme = next[load()];
+				apply(theme);
+				show(theme, true);
+			});
+			matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+				if (load() === 'auto') apply('auto');
+			});
+		}
+	}
+	customElements.define('pp-theme', PpTheme);
+</script>
+
+<style>
+	.pp-theme {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		height: 2.25rem;
+		padding: 0 0.75rem;
+		border: 1px solid var(--sl-color-hairline-light);
+		border-radius: 999px;
+		background: transparent;
+		color: var(--sl-color-gray-2);
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		cursor: pointer;
+		transition: border-color var(--pp-quick) ease, color var(--pp-quick) ease, scale 80ms ease-out;
+	}
+	.pp-theme:hover {
+		border-color: var(--pp-blue);
+		color: var(--sl-color-white);
+	}
+	.pp-theme svg {
+		width: 1rem;
+		height: 1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.word {
+		min-width: 2.6em;
+		text-align: left;
+	}
+</style>

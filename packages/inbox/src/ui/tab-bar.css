@@ -1,0 +1,99 @@
+.tab-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+
+/* On a narrow screen the tabs scroll sideways rather than wrapping. */
+.tab-strip {
+  overflow-x: auto;
+  margin: 0 calc(var(--s1) * -1);
+  padding: var(--s1);
+  scrollbar-width: none;
+}
+
+.tab-list {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  height: 34px;
+  padding: 0 var(--s4);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--soft);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s var(--ease);
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab[data-active] {
+  color: var(--ink);
+}
+
+.tab svg {
+  flex: none;
+}
+
+.tab[data-active] svg {
+  color: var(--accent);
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: var(--text-12);
+  font-weight: 700;
+}
+
+.tab-pill {
+  position: absolute;
+  top: var(--active-tab-top);
+  left: var(--active-tab-left);
+  width: var(--active-tab-width);
+  height: var(--active-tab-height);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  transition: left 0.25s var(--ease), width 0.25s var(--ease);
+}
+
+.tab-panel {
+  outline: none;
+  animation: page-rise 0.35s var(--ease) both;
+}
+
+/* A phone: the words alone, so four tabs fit across. */
+@media (max-width: 480px) {
+  .tab {
+    padding: 0 var(--s3);
+  }
+
+  .tab > svg {
+    display: none;
+  }
+}

@@ -1,0 +1,797 @@
+/* The project pages (D-103): adding a project, and a project's people, roles, settings and record.
+   They share the home screen's look: white panels on the grey page, one blue main action each. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+  padding: var(--s6);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-l);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  animation: page-rise 0.4s var(--ease) both;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s4);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.panel-title {
+  font-size: var(--text-20);
+  line-height: var(--line-20);
+}
+
+.panel-intro {
+  margin-top: calc(var(--s2) * -1);
+}
+
+.area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  min-width: 0;
+}
+
+.skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.skeleton-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 var(--s2);
+  border-radius: 999px;
+  background: var(--sunken);
+  color: var(--soft);
+  font-size: var(--text-12);
+  font-weight: 600;
+}
+
+/* ---------- Adding a project ---------- */
+.new-grid,
+.made-grid,
+.settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: var(--s6);
+}
+
+.form-panel {
+  gap: var(--s5);
+}
+
+/* Settings (D-121, D-122): the list of its parts stands at the side, and the card of the part
+   chosen beside it, no wider than a form reads well. */
+.settings-layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s6);
+}
+
+.settings-nav {
+  position: sticky;
+  top: var(--s6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.settings-nav [role="tablist"] {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  height: 36px;
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--soft);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+
+.settings-nav-item:hover {
+  background: var(--sunken);
+  color: var(--ink);
+}
+
+.settings-nav-item[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.settings-nav-item svg {
+  flex: none;
+}
+
+.settings-nav-item[aria-selected="true"] svg {
+  color: var(--accent);
+}
+
+.settings-nav-item:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 1px;
+}
+
+.settings-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  min-width: 0;
+  max-width: 920px;
+}
+
+.settings-sections > [role="tabpanel"] > .panel {
+  min-height: 0;
+}
+
+/* A quiet action at the start of a form's foot, apart from its main button. */
+.form-foot .foot-start {
+  margin-right: auto;
+}
+
+.quiet-danger {
+  color: var(--danger);
+}
+
+.quiet-danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.form-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--s4);
+}
+
+/* Two equal boxes whose labels, boxes and hints line up across the row, even when one label or
+   hint runs to two lines. */
+.form-pair.even {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 6px;
+}
+
+.form-pair.even > .field {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  align-content: start;
+}
+
+.form-pair.even > .field > .field-label {
+  align-self: end;
+}
+
+.key-field .field-input {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+}
+
+.key-field .field-input[readonly] {
+  background: var(--sunken);
+  color: var(--soft);
+  box-shadow: none;
+}
+
+.form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s2);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line-soft);
+}
+
+.next-panel {
+  background: linear-gradient(180deg, var(--accent-soft), var(--panel) 70%);
+}
+
+.next-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.next-steps li {
+  display: flex;
+  gap: var(--s3);
+}
+
+.next-steps li > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.next-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--text-12);
+  font-weight: 700;
+}
+
+.made-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+/* ---------- People ---------- */
+.area-tools {
+  margin: 0 calc(var(--s6) * -1);
+  padding: 0 var(--s6) var(--s3);
+  border-bottom: 0;
+}
+
+.area-table {
+  margin: 0 calc(var(--s6) * -1);
+  width: calc(100% + var(--s6) * 2);
+}
+
+.area-table th:first-child,
+.area-table td:first-child {
+  padding-left: var(--s6);
+}
+
+.area-table th:last-child,
+.area-table td:last-child {
+  padding-right: var(--s6);
+}
+
+.area-table tbody th,
+.area-table tbody td {
+  padding-top: var(--s3);
+  padding-bottom: var(--s3);
+}
+
+.area-table tbody tr:last-child th,
+.area-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.panel > .pager {
+  margin: 0 calc(var(--s6) * -1) calc(var(--s6) * -1);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.avatar-small {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.person-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.person-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: 600;
+}
+
+.person-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.role-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.role-choice .field {
+  width: 160px;
+}
+
+.icon-button,
+.manage-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--soft);
+  cursor: pointer;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.icon-button:hover,
+.manage-link:hover {
+  background: var(--sunken);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.icon-danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.invite-list,
+.record-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invite-row,
+.record-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.invite-row:last-child,
+.record-row:last-child {
+  border-bottom: 0;
+}
+
+.invite-icon,
+.record-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ---------- Roles ---------- */
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s4);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.role-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-height: 32px;
+}
+
+.role-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.role-bot {
+  color: var(--soft);
+}
+
+.role-actions {
+  display: inline-flex;
+  margin-right: calc(var(--s2) * -1);
+}
+
+.role-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.permission-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.permission-tag {
+  padding: 2px var(--s2);
+  border-radius: var(--radius-s);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+  font-weight: 600;
+}
+
+.role-locked {
+  margin-top: auto;
+  padding-top: var(--s2);
+  border-top: 1px solid var(--line-soft);
+}
+
+.permission-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "legend legend" "comments fixing" "managing fixing" "wrong wrong";
+  align-items: start;
+  gap: var(--s3) var(--s6);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.permission-picker legend {
+  grid-area: legend;
+  float: left;
+  padding: 0;
+  margin-bottom: var(--s1);
+}
+
+.permission-comments {
+  grid-area: comments;
+}
+
+.permission-fixing {
+  grid-area: fixing;
+}
+
+.permission-managing {
+  grid-area: managing;
+}
+
+.permission-picker > .field-error {
+  grid-area: wrong;
+}
+
+.permission-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.permission-group-title {
+  margin-bottom: var(--s1);
+  color: var(--soft);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.permission-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: 4px var(--s2);
+  margin: 0 calc(var(--s2) * -1);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.permission-choice:hover {
+  background: var(--sunken);
+}
+
+.permission-choice input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.permission-choice-off {
+  color: var(--faint);
+  cursor: default;
+}
+
+/* ---------- Settings ---------- */
+.sure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--ok);
+  font-weight: 600;
+}
+
+/* ---------- Record ---------- */
+.record-row {
+  padding: var(--s2) 0;
+}
+
+.record-words {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-when {
+  flex: none;
+  white-space: nowrap;
+}
+
+.record-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.record-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.record-icon.record-removed,
+.record-icon.record-role_deleted,
+.record-icon.record-project_deleted,
+.record-icon.record-invite_cancelled {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.record-icon.record-first_owner,
+.record-icon.record-made_owner {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+/* ---------- Joining from an invite ---------- */
+.invite-me {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s4);
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
+
+/* ---------- Sizes ---------- */
+/* Keys (D-105): a key that no longer works stays listed, quieter, with its state as a tag. */
+.key-table .key-off th,
+.key-table .key-off td {
+  color: var(--soft);
+}
+
+.key-table .key-off .role-tag {
+  opacity: 0.7;
+}
+
+@media (max-width: 900px) {
+  .new-grid,
+  .made-grid,
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The parts become a row above them, scrolling sideways if it must. */
+  .settings-nav {
+    position: static;
+  }
+
+  .settings-nav [role="tablist"] {
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .settings-nav-item {
+    width: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .panel {
+    padding: var(--s4);
+  }
+
+  .form-pair,
+  .form-pair.even {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .permission-picker {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "legend" "comments" "fixing" "managing" "wrong";
+  }
+
+  .area-tools,
+  .area-table,
+  .panel > .pager {
+    margin-left: calc(var(--s4) * -1);
+    margin-right: calc(var(--s4) * -1);
+  }
+
+  .area-table {
+    width: calc(100% + var(--s4) * 2);
+  }
+
+  .panel > .pager {
+    margin-bottom: calc(var(--s4) * -1);
+  }
+
+  .area-table th:first-child,
+  .area-table td:first-child {
+    padding-left: var(--s4);
+  }
+
+  .area-table th:last-child,
+  .area-table td:last-child {
+    padding-right: var(--s4);
+  }
+
+  /* Each person becomes a small card: who on top with Remove at the end, the role below. */
+  .area-table thead {
+    display: none;
+  }
+
+  .area-table,
+  .area-table tbody {
+    display: block;
+  }
+
+  .area-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s2) var(--s3);
+    padding: var(--s3) var(--s4);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .area-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .area-table tbody th,
+  .area-table tbody td {
+    display: block;
+    padding: 0 !important;
+    border: 0;
+  }
+
+  .area-table tbody td[data-label="Role"] {
+    grid-column: 1;
+    grid-row: 2;
+    padding-left: 44px !important;
+  }
+
+  .area-table tbody td[data-label="Since"] {
+    display: none;
+  }
+
+  .area-table tbody td.list-go {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .role-choice .field {
+    width: 160px;
+  }
+
+  .record-row {
+    flex-wrap: wrap;
+  }
+
+  .record-when {
+    width: 100%;
+    padding-left: 40px;
+  }
+
+  .form-foot > * {
+    flex: 1;
+  }
+
+  /* Each key becomes a small card: its name with Turn off at the end, its person, then its role,
+     last use and end side by side, each with its own label. */
+  .key-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s1) var(--s3);
+  }
+
+  .key-table tbody th {
+    flex: 1 1 calc(100% - 48px);
+    min-width: 0;
+  }
+
+  .key-table tbody td.list-go {
+    order: 1;
+  }
+
+  .key-table tbody td[data-label] {
+    order: 2;
+    padding-left: 0 !important;
+  }
+
+  .key-table tbody td[data-label="Person"] {
+    flex-basis: 100%;
+  }
+
+  .key-table tbody td[data-label="Last used"]::before,
+  .key-table tbody td[data-label="Ends"]::before {
+    content: attr(data-label) ": ";
+    color: var(--soft);
+    font-size: var(--text-12);
+  }
+}

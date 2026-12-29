@@ -1,0 +1,1031 @@
+/* The home screen (D-099). Each layout uses the space its number of projects needs: big cards for a
+   few, a compact grid for some, a dense list for many, and a welcome for none. */
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+}
+
+.home-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  animation: home-rise 0.45s var(--ease) both;
+}
+
+.home-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 var(--s2);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: var(--text-12);
+  font-weight: 700;
+}
+
+.mode-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--warn-line);
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: var(--text-12);
+  font-weight: 600;
+  cursor: default;
+}
+
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Cards and rows come in one after another. */
+.feature-cards > li,
+.compact-grid > li,
+.list-table tbody tr,
+.welcome {
+  animation: home-rise 0.45s var(--ease) both;
+}
+
+.feature-cards > li:nth-child(2),
+.compact-grid > li:nth-child(2),
+.list-table tbody tr:nth-child(2) {
+  animation-delay: 0.04s;
+}
+
+.feature-cards > li:nth-child(3),
+.compact-grid > li:nth-child(3),
+.list-table tbody tr:nth-child(3) {
+  animation-delay: 0.08s;
+}
+
+.compact-grid > li:nth-child(4),
+.list-table tbody tr:nth-child(4) {
+  animation-delay: 0.12s;
+}
+
+.compact-grid > li:nth-child(n + 5),
+.list-table tbody tr:nth-child(n + 5) {
+  animation-delay: 0.16s;
+}
+
+/* Shared parts: the tile, the key, the bar of where comments stand and its key. */
+.project-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: var(--shadow-s);
+}
+
+.project-tile-large {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  font-size: var(--text-20);
+}
+
+.project-tile-small {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  font-size: var(--text-14);
+}
+
+.project-shade-0 {
+  background: linear-gradient(140deg, #3a6be0, #1f3f99);
+}
+
+.project-shade-1 {
+  background: linear-gradient(140deg, #4f7cf0, #2c4fb8);
+}
+
+.project-shade-2 {
+  background: linear-gradient(140deg, #5468e8, #3438a8);
+}
+
+.project-shade-3 {
+  background: linear-gradient(140deg, #2f8ad3, #1d5a9e);
+}
+
+.project-shade-4 {
+  background: linear-gradient(140deg, #6a63e6, #3f33b0);
+}
+
+.project-labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+}
+
+/* The person's role on the project (D-102): a pill, in the brand's soft blue. */
+.role-tag {
+  padding: 0 var(--s2);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+  font-weight: 600;
+}
+
+.project-key {
+  align-self: flex-start;
+  padding: 0 var(--s2);
+  border-radius: var(--radius-s);
+  background: var(--sunken);
+  color: var(--soft);
+  line-height: var(--line-12);
+}
+
+.standing-bar {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--sunken);
+}
+
+.standing-bar-thin {
+  height: 6px;
+}
+
+.standing-part {
+  flex-basis: 0;
+  min-width: 4px;
+  transform-origin: left;
+  animation: standing-grow 0.7s var(--ease) 0.2s both;
+}
+
+@keyframes standing-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.standing-waiting {
+  background: var(--dot-waiting);
+}
+
+.standing-in_progress {
+  background: var(--working);
+}
+
+.standing-fixed {
+  background: var(--dot-ok);
+}
+
+.standing-done {
+  background: var(--dot-none);
+}
+
+.standing-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--soft);
+}
+
+.standing-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.standing-key b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.standing-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.last-comment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-s);
+}
+
+/* No projects: a welcome that fills the space, like the sign-in screens: the window's height
+   below the title, within reason. */
+.welcome {
+  display: grid;
+  min-height: clamp(360px, calc(100vh - 240px), 620px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-l);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+
+.welcome-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--s10) var(--s8);
+  overflow: hidden;
+  background:
+    radial-gradient(420px 300px at 10% 0%, rgba(255, 255, 255, 0.16), transparent 70%),
+    linear-gradient(160deg, var(--accent), var(--accent-strong));
+  /* The brand's blue picture looks the same in both themes (D-159). */
+  color-scheme: light;
+}
+
+.welcome-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(180deg, #000, transparent 80%);
+  pointer-events: none;
+}
+
+.welcome-art .scene {
+  z-index: 1;
+  width: min(100%, 400px);
+}
+
+.welcome-words {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s4);
+  padding: var(--s10);
+}
+
+.welcome-words h2 {
+  font-size: var(--text-28);
+  line-height: var(--line-28);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.welcome-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-steps li {
+  display: flex;
+  gap: var(--s3);
+}
+
+.welcome-steps li > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.welcome-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+/* One to three projects: big cards, side by side, each wide enough for every fact. */
+.feature-cards {
+  display: grid;
+  gap: var(--s5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature-cards-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.feature-cards-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.feature-card {
+  container-type: inline-size;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-l);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.feature-card:hover {
+  border-color: var(--line);
+  box-shadow: var(--shadow-raised);
+  transform: translateY(-2px);
+}
+
+/* The card's parts are placed by the card's own width, not the window's: narrow (three side by
+   side, or a phone) stacks them with the button last; medium puts the button by the name; wide
+   (one card alone) puts the newest comments beside the numbers. */
+.feature-inner {
+  display: grid;
+  grid-template-areas: "head" "body" "recent" "foot" "open";
+  /* Cards side by side are as tall as the tallest: the spare room goes above the button, so names
+     line up across the cards and every button sits at the bottom. */
+  grid-template-rows: auto auto auto 1fr auto;
+  align-items: start;
+  gap: var(--s5);
+  height: 100%;
+  padding: var(--s6);
+}
+
+.feature-head {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  min-width: 0;
+}
+
+.feature-title {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.feature-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feature-open {
+  grid-area: open;
+  align-self: end;
+}
+
+.feature-body,
+.feature-none {
+  grid-area: body;
+}
+
+.recent,
+.feature-clear {
+  grid-area: recent;
+}
+
+.feature-body {
+  display: grid;
+  gap: var(--s4);
+}
+
+/* What waits on the person (D-175): the first thing in a big card's body, a link straight to it. */
+.feature-for-you {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--warn-line);
+  border-radius: var(--radius);
+  background: var(--warn-soft);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.12s var(--ease);
+}
+
+.feature-for-you:hover {
+  border-color: var(--warn);
+  text-decoration: none;
+}
+
+.feature-for-you > svg:first-child {
+  flex: none;
+  color: var(--warn);
+}
+
+.feature-for-you > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  font-size: var(--text-14);
+}
+
+.feature-for-you .soft {
+  font-size: var(--text-12);
+}
+
+.feature-for-you-arrow {
+  flex: none;
+  color: var(--soft);
+}
+
+/* On every project card, how many wait on the person (D-175). */
+.for-you-tag {
+  padding: 0 var(--s2);
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  box-shadow: inset 0 0 0 1px var(--warn-line);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.feature-big {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.feature-number {
+  font-size: var(--text-28);
+  line-height: var(--line-28);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.feature-standing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.feature-none,
+.feature-clear {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s4);
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
+
+.feature-none svg {
+  flex: none;
+  color: var(--soft);
+}
+
+.feature-none > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.feature-clear {
+  align-items: center;
+  align-self: start;
+}
+
+.feature-clear svg {
+  flex: none;
+  color: var(--dot-ok);
+}
+
+.feature-foot {
+  grid-area: foot;
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line-soft);
+}
+
+.feature-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.recent {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.recent-title {
+  color: var(--soft);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s2);
+  margin: 0 calc(var(--s2) * -1);
+  border-radius: var(--radius-s);
+  color: var(--ink);
+  transition: background 0.15s var(--ease);
+}
+
+a.recent-row:hover {
+  background: var(--sunken);
+  text-decoration: none;
+}
+
+.recent-kind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 8px;
+}
+
+.recent-kind-change {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.recent-kind-bug {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.recent-kind-question {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.recent-kind-note {
+  background: var(--sunken);
+  color: var(--soft);
+}
+
+.recent-words {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.recent-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-meta {
+  overflow: hidden;
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-note {
+  font-size: var(--text-12);
+}
+
+/* The buttons go beside the name only where both fit: three buttons (Manage, Open the app, Open
+   comments) need about 460px, so a card of two side by side keeps them at its foot. */
+@container (min-width: 760px) {
+  .feature-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "head open" "body body" "recent recent" "foot foot";
+    grid-template-rows: auto auto auto 1fr;
+  }
+
+  .feature-open {
+    align-self: center;
+  }
+}
+
+@container (min-width: 560px) {
+  .feature-body {
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s8);
+  }
+}
+
+@container (min-width: 900px) {
+  .feature-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "head open" "body recent" "foot foot";
+    grid-template-rows: auto 1fr auto;
+    column-gap: var(--s10);
+  }
+
+  .feature-open {
+    justify-self: end;
+  }
+
+  .feature-body {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: var(--s5);
+  }
+
+  .feature-none {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Four to twelve projects: a compact grid, each card one link. */
+.compact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compact-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  transition: box-shadow 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+a.compact-card:hover {
+  border-color: var(--accent-ring);
+  box-shadow: var(--shadow-raised);
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+
+.compact-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.compact-title {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.compact-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compact-arrow {
+  flex: none;
+  color: var(--faint);
+  transition: transform 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+a.compact-card:hover .compact-arrow {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+.compact-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.compact-facts .standing-key {
+  gap: 2px var(--s3);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+}
+
+.compact-card .last-comment {
+  margin-top: auto;
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+}
+
+/* Thirteen or more: a dense list with a search and pages. */
+.project-list {
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-l);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+
+.list-tools {
+  display: flex;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.list-search {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: min(100%, 360px);
+  height: 36px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  color: var(--soft);
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+.list-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.list-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+
+.project-list .empty {
+  margin: var(--s6);
+}
+
+.list-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.list-table th,
+.list-table td {
+  padding: 6px var(--s4);
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.list-table thead th {
+  background: var(--sunken);
+  color: var(--soft);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.list-table tbody th {
+  font-weight: inherit;
+}
+
+.list-table tbody tr {
+  transition: background 0.15s var(--ease);
+}
+
+.list-table tbody tr:hover {
+  background: var(--sunken);
+}
+
+.list-number {
+  width: 1%;
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.list-waiting {
+  color: var(--waiting);
+  font-weight: 700;
+}
+
+.list-project {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+  color: var(--ink);
+}
+
+.list-project:hover {
+  text-decoration: none;
+}
+
+.list-project:hover .compact-name {
+  color: var(--accent);
+}
+
+.list-go {
+  width: 1%;
+}
+
+.list-go-link {
+  display: inline-flex;
+  padding: var(--s1);
+  border-radius: var(--radius-s);
+  color: var(--faint);
+}
+
+.list-table tbody tr:hover .list-go-link {
+  color: var(--accent);
+}
+
+/* Tablets: two big cards at most side by side; the welcome stacks. */
+@media (max-width: 900px) {
+  .feature-cards-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .welcome {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-art {
+    min-height: 0;
+    padding: var(--s8) var(--s6);
+  }
+
+  .welcome-words {
+    padding: var(--s8) var(--s6);
+  }
+}
+
+/* Phones: one column; the list's rows become small cards, each number with its name. */
+@media (max-width: 640px) {
+  .feature-cards-2,
+  .feature-cards-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .feature-inner {
+    padding: var(--s5);
+  }
+
+  .welcome-words h2 {
+    font-size: var(--text-20);
+    line-height: var(--line-20);
+  }
+
+  .project-list .list-table thead {
+    display: none;
+  }
+
+  .project-list .list-table,
+  .project-list .list-table tbody,
+  .project-list .list-table tr,
+  .project-list .list-table th,
+  .project-list .list-table td {
+    display: block;
+    width: auto;
+  }
+
+  .project-list .list-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    gap: var(--s2);
+    padding: var(--s3) var(--s4);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .project-list .list-table th,
+  .project-list .list-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .project-list .list-table tbody th {
+    grid-column: 1 / -2;
+  }
+
+  .project-list .list-table td[data-label] {
+    text-align: left !important;
+    white-space: normal;
+  }
+
+  .project-list .list-table td.list-number::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--soft);
+    font-size: var(--text-12);
+    line-height: var(--line-12);
+  }
+
+  .project-list .list-table td[data-label="Last comment"] {
+    grid-column: 1 / -1;
+    font-size: var(--text-12);
+  }
+
+  .project-list .list-go {
+    grid-column: -2 / -1;
+    grid-row: 1;
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-card:hover,
+  a.compact-card:hover {
+    transform: none;
+  }
+}
+
+/* An Owner's "Add a project" sits on the line under the title, at its right. */
+.home-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s4);
+}
+
+/* A big card's buttons: Manage, when the person may, then Open comments. */
+.feature-open {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+/* The compact card is one link, so its Open the app and Manage buttons sit on top of it, beside its
+   arrow, with room kept for them beside the name. */
+.compact-item {
+  position: relative;
+}
+
+.compact-item .card-doors {
+  position: absolute;
+  top: var(--s3);
+  right: 40px;
+  display: flex;
+  gap: var(--s1);
+}
+
+.compact-item .manage-link {
+  background: var(--panel);
+}
+
+.compact-item:has(.manage-link) .compact-name {
+  padding-right: 32px;
+}
+
+.compact-item:has(.manage-link + .manage-link) .compact-name {
+  padding-right: 68px;
+}
+
+.list-go {
+  white-space: nowrap;
+}
+
+.list-go .manage-link {
+  vertical-align: middle;
+}

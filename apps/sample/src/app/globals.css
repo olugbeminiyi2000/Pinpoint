@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/* Every colour, size and font is defined once here and used by name (D-039). Never a colour
+   written into a component. */
+/* Charts draw in steps of the one green, darkest first. Script reads these (chart-colours.ts), and
+   Tailwind leaves out theme colours no class uses, so this block is static: always written out. */
+@theme static {
+  --color-chart-1: #2f6b4f;
+  --color-chart-2: #4f8a6c;
+  --color-chart-3: #7aab90;
+  --color-chart-4: #a9cbb7;
+  --color-chart-5: #d4e6db;
+}
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* The shop's own colours: fern green for actions and charts, neutrals for text. */
+  --color-brand: #2f6b4f;
+  --color-brand-strong: #245640;
+  --color-brand-soft: #e7f1eb;
+  --color-canvas: #f5f6f3;
+  --color-surface: #ffffff;
+  --color-line: #e2e5df;
+  --color-ink: #1b201d;
+  --color-text: #3f4742;
+  --color-faint: #6a726d;
+  --color-bad: #b42318;
+  --color-bad-soft: #fdecea;
+  --color-waiting: #a85d00;
+  --color-waiting-soft: #fdf1df;
+
+  /* One type scale, four sizes: 12 small, 14 text, 24 headings, 40 page titles and headline
+     figures. Every size name points at one of them. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.25rem;
+  --text-lg: 0.875rem;
+  --text-lg--line-height: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 2rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.5rem;
+  --text-3xl--line-height: 2rem;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 3rem;
+
+  /* Heights of what stays in place, so each sticky part stops below the one above it. */
+  --app-bar-h: 3.5rem;
+}
+
+/* The desktop is drawn at 90%: from 1024 px wide the root is 14.4 px, so everything in rem
+   shrinks together, as 90% zoom would, without zooming. */
+@media (min-width: 1024px) {
+  html {
+    font-size: 90%;
+  }
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+@utility card {
+  @apply rounded-xl border border-line bg-surface;
+}
+@utility card-title {
+  @apply text-sm font-semibold text-ink;
+}
+@utility button {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-medium disabled:opacity-50 lg:min-h-9;
+}
+@utility button-main {
+  @apply button bg-brand text-white hover:bg-brand-strong;
+}
+@utility button-plain {
+  @apply button border border-line bg-surface text-ink hover:bg-canvas;
+}
+@utility icon-button {
+  @apply inline-flex size-11 items-center justify-center rounded-lg text-text hover:bg-canvas disabled:opacity-40 lg:size-9;
+}
+@utility field {
+  @apply min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft lg:min-h-9;
+}

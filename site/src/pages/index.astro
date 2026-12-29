@@ -1,0 +1,264 @@
+---
+// The home page: what Pinpoint is in one line, its loop shown live, a few counts that roll up,
+// and four doors into the docs, in the order a reader goes: try it, on your computer, hosted
+// services, a team.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection } from 'astro:content';
+import LoopDemo from '../components/LoopDemo.astro';
+import layers from '../data/layers.json';
+
+const ideas = (await getCollection('docs')).filter((d) => d.id.startsWith('how-it-works/ideas/')).length;
+const counts = [
+	{ n: layers.length, what: 'layers, each with its own page' },
+	{ n: 6, what: 'databases it runs on' },
+	{ n: ideas, what: 'ideas explained from the ground up' },
+];
+const doors = [
+	{ href: '/start/sample/', part: 'Start here', title: 'Try it', line: 'The whole loop on the sample shop inside Pinpoint, then on your own app.' },
+	{ href: '/local/choices/', part: 'On your computer', title: 'Run your own', line: 'From the source code or with Docker, on the database you pick, and as a team server.' },
+	{ href: '/hosted/services/', part: 'Hosted services', title: 'Online, from your computer', line: 'Comments and pictures kept on free plans of hosted services, step by step.' },
+	{ href: '/team/overview/', part: 'For a team', title: 'On the internet', line: 'Where Pinpoint shines: reviewers on the deployed app, your team anywhere.' },
+];
+---
+
+<StarlightPage frontmatter={{ title: 'Pinpoint', template: 'splash', description: 'Pin a comment to the exact part of a running web app; the coding agent gets the file and line that drew it.' }}>
+	<section class="pp-hero not-content">
+		<div class="words">
+			<p class="kicker"><span class="dot"></span>Pinpoint docs</p>
+			<h1>Comment on the running app. <em>It lands on the line of code.</em></h1>
+			<p class="lead">
+				Reviewers point at the card, number or button they mean, on the app itself, and say what they want
+				in their own words. Pinpoint keeps the comment on that spot, hands the coding agent the file, the line
+				and what was on screen, and shows the reviewer when the fix is live.
+			</p>
+			<div class="actions">
+				<a class="pp-button primary" href="/start/sample/">Try it on the sample shop</a>
+				<a class="pp-button" href="/start/why/">Why Pinpoint</a>
+			</div>
+		</div>
+		<LoopDemo />
+	</section>
+
+	<section class="pp-counts not-content" aria-label="Pinpoint in numbers">
+		{counts.map((c) => (
+			<p><b data-count={c.n}>{c.n}</b><span>{c.what}</span></p>
+		))}
+	</section>
+
+	<section class="pp-doors not-content" aria-label="Where to go">
+		{doors.map((d, i) => (
+			<a href={d.href} style={`--i: ${i}`}>
+				<span class="part">{d.part}</span>
+				<span class="title">{d.title}</span>
+				<span class="line">{d.line}</span>
+				<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
+			</a>
+		))}
+	</section>
+</StarlightPage>
+
+<script>
+	import { lessMotion, odometer } from '../scripts/motion';
+
+	// The counts roll up from 0, and the doors rise in, the first time each is seen.
+	const once = (el: Element, run: () => void) =>
+		new IntersectionObserver((seen, watcher) => {
+			if (!seen.some((s) => s.isIntersecting)) return;
+			watcher.disconnect();
+			run();
+		}, { threshold: 0.3 }).observe(el);
+
+	const counts = document.querySelector('.pp-counts');
+	if (counts) {
+		const numbers = [...counts.querySelectorAll<HTMLElement>('[data-count]')];
+		numbers.forEach((b) => odometer(b, 0));
+		once(counts, () => numbers.forEach((b) => odometer(b, Number(b.dataset.count))));
+		if (lessMotion()) numbers.forEach((b) => odometer(b, Number(b.dataset.count)));
+	}
+	// Hidden only once this script is here to bring them in; without it they simply show.
+	const doors = document.querySelector('.pp-doors');
+	if (doors && !lessMotion()) {
+		doors.classList.add('will-rise');
+		once(doors, () => doors.classList.add('is-seen'));
+	}
+</script>
+
+<style>
+	.pp-hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+		align-items: center;
+		gap: 3rem;
+		padding: 3rem 0 2rem;
+	}
+	.kicker {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0;
+		font-size: var(--sl-text-xs);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		font-weight: 600;
+		color: var(--pp-blue);
+	}
+	.dot {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: var(--pp-red);
+	}
+	h1 {
+		margin: 1rem 0 0;
+		font-family: var(--pp-serif);
+		font-weight: 400;
+		font-size: clamp(2.5rem, 6vw, 4.5rem);
+		line-height: 1;
+		letter-spacing: -0.02em;
+		color: var(--sl-color-white);
+		text-wrap: balance;
+	}
+	h1 em {
+		color: var(--pp-blue);
+	}
+	.lead {
+		margin: 1.25rem 0 0;
+		max-width: 32rem;
+		font-size: 1.125rem;
+		color: var(--sl-color-gray-2);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 1.75rem;
+	}
+	.pp-button {
+		display: inline-flex;
+		align-items: center;
+		height: 2.75rem;
+		padding: 0 1.25rem;
+		border-radius: 999px;
+		border: 1px solid var(--sl-color-hairline-light);
+		color: var(--sl-color-white);
+		text-decoration: none;
+		font-weight: 600;
+		font-size: var(--sl-text-sm);
+		transition: border-color var(--pp-quick) ease, background-color var(--pp-quick) ease, scale 80ms ease-out;
+	}
+	.pp-button:hover {
+		border-color: var(--pp-blue);
+	}
+	.pp-button.primary {
+		background: var(--pp-blue);
+		border-color: var(--pp-blue);
+		color: var(--sl-color-black);
+	}
+	:global(:root[data-theme='light']) .pp-button.primary {
+		color: #ffffff;
+	}
+	.pp-button.primary:hover {
+		background: var(--sl-color-accent-high);
+		border-color: var(--sl-color-accent-high);
+	}
+	.pp-counts {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1rem;
+		margin: 2rem 0;
+		padding: 1.5rem 0;
+		border-block: 1px solid var(--sl-color-hairline-light);
+	}
+	.pp-counts p {
+		display: grid;
+		gap: 0.25rem;
+		margin: 0;
+	}
+	.pp-counts b {
+		font-family: var(--pp-serif);
+		font-weight: 400;
+		font-size: var(--sl-text-h2);
+		color: var(--sl-color-white);
+	}
+	.pp-counts span {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	.pp-doors {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1rem;
+		margin: 2rem 0 4rem;
+	}
+	.pp-doors a {
+		position: relative;
+		display: grid;
+		gap: 0.35rem;
+		padding: 1.4rem 1.5rem;
+		border: 1px solid var(--sl-color-hairline-light);
+		border-radius: 1rem;
+		background: var(--pp-panel);
+		text-decoration: none;
+		color: var(--sl-color-gray-2);
+	}
+	.pp-doors.will-rise a {
+		opacity: 0;
+		translate: 0 8px;
+	}
+	.pp-doors.will-rise.is-seen a {
+		opacity: 1;
+		translate: 0 0;
+		transition: opacity var(--pp-fast) var(--pp-ease-out), translate var(--pp-fast) var(--pp-ease-out),
+			border-color var(--pp-quick) ease;
+		transition-delay: calc(var(--i) * var(--pp-stagger)), calc(var(--i) * var(--pp-stagger)), 0ms;
+	}
+	.pp-doors a:hover {
+		border-color: var(--pp-blue);
+	}
+	.part {
+		font-size: var(--sl-text-xs);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		font-weight: 600;
+		color: var(--pp-blue);
+	}
+	.title {
+		font-family: var(--pp-serif);
+		font-size: var(--sl-text-h3);
+		color: var(--sl-color-white);
+	}
+	.line {
+		font-size: var(--sl-text-sm);
+		padding-right: 2rem;
+	}
+	.go {
+		position: absolute;
+		right: 1.4rem;
+		bottom: 1.3rem;
+		width: 1.25rem;
+		height: 1.25rem;
+		fill: none;
+		stroke: var(--pp-blue);
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition: translate var(--pp-fast) var(--pp-ease-out);
+	}
+	.pp-doors a:hover .go {
+		translate: 4px 0;
+	}
+	@media (max-width: 50rem) {
+		.pp-hero {
+			grid-template-columns: 1fr;
+			padding-top: 1.5rem;
+		}
+		.pp-doors {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 30rem) {
+		.pp-counts {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

@@ -1,0 +1,130 @@
+---
+// The seven layers as a stack of plates, top to bottom in the order work flows, each with its
+// pin (as on the old docs page, now from src/data/layers.json, made by npm run sync from README).
+// The plates rise in one after another the first time they are seen (stagger, 40 ms apart).
+import layers from '../data/layers.json';
+import Pin from './Pin.astro';
+
+// `code` in the README's words shows as code.
+const words = (text: string) =>
+	text
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/`([^`]+)`/g, '<code>$1</code>');
+---
+
+<ol id="the-layers" class="pp-stack not-content" aria-label="Pinpoint's layers">
+	{
+		layers.map((layer, i) => {
+			const Tag = layer.href ? 'a' : 'div';
+			return (
+				<li style={`--i: ${i}`}>
+					<Tag class="plate" href={layer.href ?? undefined}>
+						<Pin />
+						<span class="num">{layer.number}</span>
+						<span class="what">
+							<b>{layer.name}</b>
+							<span set:html={words(layer.role)} />
+						</span>
+						<span class="status" set:html={words(layer.status)} />
+					</Tag>
+				</li>
+			);
+		})
+	}
+</ol>
+
+<script>
+	// The plates rise in once, when the stack first comes into view.
+	document.querySelectorAll('.pp-stack').forEach((stack) => {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		stack.classList.add('will-rise'); // hidden only once this script is here to bring them in
+		new IntersectionObserver((seen, watcher) => {
+			if (!seen.some((s) => s.isIntersecting)) return;
+			stack.classList.add('is-seen');
+			watcher.disconnect();
+		}, { threshold: 0.2 }).observe(stack);
+	});
+</script>
+
+<style>
+	.pp-stack {
+		list-style: none;
+		margin: 2rem 0 3rem;
+		padding: 0;
+		display: grid;
+		gap: 0.5rem;
+		perspective: 900px;
+	}
+	.plate {
+		display: grid;
+		grid-template-columns: 1.1rem 2rem 1fr minmax(8rem, 15rem);
+		align-items: center;
+		gap: 0.25rem 1rem;
+		padding: 0.9rem 1.1rem;
+		border: 1px solid var(--sl-color-hairline-light);
+		border-radius: 0.85rem;
+		background: var(--pp-panel);
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+		transition: border-color var(--pp-quick) ease, translate var(--pp-fast) var(--pp-ease-out);
+	}
+	a.plate:hover {
+		border-color: var(--pp-blue);
+		translate: 6px 0;
+	}
+	.plate :global(.pp-pin) {
+		width: 1rem;
+		height: auto;
+		color: var(--pp-red);
+		transition: translate var(--pp-fast) var(--pp-overshoot);
+	}
+	a.plate:hover :global(.pp-pin) {
+		translate: 0 -3px;
+	}
+	.num {
+		font-family: var(--pp-serif);
+		font-size: var(--sl-text-h3);
+		color: var(--sl-color-gray-3);
+		font-variant-numeric: tabular-nums;
+	}
+	.what {
+		display: grid;
+		gap: 0.1rem;
+		font-size: var(--sl-text-sm);
+		line-height: 1.45;
+	}
+	.what b {
+		font-family: var(--pp-serif);
+		font-weight: 400;
+		font-size: var(--sl-text-h3);
+		color: var(--sl-color-white);
+		line-height: 1.15;
+	}
+	.plate :global(code) {
+		font-size: 0.95em;
+	}
+	.status {
+		font-size: var(--sl-text-xs);
+		line-height: 1.45;
+		color: var(--sl-color-gray-3);
+	}
+	.pp-stack.will-rise li {
+		opacity: 0;
+		translate: 0 8px;
+	}
+	.pp-stack.will-rise.is-seen li {
+		opacity: 1;
+		translate: 0 0;
+		transition: opacity var(--pp-fast) var(--pp-ease-out), translate var(--pp-fast) var(--pp-ease-out);
+		transition-delay: calc(var(--i) * var(--pp-stagger));
+	}
+	@media (max-width: 40rem) {
+		.plate {
+			grid-template-columns: 1.1rem 1.5rem 1fr;
+		}
+		.status {
+			grid-column: 3;
+		}
+	}
+</style>

@@ -1,0 +1,229 @@
+/* Pinpoint's docs: the look (docs/m6-docs-design.md). Colours are the inbox's own
+   (packages/inbox/src/ui/styles/tokens.css): blue does the work, red is only the pin, green is fixed.
+   Starlight's dark theme is its :root; light is :root[data-theme='light'], with the greys inverted. */
+
+:root {
+	--pp-blue: #7c9cff;
+	--pp-red: #ff5547;
+	--pp-green: #6fdc98;
+	--pp-green-soft: #0d2418;
+	--pp-panel: #0f0f0f;
+
+	--sl-color-white: #ffffff;
+	--sl-color-gray-1: #ededed;
+	--sl-color-gray-2: #c2c2c2;
+	--sl-color-gray-3: #8f8f8f;
+	--sl-color-gray-4: #4d4d4d;
+	--sl-color-gray-5: #242424;
+	--sl-color-gray-6: #121212;
+	--sl-color-black: #000000;
+	--sl-color-accent-low: #141b33;
+	--sl-color-accent: #7c9cff;
+	--sl-color-accent-high: #d6e0ff;
+	--sl-color-bg-nav: #000000;
+	--sl-color-bg-sidebar: #000000;
+	--sl-color-hairline-light: #1f1f1f;
+	--sl-color-hairline-shade: #1f1f1f;
+
+	--sl-font: 'Inter Variable', Inter, system-ui, sans-serif;
+	--sl-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Consolas, monospace;
+	--pp-serif: 'Instrument Serif', Georgia, serif;
+
+	/* One type scale: 12, 14, 16.5, 24, 40, 56. */
+	--sl-text-xs: 0.75rem;
+	--sl-text-sm: 0.875rem;
+	--sl-text-base: 1.03125rem;
+	--sl-text-body: 1.03125rem;
+	--sl-text-h4: 1.03125rem;
+	--sl-text-h3: 1.5rem;
+	--sl-text-h2: 2.5rem;
+	--sl-text-h1: clamp(2.5rem, 5vw, 3.5rem);
+	--sl-line-height: 1.65;
+	--sl-content-width: 46rem;
+
+	/* Motion (STYLES.md): one set of durations and curves for every effect. */
+	--pp-quick: 150ms;
+	--pp-fast: 250ms;
+	--pp-medium: 350ms;
+	--pp-slow: 400ms;
+	--pp-stagger: 40ms;
+	--pp-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--pp-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	--pp-overshoot: cubic-bezier(0.34, 1.36, 0.64, 1);
+	--pp-reel: cubic-bezier(0.35, -0.02, 0.43, 1);
+}
+
+:root[data-theme='light'] {
+	--pp-blue: #2f5bd3;
+	--pp-red: #e8251a;
+	--pp-green: #166534;
+	--pp-green-soft: #ecfdf3;
+	--pp-panel: #ffffff;
+
+	--sl-color-white: #111827;
+	--sl-color-gray-1: #1d2433;
+	--sl-color-gray-2: #3a4356;
+	--sl-color-gray-3: #5b6476;
+	--sl-color-gray-4: #8a93a6;
+	--sl-color-gray-5: #d9dde5;
+	--sl-color-gray-6: #eceff3;
+	--sl-color-gray-7: #f6f7f9;
+	--sl-color-black: #f6f7f9;
+	--sl-color-accent-low: #dbe4fb;
+	--sl-color-accent: #2f5bd3;
+	--sl-color-accent-high: #1f3f99;
+	--sl-color-bg-nav: #ffffff;
+	--sl-color-bg-sidebar: #ffffff;
+	--sl-color-hairline-light: #e3e6ec;
+	--sl-color-hairline-shade: #e3e6ec;
+}
+
+/* Type: a serif for titles and section headings, Inter for reading, numbers that line up. */
+.sl-markdown-content :is(h1, h2),
+.pp-serif {
+	font-family: var(--pp-serif);
+	font-weight: 400;
+	letter-spacing: -0.01em;
+	line-height: 1.1;
+}
+.sl-markdown-content h2 {
+	margin-top: 3.5rem;
+	color: var(--sl-color-white);
+}
+.sl-markdown-content h3 {
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+.sl-markdown-content :is(table, td, th) {
+	font-variant-numeric: tabular-nums;
+}
+.sl-markdown-content a {
+	color: var(--pp-blue);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+.sl-markdown-content a:hover {
+	text-decoration-thickness: 2px;
+}
+.sl-markdown-content :not(pre) > code {
+	padding: 0.1em 0.35em;
+	border-radius: 0.3em;
+	background: var(--sl-color-gray-6);
+	border: 1px solid var(--sl-color-hairline-light);
+	font-size: 0.875em;
+}
+.sl-markdown-content table {
+	display: table;
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--sl-text-sm);
+}
+.sl-markdown-content :is(th, td) {
+	border-bottom: 1px solid var(--sl-color-hairline-light);
+	padding: 0.6rem 0.75rem 0.6rem 0;
+	vertical-align: top;
+}
+.sl-markdown-content th {
+	font-weight: 600;
+	color: var(--sl-color-white);
+	border-bottom-color: var(--sl-color-gray-4);
+}
+
+/* The header: a hairline under it, the name in the serif with its pin. */
+header.header {
+	border-bottom: 1px solid var(--sl-color-hairline-light);
+}
+
+/* The menu: groups in small capitals, the current page as a blue pill with a pin's dot. */
+.sidebar-content .top-level > li > details > summary .group-label .large {
+	font-size: var(--sl-text-xs);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--sl-color-gray-3);
+	font-weight: 600;
+}
+.sidebar-content a {
+	border-radius: 0.5rem;
+	transition: background-color var(--pp-quick) ease, color var(--pp-quick) ease;
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+	background: var(--sl-color-accent-low);
+	color: var(--sl-color-accent-high);
+	font-weight: 600;
+}
+:root[data-theme='light'] .sidebar-content a[aria-current='page'] {
+	color: var(--pp-blue);
+}
+
+/* Notes, tips and warnings: a coloured edge and a word, never an emoji. */
+.starlight-aside {
+	border-inline-start-width: 3px;
+	border-radius: 0 0.6rem 0.6rem 0;
+}
+.starlight-aside--caution,
+.starlight-aside--danger {
+	--sl-color-asides-border: var(--pp-red);
+}
+
+/* Previous and Next: two cards, named. */
+.pagination-links a {
+	border-radius: 0.75rem;
+	box-shadow: none;
+	border: 1px solid var(--sl-color-hairline-light);
+	background: var(--pp-panel);
+	transition: border-color var(--pp-quick) ease, translate var(--pp-fast) var(--pp-ease-out);
+}
+.pagination-links a:hover {
+	border-color: var(--pp-blue);
+	translate: 0 -2px;
+}
+.pagination-links .link-title {
+	font-family: var(--pp-serif);
+	font-size: var(--sl-text-h3);
+}
+
+/* Code: a panel with a hairline. */
+.expressive-code .frame {
+	--code-background: var(--pp-panel);
+}
+
+/* The home page draws its own top: the title area Starlight keeps for it holds only a script. */
+.content-panel:has(> .sl-container > script:only-child) {
+	display: none;
+}
+.content-panel:has(.pp-hero) {
+	border-top: 0;
+}
+
+/* A folded group inside a group ("Hosted accounts", "Every card") reads like the links beside it. */
+.sidebar-content .top-level li li details > summary .group-label .large {
+	font-size: var(--sl-text-sm);
+	font-weight: 500;
+	color: var(--sl-color-gray-2);
+}
+
+/* The search window: Pinpoint's corners and blue. */
+site-search {
+	--pagefind-ui-border-radius: 0.6rem;
+	--pagefind-ui-primary: var(--pp-blue);
+	--pagefind-ui-font: var(--sl-font);
+}
+site-search dialog {
+	border-radius: 1rem;
+	border: 1px solid var(--sl-color-hairline-light);
+	box-shadow: 0 30px 80px -30px rgb(15 23 42 / 0.55);
+}
+site-search button[data-open-modal] {
+	border-radius: 999px;
+}
+
+/* Where a code's link lands (a decision, a milestone row, a short form): clear of the top bar,
+   and the row it is in lit, so the eye finds it. */
+.pp-at {
+	scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem);
+}
+.sl-markdown-content tr:has(.pp-at:target) > td,
+.sl-markdown-content li:has(> .pp-at:target) {
+	background: var(--sl-color-accent-low);
+}

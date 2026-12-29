@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Picture spike: test page</title>
+<!--
+  Every way a web app draws something, without any chart or UI library, so the picture spike
+  checks techniques rather than one library. Each box has an id the spike takes a close-up of.
+  Served by serve.ts on port 3458; port 3459 plays "another site".
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: #1d2433; background: #f4f5f8; }
+  header { position: sticky; top: 0; z-index: 5; height: 56px; padding: 16px 24px; background: #1f3a93; color: #fff; font-weight: 600; }
+  main { display: grid; grid-template-columns: repeat(4, 330px); gap: 20px; padding: 24px; }
+  .box { height: 230px; padding: 12px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); overflow: hidden; }
+  .box h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #4a5568; }
+  /* SVG styled from the page's stylesheet, as D3 and Recharts apps often do */
+  .line { fill: none; stroke: #e4572e; stroke-width: 3; }
+  .axis { stroke: #a0aec0; }
+  /* HTML and CSS chart */
+  .bars { display: flex; align-items: flex-end; gap: 8px; height: 120px; }
+  .bars div { flex: 1; background: linear-gradient(#4c9f70, #2d6a4f); border-radius: 4px 4px 0 0; }
+  .pie { width: 70px; height: 70px; border-radius: 50%; background: conic-gradient(#1f3a93 0 40%, #f4a259 0 70%, #bc4b51 0); margin-top: 8px; }
+  #scroller { height: 170px; overflow: auto; border: 1px solid #e2e8f0; }
+  #scroller p { margin: 0; padding: 6px 8px; border-bottom: 1px solid #edf2f7; }
+  /* Inside the scrolled area: a sticky row (like a table header) and a badge placed against the box
+     outside the scrolled area, so it does not scroll with the rows */
+  #inner-scroll { position: relative; }
+  #scroller .stuck { position: sticky; top: 0; background: #1f3a93; color: #fff; font-weight: 600; }
+  #scroller .badge { position: absolute; right: 18px; top: 8px; padding: 2px 8px; border-radius: 10px; background: #e4572e; color: #fff; font-size: 12px; }
+  .colourful { background: repeating-linear-gradient(45deg, #f4a259 0 14px, #5b8e7d 14px 28px); position: relative; }
+  .glass { position: absolute; inset: 40px 30px; border-radius: 10px; background: rgba(255,255,255,.35); backdrop-filter: blur(6px); padding: 12px; font-weight: 600; }
+  .turned { transform: rotate(-8deg) scale(.9); background: #1f3a93; color: #fff; padding: 16px; border-radius: 8px; margin-top: 30px; }
+  .spin { width: 60px; height: 60px; border: 6px solid #cbd5e0; border-top-color: #e4572e; border-radius: 50%; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  iframe { width: 100%; height: 160px; border: 1px solid #e2e8f0; }
+  img { width: 140px; height: 70px; }
+  input, select, textarea { display: block; margin-bottom: 8px; font: inherit; }
+  /* A pop-up placed at the end of <body> in a fixed box, the way Base UI, Radix and MUI do */
+  #portal-popup { position: fixed; top: 120px; left: 400px; width: 240px; padding: 8px; background: #fff; border: 1px solid #cbd5e0; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.25); z-index: 50; }
+  #portal-popup div { padding: 8px; border-radius: 4px; }
+  #portal-popup div:first-child { background: #ebf4ff; }
+  /* The browser's own top layer */
+  dialog { width: 360px; border: 0; border-radius: 12px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+  dialog::backdrop { background: rgba(20, 30, 60, .55); }
+  [popover] { width: 260px; padding: 14px; border: 1px solid #cbd5e0; border-radius: 8px; background: #fffbea; }
+  #long-table { grid-row: span 3; grid-column: span 2; height: auto; }
+  @font-face { font-family: "Test Web Font"; font-weight: 400 700; src: url(/web-font.woff2) format("woff2"); }
+  .fractional { border-collapse: collapse; width: 100%; font: 12.6px "Test Web Font", sans-serif; }
+  .fractional td { padding: 10.8px 14.4px; line-height: 18px; }
+  .fractional tr:nth-child(even) { background: #f4f6f8; }
+  .fractional small { display: block; font-size: 11.25px; line-height: 15.1875px; color: #667; }
+</style>
+</head>
+<body>
+<header>Picture spike test page</header>
+<main>
+  <section class="box" id="canvas-2d"><h2>Canvas 2D (ECharts, Chart.js)</h2><canvas width="306" height="180"></canvas></section>
+  <section class="box" id="svg-chart"><h2>SVG (Recharts, D3, Highcharts)</h2>
+    <svg width="306" height="180" viewBox="0 0 306 180">
+      <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4572e" stop-opacity=".45"/><stop offset="1" stop-color="#e4572e" stop-opacity="0"/></linearGradient></defs>
+      <line class="axis" x1="20" y1="160" x2="300" y2="160"/><line class="axis" x1="20" y1="10" x2="20" y2="160"/>
+      <path d="M20 140 L70 100 L120 115 L170 60 L220 75 L270 30 L270 160 L20 160 Z" fill="url(#fade)"/>
+      <path class="line" d="M20 140 L70 100 L120 115 L170 60 L220 75 L270 30"/>
+      <text x="270" y="22" font-size="12" text-anchor="middle" fill="#1d2433">42</text>
+    </svg>
+  </section>
+  <section class="box" id="webgl-default"><h2>WebGL, browser default (maps, three.js)</h2><canvas width="306" height="180"></canvas></section>
+  <section class="box" id="webgl-kept"><h2>WebGL, drawing kept</h2><canvas width="306" height="180"></canvas></section>
+
+  <section class="box" id="css-chart"><h2>HTML and CSS chart</h2>
+    <div class="bars"><div style="height:40%"></div><div style="height:75%"></div><div style="height:55%"></div><div style="height:95%"></div><div style="height:30%"></div></div>
+    <div class="pie"></div>
+  </section>
+  <section class="box" id="form"><h2>Typed form values</h2>
+    <input id="typed" placeholder="Type here">
+    <label><input type="checkbox" id="tick"> Ticked by the test</label>
+    <select id="choice"><option>First</option><option>Second</option><option>Third</option></select>
+    <textarea id="note" rows="2" cols="30"></textarea>
+  </section>
+  <section class="box" id="table"><h2>Table, columns sized by their text</h2>
+    <table style="border-collapse: collapse; width: 100%; font-size: 13px">
+      <thead><tr><th colspan="3" style="text-align: left">Merged heading across all columns</th></tr>
+        <tr><th style="text-align: left">When</th><th style="text-align: left">Who</th><th style="text-align: right">Amount</th></tr></thead>
+      <tbody><tr><td>9 Dec 2026, 23:25</td><td>A longer name in this column</td><td style="text-align: right">1,250.00</td></tr>
+        <tr><td>8 Dec</td><td>Short</td><td style="text-align: right">17.5</td></tr></tbody>
+    </table>
+  </section>
+  <section class="box" id="long-table"><h2>Long table, rows a fraction of a pixel tall</h2>
+    <div class="table-scroll"><table class="fractional"><tbody></tbody></table></div>
+  </section>
+  <section class="box" id="inner-scroll"><h2>Inner area, scrolled</h2><div id="scroller"></div></section>
+  <section class="box" id="shadow-dom"><h2>Shadow DOM (web components)</h2><shadow-card></shadow-card></section>
+
+  <section class="box" id="images"><h2>Images: this site, another site</h2>
+    <img alt="this site" src="/badge.svg"><img alt="another site" src="http://localhost:3459/badge.svg">
+  </section>
+  <section class="box" id="iframe-same"><h2>iframe, this site</h2><iframe src="/frame.html"></iframe></section>
+  <section class="box" id="iframe-other"><h2>iframe, another site</h2><iframe src="http://localhost:3459/frame.html"></iframe></section>
+  <section class="box colourful" id="blur"><div class="glass">Backdrop blur</div></section>
+
+  <section class="box" id="transform"><h2>Rotated and scaled</h2><div class="turned">Turned card</div></section>
+  <section class="box" id="moving"><h2>Moving (a spinner)</h2><div class="spin"></div></section>
+  <section class="box" id="buttons"><h2>Openers</h2>
+    <button id="open-portal">Open fixed pop-up</button>
+    <button id="open-dialog">Open dialog</button>
+    <button id="open-popover" popovertarget="native-popover">Open popover</button>
+  </section>
+  <section class="box" id="filler"><h2>Filler</h2><p>Extra height so the page scrolls.</p>
+    <!-- Images a browser never loads: lazy and hidden (the real app has one), lazy and far below the screen -->
+    <img alt="" loading="lazy" src="/badge.svg?hidden" style="display:none">
+    <img alt="" loading="lazy" src="/badge.svg?far" style="margin-top:3000px">
+  </section>
+</main>
+
+<dialog id="native-dialog"><h3 style="margin-top:0">Native dialog</h3><p>Shown with showModal(), in the browser's top layer, with a dimmed backdrop.</p><button>Close</button></dialog>
+<div popover id="native-popover"><strong>Popover attribute</strong><p style="margin:6px 0 0">Also in the top layer.</p></div>
+
+<script>
+  // ?margin=1 gives the page the browser's usual 8 px body margin
+  if (location.search.includes("margin")) document.body.style.margin = "8px";
+  // Canvas 2D bar chart
+  {
+    const c = document.querySelector("#canvas-2d canvas").getContext("2d");
+    const values = [60, 120, 90, 150, 70, 130];
+    c.strokeStyle = "#a0aec0"; c.beginPath(); c.moveTo(20, 165); c.lineTo(300, 165); c.stroke();
+    values.forEach((v, i) => {
+      c.fillStyle = ["#1f3a93", "#f4a259", "#5b8e7d", "#bc4b51", "#8cb369", "#4c9f70"][i];
+      c.fillRect(30 + i * 45, 165 - v, 30, v);
+      c.fillStyle = "#1d2433"; c.font = "11px system-ui"; c.fillText(String(v), 33 + i * 45, 160 - v);
+    });
+  }
+  // WebGL: one coloured triangle. preserveDrawingBuffer false is the browser default.
+  function drawWebGL(canvas, preserveDrawingBuffer) {
+    const gl = canvas.getContext("webgl", { preserveDrawingBuffer });
+    const vs = gl.createShader(gl.VERTEX_SHADER);
+    gl.shaderSource(vs, "attribute vec2 p; attribute vec3 c; varying vec3 v; void main(){ v=c; gl_Position=vec4(p,0,1); }");
+    gl.compileShader(vs);
+    const fs = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(fs, "precision mediump float; varying vec3 v; void main(){ gl_FragColor=vec4(v,1); }");
+    gl.compileShader(fs);
+    const prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog); gl.useProgram(prog);
+    const data = new Float32Array([0, .85, .9, .3, .2,  -.85, -.8, .2, .4, .9,  .85, -.8, .3, .8, .4]);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    const p = gl.getAttribLocation(prog, "p"), c = gl.getAttribLocation(prog, "c");
+    gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 20, 0);
+    gl.enableVertexAttribArray(c); gl.vertexAttribPointer(c, 3, gl.FLOAT, false, 20, 8);
+    gl.clearColor(.95, .96, .98, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  drawWebGL(document.querySelector("#webgl-default canvas"), false);
+  drawWebGL(document.querySelector("#webgl-kept canvas"), true);
+  // Inner scrolled list
+  {
+    const s = document.getElementById("scroller");
+    const head = document.createElement("p"); head.className = "stuck"; head.textContent = "Sticky heading row"; s.append(head);
+    for (let i = 1; i <= 30; i++) { const p = document.createElement("p"); p.textContent = "Row " + i; s.append(p); }
+    const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = "30 rows"; s.append(badge);
+  }
+  // A web component with its own styles inside a shadow root
+  customElements.define("shadow-card", class extends HTMLElement {
+    connectedCallback() {
+      const root = this.attachShadow({ mode: "open" });
+      root.innerHTML = '<style>div{padding:14px;border-radius:8px;background:#2d6a4f;color:#fff;font-weight:600}</style><div>Inside a shadow root</div>';
+    }
+  });
+  // Openers
+  document.getElementById("open-portal").onclick = () => {
+    const pop = document.createElement("div");
+    pop.id = "portal-popup";
+    pop.innerHTML = "<div>First choice</div><div>Second choice</div><div>Third choice</div>";
+    document.body.append(pop);
+  };
+  document.getElementById("open-dialog").onclick = () => document.getElementById("native-dialog").showModal();
+  // The long table: rows 54.79 px tall, like a real app's dense table.
+  document.querySelector(".fractional tbody").innerHTML = Array.from({ length: 14 }, (_, i) =>
+    `<tr><td>9 Dec 2026, 11:${String(10 + i).padStart(2, "0")}</td><td>Person ${i + 1}<small>person${i + 1}@example.com</small></td><td>Changed</td></tr>`).join("");
+</script>
+</body>
+</html>

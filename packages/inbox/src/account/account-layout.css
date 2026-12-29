@@ -1,0 +1,330 @@
+/* Wide screens: the blue half and the form half side by side, filling the window. */
+.account {
+  display: grid;
+  grid-template-columns: minmax(340px, 5fr) 7fr;
+  min-height: 100vh;
+  background: var(--panel);
+}
+
+.account-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(var(--s6), 4.5vh, var(--s10));
+  padding: var(--s10) clamp(var(--s8), 5vw, 72px);
+  overflow: hidden;
+  background:
+    radial-gradient(600px 420px at 0% 0%, rgba(255, 255, 255, 0.14), transparent 70%),
+    linear-gradient(160deg, var(--accent) 0%, var(--accent-strong) 100%);
+  color: var(--accent-ink);
+  /* The brand's blue half looks the same in both themes (D-159): its colours are read as light. */
+  color-scheme: light;
+}
+
+/* Light drifting slowly behind everything on the blue half. */
+.account-side::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(38% 32% at 25% 30%, rgba(125, 170, 255, 0.45), transparent 70%),
+    radial-gradient(34% 30% at 75% 70%, rgba(110, 90, 255, 0.35), transparent 70%),
+    radial-gradient(30% 26% at 70% 20%, rgba(80, 200, 255, 0.25), transparent 70%);
+  filter: blur(20px);
+  animation: account-drift 18s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+/* A faint grid of dots, fading out towards the bottom. */
+.account-side::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 75%);
+  pointer-events: none;
+}
+
+.account-side > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes account-drift {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate(4%, 3%) rotate(8deg) scale(1.08);
+  }
+  100% {
+    transform: translate(-3%, 5%) rotate(-6deg) scale(1.04);
+  }
+}
+
+/* The page eases in when it opens: the blue half first, then the form, a line at a time. */
+@keyframes account-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.account-brand {
+  animation: account-rise 0.6s var(--ease) both;
+}
+
+.account-side > .scene {
+  animation:
+    account-rise 0.7s var(--ease) 0.12s both,
+    scene-float 7s ease-in-out 0.8s infinite;
+}
+
+.account-about {
+  animation: account-rise 0.6s var(--ease) 0.24s both;
+}
+
+.account-head,
+.account-form > *,
+.account-panel > .account-foot {
+  animation: account-rise 0.5s var(--ease) both;
+}
+
+.account-head {
+  animation-delay: 0.08s;
+}
+
+.account-form > :nth-child(1) {
+  animation-delay: 0.14s;
+}
+
+.account-form > :nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.account-form > :nth-child(3) {
+  animation-delay: 0.26s;
+}
+
+.account-form > :nth-child(4) {
+  animation-delay: 0.32s;
+}
+
+.account-form > :nth-child(n + 5),
+.account-panel > .account-foot {
+  animation-delay: 0.38s;
+}
+
+.account-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+
+.account-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  flex: none;
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 10px 30px rgba(10, 20, 60, 0.28);
+  position: relative;
+}
+
+/* A soft ring leaves the tile every few seconds, like the click marks on the mark. */
+.account-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: inherit;
+  opacity: 0;
+  animation: account-ping 3.6s var(--ease) 1s infinite;
+}
+
+@keyframes account-ping {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  45%,
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+.account-name {
+  font-size: var(--text-28);
+  line-height: var(--line-28);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.account-about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  max-width: 420px;
+}
+
+.account-tagline {
+  font-size: var(--text-28);
+  line-height: var(--line-28);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.account-points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.account-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+
+.account-points svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.account-main {
+  display: flex;
+  min-width: 0;
+  padding: var(--s10) clamp(var(--s5), 5vw, 72px);
+}
+
+.account-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  width: 100%;
+  max-width: 560px;
+  margin: auto;
+}
+
+.account-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+
+/* Two short fields on one row, so a long form grows sideways, not downwards. */
+.account-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s5) var(--s4);
+  align-items: start;
+}
+
+.account-foot {
+  padding-top: var(--s5);
+  border-top: 1px solid var(--line-soft);
+}
+
+/* Tablets and phones: the blue half becomes a band on top with the mark and name only. */
+@media (max-width: 960px) {
+  .account {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .account-side {
+    padding: var(--s5) var(--s6);
+  }
+
+  .account-tile {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  .account-tile svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .account-name {
+    font-size: var(--text-20);
+    line-height: var(--line-20);
+  }
+
+  .account-about,
+  .account-side > .scene {
+    display: none;
+  }
+
+  .account-main {
+    padding: var(--s10) var(--s6);
+  }
+
+  .account-panel {
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .account-side {
+    padding: var(--s4) var(--s5);
+  }
+
+  .account-main {
+    padding: var(--s8) var(--s5);
+  }
+
+  .account-head h1 {
+    font-size: var(--text-20);
+    line-height: var(--line-20);
+  }
+
+  .account-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+.setup-code .field-input {
+  font-family: var(--font-mono);
+  font-size: var(--text-14);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.reset-who {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* A short window: the scene steps aside so the words still fit. */
+@media (min-width: 961px) and (max-height: 600px) {
+  .account-side > .scene {
+    display: none;
+  }
+}
+
+/* Less motion asked for: the light and the ring stand still (the base rule would only speed them up). */
+@media (prefers-reduced-motion: reduce) {
+  .account-side::before,
+  .account-tile::after {
+    animation: none !important;
+  }
+}

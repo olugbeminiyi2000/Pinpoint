@@ -1,0 +1,2202 @@
+/* The comments page (13.1, M4 step 3): three columns on a wide screen, the filters in a box of
+   their own on a middle one, and the list and the comment one at a time on a phone. Where the
+   columns sit side by side the page fits the window (D-162): its head stays, each column scrolls
+   on its own, and the list's pages stay at its foot. */
+.comments-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+
+.comments-frame {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) minmax(360px, 440px);
+  gap: var(--s5);
+  align-items: start;
+}
+
+.comments-filters,
+.comments-list,
+.comments-chosen {
+  min-width: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-l);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  animation: comments-rise 0.4s var(--ease) both;
+}
+
+.comments-list {
+  animation-delay: 0.05s;
+}
+
+.comments-chosen {
+  animation-delay: 0.1s;
+}
+
+@keyframes comments-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.comments-filters,
+.comments-chosen {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.comments-list {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 960px) and (min-height: 560px) {
+  .comments-page {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .comments-frame {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  .comments-list {
+    overflow: hidden;
+  }
+
+  .list-area {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .list-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* The filters' head stays at the top of its column while the choices scroll under it. */
+  .comments-frame .comments-filters {
+    padding-top: 0;
+  }
+
+  .comments-filters .filters-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 calc(var(--s4) * -1);
+    padding: var(--s4) var(--s4) var(--s3);
+    background: var(--panel);
+    box-shadow: 0 1px 0 var(--line-soft);
+  }
+
+  /* "Choose a comment" fills its column, its icon and words in the middle (D-170). */
+  .comments-chosen:has(> .empty) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .comments-chosen > .empty {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+.comments-filters {
+  padding: var(--s4);
+}
+
+.comments-chosen {
+  padding: var(--s5);
+}
+
+.comments-page .page-head .skeleton,
+.comments-filters > .skeleton,
+.comments-chosen > .skeleton {
+  display: block;
+  margin-bottom: var(--s3);
+}
+
+.comments-list > .skeleton {
+  display: block;
+  margin: var(--s3) var(--s4);
+  width: auto !important;
+}
+
+.comments-welcome {
+  display: grid;
+  min-height: 52vh;
+  place-items: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-l);
+  background: var(--panel);
+}
+
+/* ---------- Filters ---------- */
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.filters-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-height: 28px;
+}
+
+.filters-title {
+  font-size: var(--text-14);
+  line-height: var(--line-14);
+  font-weight: 650;
+}
+
+.filters-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  height: 28px;
+  padding: 0 var(--s2);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--accent);
+  font-size: var(--text-12);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filters-clear:hover {
+  background: var(--accent-soft);
+}
+
+.filter-part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+  margin: 0;
+  padding: var(--s4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.filter-legend {
+  float: left; /* keeps the legend inside the part's own space */
+  width: 100%;
+  margin-bottom: var(--s1);
+  padding: 0;
+  color: var(--soft);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.filter-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filter-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 32px;
+  padding: 0 var(--s2);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  transition: background 0.12s var(--ease);
+}
+
+.filter-choice:hover {
+  background: var(--sunken);
+}
+
+.filter-on {
+  background: var(--accent-soft);
+}
+
+.filter-on:hover {
+  background: var(--accent-tint);
+}
+
+/* The box or round button stays for the keyboard and screen readers; the row shows the choice:
+   tinted, its words in blue, a tick after them. */
+.filter-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.filter-choice {
+  position: relative;
+}
+
+.filter-choice:has(.filter-input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.filter-icon {
+  flex: none;
+  color: var(--soft);
+}
+
+.filter-on .filter-icon {
+  color: var(--accent-strong);
+}
+
+.filter-avatar {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  font-size: var(--text-12);
+  letter-spacing: -0.02em;
+}
+
+.filter-tick {
+  flex: none;
+  color: var(--accent-strong);
+}
+
+.status-mark {
+  flex: none;
+}
+
+.standing-ink-waiting {
+  color: var(--waiting);
+}
+
+.standing-ink-in_progress {
+  color: var(--working);
+}
+
+.standing-ink-fixed {
+  color: var(--ok);
+}
+
+.standing-ink-done {
+  color: var(--soft);
+}
+
+.filter-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-on .filter-name {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.filter-count {
+  flex: none;
+  color: var(--faint);
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-on .filter-count {
+  color: var(--accent-strong);
+}
+
+.filter-find {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  height: 32px;
+  margin-bottom: var(--s1);
+  padding: 0 var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+  color: var(--faint);
+}
+
+.filter-find:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.filter-find input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-12);
+}
+
+.filter-note code {
+  font-family: var(--font-mono);
+  color: var(--soft);
+}
+
+.filter-note {
+  padding: var(--s1) var(--s2) 0;
+  color: var(--faint);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+}
+
+.filters-in-box .filters-title {
+  visibility: hidden; /* the box's own title says it */
+}
+
+.filters-in-box {
+  max-height: 64vh;
+  overflow: auto;
+  margin: 0 calc(var(--s2) * -1);
+  padding: 0 var(--s2);
+}
+
+.filters-button {
+  display: none;
+}
+
+.filters-button-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: var(--s2);
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--text-12);
+  font-weight: 700;
+}
+
+/* ---------- The list ---------- */
+
+.list-area {
+  display: flex;
+  flex-direction: column;
+}
+
+.list-area > .pager {
+  flex: none;
+}
+
+.search-line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: var(--s4) var(--s4) var(--s2);
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  height: var(--control-height);
+  padding: 0 var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--faint);
+  transition: border-color 0.12s var(--ease), box-shadow 0.12s var(--ease);
+}
+
+.search-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+  color: var(--accent);
+}
+
+.search-wrong .search-box {
+  border-color: var(--danger);
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.search-box input::placeholder {
+  color: var(--faint);
+}
+
+.search-key,
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-s);
+  background: var(--sunken);
+  color: var(--soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  line-height: 1;
+}
+
+.search-box:focus-within .search-key {
+  display: none;
+}
+
+.search-line:focus-within .search-help,
+.search-held .search-help,
+.search-wrong .search-help {
+  display: block;
+}
+
+/* Said while searching: the page stays calm, and the box's own words already show the idea. */
+.search-help {
+  display: none;
+  color: var(--faint);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+}
+
+.list-summary {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--s4) var(--s2);
+  border-bottom: 1px solid var(--line-soft);
+  font-size: var(--text-12);
+}
+
+.list-summary b {
+  font-variant-numeric: tabular-nums;
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 0.15s var(--ease);
+}
+
+/* Read again after a change: the lines stay, a little faded, until the new ones come. */
+.lines-reading {
+  opacity: 0.55;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: var(--s3);
+  align-items: center;
+  min-height: 60px;
+  padding: var(--s2) var(--s4);
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink);
+  transition: background 0.12s var(--ease), box-shadow 0.12s var(--ease);
+}
+
+.lines > li:last-child .line {
+  border-bottom: 0;
+}
+
+a.line:hover {
+  background: var(--sunken);
+  text-decoration: none;
+}
+
+a.line:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.line-chosen,
+a.line-chosen:hover {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.line-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.line-title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s3);
+  overflow: hidden;
+  max-height: var(--line-12);
+  color: var(--soft);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+}
+
+.line-number {
+  color: var(--faint);
+}
+
+.line-fact {
+  overflow: hidden;
+  max-width: 220px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line-side {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.line-holder {
+  width: 24px;
+  height: 24px;
+  font-size: var(--text-12);
+  letter-spacing: 0;
+}
+
+.line-skeleton {
+  pointer-events: none;
+}
+
+.list-area > .empty,
+.list-scroll > .empty {
+  margin: var(--s4);
+}
+
+.list-area > .pager {
+  border-top: 1px solid var(--line-soft);
+}
+
+/* ---------- Marks shared by the list and the comment ---------- */
+
+.kind-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.kind-mark-small {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+}
+
+.kind-change {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.kind-bug {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.kind-question {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.kind-note {
+  background: var(--sunken);
+  color: var(--soft);
+}
+
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--s2);
+  border-radius: 999px;
+  font-size: var(--text-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-waiting {
+  background: var(--waiting-soft);
+  color: var(--waiting);
+}
+
+.status-in_progress {
+  background: var(--working-soft);
+  color: var(--working-strong);
+}
+
+.status-fixed {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.status-done {
+  background: var(--sunken);
+  color: var(--soft);
+}
+
+/* ---------- The chosen comment ---------- */
+
+.comments-chosen > .empty {
+  min-height: 320px;
+  padding: var(--s6) var(--s2);
+}
+
+.chosen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+}
+
+.chosen-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+
+.chosen-back {
+  display: none;
+}
+
+.chosen-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.chosen-back-button:hover {
+  background: var(--sunken);
+}
+
+.chosen-number {
+  color: var(--soft);
+}
+
+.chosen-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  margin-left: auto;
+}
+
+.chosen-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--soft);
+  font-size: var(--text-12);
+  font-weight: 600;
+}
+
+.chosen-title {
+  font-size: var(--text-20);
+  line-height: var(--line-20);
+  overflow-wrap: anywhere;
+}
+
+.chosen-title:focus-visible {
+  outline-offset: 4px;
+}
+
+.chosen-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.chosen-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  padding: var(--s4) 0 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.chosen-facts > div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: baseline;
+}
+
+.chosen-facts dt {
+  color: var(--soft);
+  font-size: var(--text-12);
+  line-height: var(--line-14);
+}
+
+.chosen-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+}
+
+.chosen-who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: 600;
+}
+
+.chosen-avatar {
+  width: 22px;
+  height: 22px;
+  font-size: var(--text-12);
+  letter-spacing: 0;
+}
+
+.chosen-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.chosen-page {
+  font-size: var(--text-12);
+}
+
+.chosen-page-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+}
+
+/* Open in app, as tall as the row's words, so the row lines up with its label. */
+.chosen-page-row .open-in-app {
+  height: auto;
+  padding: 0 var(--s1);
+}
+
+.chosen-facts-top {
+  padding-bottom: 0;
+}
+
+.section-title {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: var(--line-14);
+  font-weight: 600;
+}
+
+.chosen-part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  min-width: 0;
+}
+
+.chosen .tab-bar {
+  min-width: 0;
+}
+
+/* The comment's pane is narrow: its four tabs share the width, words only, so all four show. */
+.chosen .tab-list {
+  display: flex;
+  width: 100%;
+}
+
+.chosen .tab {
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: var(--s1);
+  padding: 0 var(--s2);
+}
+
+.chosen .tab > svg {
+  display: none;
+}
+
+/* ---------- Buttons on the page ---------- */
+
+/* The comments page holds many buttons beside a lot of reading: each is compact, as tall as the
+   list's controls (32 px) and only as wide as its words. */
+.comments-page .button {
+  height: 32px;
+  padding: 0 var(--s3);
+  gap: 6px;
+}
+
+.comments-page .button svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* For you (D-175): in the head, with what waits on the person as an amber count; pressed while
+   only that is shown. */
+.for-you-button .count-badge {
+  min-width: 20px;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0 6px;
+}
+
+.count-badge-amber {
+  background: var(--warn-soft);
+  color: var(--warn);
+  box-shadow: inset 0 0 0 1px var(--warn-line);
+}
+
+.for-you-on,
+.for-you-on:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+/* ---------- Actions ---------- */
+
+.action-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* More (D-171): its arrow turns while the list is open. */
+.more-arrow {
+  margin-left: -2px;
+  color: var(--soft);
+  transition: transform 150ms ease;
+}
+
+.more-button[data-popup-open] .more-arrow {
+  transform: rotate(180deg);
+}
+
+/* The signed-in person's round mark reads "Me", in solid blue (D-172). */
+.avatar.avatar-me {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* "Me" before the signed-in person's name in words (D-172). */
+.me-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  margin-right: var(--s1);
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+  font-weight: 600;
+}
+
+/* The More menu's actions (D-171): the words, then the key at the far end; Won't do in red. */
+.menu-item-words {
+  flex: 1;
+}
+
+.menu-item kbd {
+  margin-left: var(--s4);
+}
+
+.menu-item-danger {
+  color: var(--danger);
+}
+
+.menu-item-danger[data-highlighted] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.ask-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.ask-text {
+  min-height: 112px;
+  padding: var(--s2) var(--s3);
+  resize: vertical;
+  font: inherit;
+}
+
+/* Commits that named the comment, each pressed to use it as the fix. */
+.commit-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.commit-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+  min-height: 36px;
+  padding: var(--s1) var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.commit-choice:hover {
+  border-color: var(--accent);
+}
+
+.commit-choice[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.commit-choice span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mono-field .field-input {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+}
+
+/* ---------- Pictures ---------- */
+
+.pictures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.pictures-none {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+  padding: var(--s3);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--soft);
+}
+
+.pictures-note {
+  margin: 0;
+  color: var(--soft);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+}
+
+.picture {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+}
+
+.picture-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s2);
+  color: var(--soft);
+  font-size: var(--text-12);
+  font-weight: 600;
+}
+
+.picture-size {
+  font-weight: 400;
+}
+
+.picture-open {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sunken);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.picture-open:disabled {
+  cursor: default;
+}
+
+.picture-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.picture-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.picture-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.picture-frame .skeleton {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+
+.picture-box {
+  position: absolute;
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+  background: var(--accent-soft);
+}
+
+.picture-zoom {
+  position: absolute;
+  right: var(--s2);
+  bottom: var(--s2);
+  display: inline-flex;
+  padding: var(--s1);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-s);
+  opacity: 0;
+  transition: opacity 0.15s var(--ease);
+}
+
+.picture-open:hover .picture-zoom,
+.picture-open:focus-visible .picture-zoom {
+  opacity: 1;
+}
+
+/* ---------- Links and images added to a comment (D-156) ---------- */
+
+/* ---------- The Thread tab's parts (D-178) ----------
+   Pictures, then Links and images, then the Conversation: each part under its own small heading,
+   with a line between them, so what was added and what was said never run together. */
+.chosen-part > .extras,
+.chosen-part > .conversation {
+  padding-top: var(--s5);
+  border-top: 1px solid var(--line-soft);
+}
+
+.part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+
+.part-title {
+  margin: 0;
+  color: var(--soft);
+  font-size: var(--text-12);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.part-count {
+  color: var(--soft);
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Links and images: links as small cards, images as a row of square thumbnails. */
+.extras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.extras-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.extra-link {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.12s var(--ease), background 0.12s var(--ease);
+}
+
+.extra-link:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.extra-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.extra-link-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-s);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.extra-link-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.extra-link-text,
+.extra-link-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.extra-link-text {
+  font-weight: 600;
+}
+
+.extra-link-meta {
+  color: var(--soft);
+  font-size: var(--text-12);
+}
+
+.extra-link-out {
+  flex: none;
+  color: var(--soft);
+}
+
+.extras-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.extras-images .extra-open {
+  width: 100%;
+}
+
+.extras-images .picture-frame {
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-s);
+}
+
+.extras-images .picture-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.extras-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.extras-note {
+  margin: 0;
+  color: var(--soft);
+  font-size: var(--text-12);
+}
+
+/* The conversation: messages as cards with their writer's round mark; activity as short quiet
+   lines on one thin line down the side. */
+.conversation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.thread {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thread::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 13px;
+  width: 1px;
+  background: var(--line);
+}
+
+.activity {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  min-width: 0;
+  padding-left: 9px;
+  color: var(--soft);
+  font-size: var(--text-12);
+}
+
+.activity-words {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.activity-link {
+  color: var(--accent);
+}
+
+.thread-dot {
+  position: relative;
+  top: 1px;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--faint);
+  box-shadow: 0 0 0 3px var(--panel);
+}
+
+.thread-fix_linked .thread-dot,
+.thread-fix_live .thread-dot,
+.thread-status .thread-dot {
+  background: var(--ok);
+}
+
+.thread-claimed .thread-dot,
+.thread-passed .thread-dot,
+.thread-tagged .thread-dot {
+  background: var(--accent);
+}
+
+.thread-when {
+  flex: none;
+  margin-left: auto;
+  color: var(--soft);
+  font-size: var(--text-12);
+  white-space: nowrap;
+}
+
+.message {
+  position: relative;
+  display: flex;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.message-face {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  font-size: var(--text-12);
+  letter-spacing: 0;
+  box-shadow: 0 0 0 3px var(--panel);
+}
+
+.message-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.message-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s2);
+  min-height: 28px;
+  padding-top: 4px;
+}
+
+.message-who {
+  font-weight: 600;
+}
+
+.message-doing {
+  color: var(--soft);
+  font-size: var(--text-12);
+}
+
+.message-text {
+  margin: 0;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--line-soft);
+  border-radius: 0 var(--radius) var(--radius) var(--radius);
+  background: var(--sunken);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.message-mine .message-text {
+  border-color: var(--accent-ring);
+  background: var(--accent-soft);
+}
+
+.reply {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+/* The reply box (D-174): one card, the writing on top and the keys and Reply button under it; the
+   whole card lights up while it is being written in. */
+.reply-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-s);
+  transition: border-color 0.12s var(--ease), box-shadow 0.12s var(--ease);
+}
+
+.reply-card:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.reply-card-wrong,
+.reply-card-wrong:focus-within {
+  border-color: var(--danger);
+}
+
+.reply-box {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  padding: var(--s3) var(--s3) var(--s2);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.5;
+  resize: none;
+  overflow-y: hidden;
+}
+
+.reply-box:focus {
+  outline: none;
+}
+
+.reply-box::placeholder {
+  color: var(--faint);
+}
+
+.reply-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: var(--s2) var(--s2) var(--s2) var(--s3);
+  border-top: 1px solid var(--line-soft);
+}
+
+.reply-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--soft);
+  font-size: var(--text-12);
+}
+
+.reply-hint kbd {
+  min-width: 0;
+  height: 20px;
+  font-size: var(--text-12);
+}
+
+.reply-count-wrong {
+  color: var(--danger);
+}
+
+/* ---------- Before it ---------- */
+
+.before,
+.code,
+.brief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+}
+
+.before-none,
+.code-source,
+.brief-intro {
+  margin: 0;
+  color: var(--soft);
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.story-line {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.story-line:last-child {
+  border-bottom: 0;
+}
+
+.story-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 20px;
+  color: var(--soft);
+}
+
+.story-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.story-main {
+  overflow-wrap: anywhere;
+}
+
+.story-main.mono {
+  font-size: var(--text-12);
+}
+
+.story-detail {
+  color: var(--soft);
+  font-size: var(--text-12);
+  overflow-wrap: anywhere;
+}
+
+.story-when {
+  color: var(--soft);
+  font-size: var(--text-12);
+  white-space: nowrap;
+}
+
+.story-bad {
+  background: var(--danger-soft);
+}
+
+.story-bad .story-icon,
+.story-bad .story-main {
+  color: var(--danger);
+}
+
+.story-made {
+  background: var(--accent-soft);
+}
+
+.story-made .story-icon {
+  color: var(--accent);
+}
+
+.before-browser {
+  color: var(--soft);
+  font-size: var(--text-12);
+}
+
+/* ---------- Code ---------- */
+
+.place {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.place-file {
+  font-size: var(--text-12);
+  overflow-wrap: anywhere;
+}
+
+.place-note {
+  color: var(--soft);
+  font-size: var(--text-12);
+}
+
+.place-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.code code {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+}
+
+/* The brief wraps its long lines, so all of it reads without scrolling sideways. */
+.brief .copy-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.keys-heading {
+  margin-top: var(--s4);
+}
+
+/* ---------- Keys ---------- */
+
+.keys-button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.keys-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.keys-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.keys-row:last-child {
+  border-bottom: 0;
+}
+
+.keys-row dd {
+  margin: 0;
+}
+
+/* ---------- List or board ---------- */
+
+.layout-switch {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-s);
+  background: var(--sunken);
+}
+
+.layout-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  height: 26px;
+  padding: 0 var(--s2);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--soft);
+  font: inherit;
+  font-size: var(--text-12);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.layout-choice:hover {
+  color: var(--ink);
+}
+
+.layout-choice[aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-s);
+}
+
+.layout-choice[aria-pressed="true"] svg {
+  color: var(--accent);
+}
+
+/* ---------- The board ---------- */
+
+/* On the board with no comment chosen, the board takes the comment's place too. */
+.comments-frame-board:not(.comments-frame-chosen) {
+  grid-template-columns: 248px minmax(0, 1fr);
+}
+
+.comments-frame-board:not(.comments-frame-chosen) .comments-chosen {
+  display: none;
+}
+
+.board-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s3);
+  container-type: inline-size;
+}
+
+/* Four columns, each wide enough to read a card; on a narrower list the board moves sideways. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(200px, 1fr));
+  gap: var(--s3);
+  align-items: start;
+  overflow-x: auto;
+}
+
+.board-pick {
+  display: none;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+.board-pick-one {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s2);
+  height: 32px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--soft);
+  font: inherit;
+  font-size: var(--text-12);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.board-pick-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.board-pick-one .count-badge {
+  min-width: 22px;
+  height: 18px;
+}
+
+.board-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 200px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+  transition: background 0.15s var(--ease), border-color 0.15s var(--ease), opacity 0.15s var(--ease);
+}
+
+.board-drop {
+  border-color: var(--accent);
+  border-style: dashed;
+  background: var(--accent-soft);
+}
+
+.board-no-drop {
+  opacity: 0.45;
+}
+
+/* The column's name on one line at the small size (D-168), its dot in the colour of where its
+   comments stand, all four heads one height so the columns line up. */
+.board-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+  padding: var(--s3) var(--s3) var(--s2);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+  font-weight: 600;
+}
+
+/* Only on a very narrow column is the name cut, with dots; it is read in full by a screen reader. */
+.board-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.standing-waiting {
+  background: var(--waiting-line);
+}
+
+.standing-in_progress {
+  background: var(--working);
+}
+
+.standing-fixed {
+  background: var(--ok);
+}
+
+.standing-done {
+  background: var(--faint);
+}
+
+.board-count {
+  flex: none;
+  margin-left: auto;
+  min-width: 24px;
+  padding: 0 var(--s2);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--soft);
+  font-size: var(--text-12);
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  padding: var(--s1) var(--s2) var(--s2);
+  list-style: none;
+  transition: opacity 0.15s var(--ease);
+}
+
+.board-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+  margin: var(--s1) var(--s2) var(--s2);
+  padding: var(--s2) var(--s1);
+  color: var(--soft);
+  font-size: var(--text-12);
+}
+
+.board-empty p {
+  margin: 0;
+}
+
+/* An empty column is a place to drop a card on. */
+.board-none {
+  align-items: center;
+  justify-content: center;
+  min-height: 96px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+.card {
+  position: relative;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-s);
+  transition: box-shadow 0.15s var(--ease), border-color 0.15s var(--ease), transform 0.15s var(--ease);
+}
+
+.card:hover {
+  border-color: var(--line);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
+}
+
+.card-movable {
+  cursor: grab;
+}
+
+.card-movable:active {
+  cursor: grabbing;
+}
+
+.card-chosen,
+.card-chosen:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow-card);
+}
+
+.card-link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--s3);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.card-link:hover {
+  text-decoration: none;
+}
+
+.card-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding-right: var(--s6);
+}
+
+.card-number {
+  color: var(--soft);
+  font-size: var(--text-12);
+}
+
+.card-title {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.card-number {
+  flex: none;
+}
+
+.card-place {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding-left: var(--s2);
+  border-left: 1px solid var(--line);
+  color: var(--soft);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  min-height: 22px;
+}
+
+.card-when {
+  flex: none;
+  color: var(--faint);
+  font-size: var(--text-12);
+  white-space: nowrap;
+}
+
+
+
+.card-holder {
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  font-size: var(--text-12);
+  letter-spacing: 0;
+}
+
+/* The card's menu shows when the pointer or the keyboard is on the card; always on a touch screen. */
+.card-menu {
+  position: absolute;
+  top: var(--s2);
+  right: var(--s2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--soft);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s var(--ease), background 0.12s var(--ease);
+}
+
+.card:hover .card-menu,
+.card:focus-within .card-menu,
+.card-menu[data-popup-open] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .card-menu {
+    opacity: 1;
+  }
+}
+
+.card-menu:hover,
+.card-menu[data-popup-open] {
+  background: var(--sunken);
+  color: var(--ink);
+}
+
+.card-menu:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.board-pager {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--text-12);
+}
+
+/* Where the page fits the window, the board fills the list's column: each column as tall as the
+   space, its name and pages fixed, its cards scrolling between them. */
+@media (min-width: 960px) and (min-height: 560px) {
+  .board-scroll {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .board-scroll > .board-area {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .board-scroll .board {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  .board-scroll .board-column {
+    min-height: 0;
+  }
+
+  .board-scroll .board-cards {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.board-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+/* Too narrow for four columns: one at a time, chosen above. */
+@container (max-width: 699px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .board-pick {
+    display: flex;
+  }
+
+  .board-column {
+    display: none;
+  }
+
+  .board-column-shown {
+    display: flex;
+  }
+
+  /* The chooser above already names the column and its count. */
+  .board-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ---------- Sizes ---------- */
+
+/* A middle screen: the filters move into their own box, opened from the Filters button. */
+@media (max-width: 1279px) {
+  .comments-frame {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+  }
+
+  .comments-frame-board:not(.comments-frame-chosen) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .comments-filters {
+    display: none;
+  }
+
+  .filters-button {
+    display: inline-flex;
+  }
+}
+
+/* A narrow screen: the list, or the comment chosen from it with a way back. */
+@media (max-width: 959px) {
+  .comments-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .comments-chosen {
+    position: static;
+    max-height: none;
+    display: none;
+  }
+
+  .comments-frame-chosen .comments-chosen {
+    display: block;
+  }
+
+  .comments-frame-chosen .comments-list {
+    display: none;
+  }
+
+  .chosen-back {
+    display: inline-flex;
+  }
+
+  /* The page scrolls here: the list's pages stay at the foot of the window. */
+  .list-area > .pager {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    border-radius: 0 0 var(--radius-l) var(--radius-l);
+    background: var(--panel);
+    box-shadow: var(--shadow-up);
+  }
+
+  .chosen-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .search-help,
+  .keys-button {
+    display: none;
+  }
+
+  /* Room on the right for the round button in the corner. */
+  .list-area > .pager {
+    padding-right: calc(var(--s4) + 64px);
+  }
+
+  .line {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  .line-side {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comments-filters,
+  .comments-list,
+  .comments-chosen {
+    animation: none;
+  }
+}

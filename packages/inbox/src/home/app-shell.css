@@ -1,0 +1,194 @@
+.shell {
+  min-height: 100vh;
+}
+
+/* The person's round button, fixed in a corner and never moved (D-106): top right on laptops and
+   tablets, bottom right on phones, where a thumb reaches. It floats over the page, so it carries
+   a white ring and a soft shadow to stay clear of what is under it. */
+.account-corner {
+  position: fixed;
+  top: var(--s4);
+  right: var(--s4);
+  z-index: 30;
+  display: flex;
+}
+
+.account-corner .avatar {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--panel);
+  box-shadow: var(--shadow-s);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: var(--text-12);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.avatar-button {
+  cursor: pointer;
+  transition: box-shadow 0.12s var(--ease), background 0.12s var(--ease);
+}
+
+.avatar-button:hover,
+.avatar-button[data-popup-open] {
+  background: var(--accent-tint);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.account-corner .avatar-button:hover,
+.account-corner .avatar-button[data-popup-open] {
+  background: var(--accent-pale);
+  box-shadow: var(--shadow-s), 0 0 0 3px var(--accent-soft);
+}
+
+.menu-note {
+  max-width: 240px;
+  margin: 0;
+  padding: var(--s2) var(--s3);
+}
+
+.menu-positioner {
+  z-index: 40;
+}
+
+.menu {
+  min-width: 240px;
+  padding: var(--s1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  outline: none;
+  transform-origin: var(--transform-origin);
+  transition: opacity 0.12s var(--ease), transform 0.12s var(--ease);
+}
+
+.menu[data-starting-style],
+.menu[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.menu-who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--s2) var(--s3);
+}
+
+.menu-name {
+  font-weight: 600;
+}
+
+.menu-email {
+  overflow-wrap: anywhere;
+}
+
+.menu-line {
+  height: 1px;
+  margin: var(--s1) 0;
+  background: var(--line-soft);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border-radius: var(--radius-s);
+  color: var(--ink);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+
+.menu-item[data-highlighted] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+/* The theme (D-159): a label over its three choices, the chosen one ticked. */
+.menu-label {
+  padding: var(--s1) var(--s3) 0;
+  color: var(--soft);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+}
+
+.menu-check {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--accent);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  margin-top: var(--s1);
+  padding: 1px var(--s2);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+  font-weight: 600;
+}
+
+.shell {
+  background: var(--page);
+}
+
+.shell-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--s8) var(--s6) var(--s12);
+}
+
+.shell-main-wide {
+  max-width: 1680px;
+}
+
+/* The comments page, with its columns side by side, fits the window (D-162): the page itself does
+   not scroll, so the round button stays clear above the columns. */
+@media (min-width: 960px) and (min-height: 560px) {
+  .shell-main-wide {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    padding: var(--s6) var(--s6) var(--s5);
+  }
+}
+
+@media (max-width: 640px) {
+  .account-corner {
+    top: auto;
+    bottom: calc(var(--s4) + env(safe-area-inset-bottom));
+  }
+
+  .account-corner .avatar {
+    width: 48px;
+    height: 48px;
+    font-size: var(--text-14);
+  }
+
+  /* Room under the last row, so the button never covers it. */
+  .shell-main {
+    padding: var(--s6) var(--s4) calc(var(--s10) + 64px);
+  }
+}

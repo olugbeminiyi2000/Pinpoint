@@ -1,0 +1,42 @@
+{
+  "name": "@pinpoint/server",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Hono API, database, storage; serves the widget and the inbox (design.md 9, 10).",
+  "type": "module",
+  "main": "src/index.ts",
+  "bin": {
+    "pinpoint-server": "bin/pinpoint-server.mjs"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/__tests__/store-under-test.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "prestart": "npm run build -w @pinpoint/inbox",
+    "start": "node --import tsx src/main.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1197.0",
+    "@hono/node-server": "^2.1.13",
+    "@pinpoint/shared": "0.0.0",
+    "better-sqlite3": "^12.11.1",
+    "hono": "^4.13.27",
+    "kysely": "^0.29.10",
+    "mongodb": "^6.22.0",
+    "mysql2": "^3.27.0",
+    "pg": "^8.23.1",
+    "tarn": "^3.0.2",
+    "tedious": "^19.2.2",
+    "zod": "^4.6.7",
+    "@node-rs/argon2": "2.2.2",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/pg": "^8.23.1",
+    "postgres": "^3.4.11"
+  }
+}

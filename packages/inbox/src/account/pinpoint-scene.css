@@ -1,0 +1,436 @@
+/* The scene on the blue half (pinpoint-scene.tsx). Everything is placed in percentages of the
+   window, so it scales with it. One loop is 8 s: the pointer arrives (0-34%), clicks (34-42%), the
+   outline and its name appear (38-44%), then the number (48-58%) and the comment (50-58%); all of
+   it stays until 82% and fades by 90%. */
+.scene {
+  --loop: 8s;
+  position: relative;
+  width: min(100%, 440px, 62vh);
+  aspect-ratio: 16 / 10;
+  font-size: var(--text-12);
+  line-height: var(--line-12);
+  color: var(--ink);
+  animation: scene-float 7s ease-in-out infinite;
+}
+
+@keyframes scene-float {
+  0%,
+  100% {
+    transform: perspective(1200px) rotateY(-7deg) rotateX(3deg) translateY(0);
+  }
+  50% {
+    transform: perspective(1200px) rotateY(-4deg) rotateX(2deg) translateY(-8px);
+  }
+}
+
+.scene-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow:
+    0 30px 60px rgba(8, 18, 60, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.scene-window span,
+.scene-top i {
+  position: absolute;
+  display: block;
+}
+
+.scene-top {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 11%;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--sunken);
+}
+
+.scene-top i {
+  top: 38%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.scene-top i:nth-child(1) {
+  left: 3%;
+}
+
+.scene-top i:nth-child(2) {
+  left: calc(3% + 12px);
+}
+
+.scene-top i:nth-child(3) {
+  left: calc(3% + 24px);
+}
+
+.scene-window .scene-address {
+  top: 28%;
+  left: 22%;
+  width: 46%;
+  height: 44%;
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.scene-menu {
+  position: absolute;
+  top: 11%;
+  bottom: 0;
+  left: 0;
+  width: 20%;
+  border-right: 1px solid var(--line-soft);
+}
+
+.scene-menu span {
+  left: 16%;
+  width: 66%;
+  height: 4%;
+  border-radius: 4px;
+  background: var(--line-soft);
+}
+
+.scene-menu span:nth-child(1) {
+  top: 9%;
+  background: var(--accent-soft);
+}
+
+.scene-menu span:nth-child(2) {
+  top: 19%;
+}
+
+.scene-menu span:nth-child(3) {
+  top: 29%;
+}
+
+.scene-menu span:nth-child(4) {
+  top: 39%;
+}
+
+.scene-window .scene-title {
+  top: 17%;
+  left: 26%;
+  width: 26%;
+  height: 4.5%;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.scene-window .scene-card {
+  top: 26%;
+  left: 26%;
+  width: 68%;
+  height: 46%;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+}
+
+.scene-window .scene-bar {
+  width: 6.5%;
+  border-radius: 3px 3px 0 0;
+  background: rgba(47, 91, 211, 0.22);
+}
+
+.scene-bar-1 {
+  left: 30%;
+  top: 54%;
+  height: 14%;
+}
+
+.scene-bar-2 {
+  left: 40.5%;
+  top: 46%;
+  height: 22%;
+}
+
+.scene-bar-3 {
+  left: 51%;
+  top: 50%;
+  height: 18%;
+}
+
+.scene-bar-4 {
+  left: 61.5%;
+  top: 38%;
+  height: 30%;
+  animation: scene-target var(--loop) var(--ease) infinite;
+}
+
+.scene-bar-5 {
+  left: 72%;
+  top: 48%;
+  height: 20%;
+}
+
+.scene-bar-6 {
+  left: 82.5%;
+  top: 42%;
+  height: 26%;
+}
+
+@keyframes scene-target {
+  0%,
+  38%,
+  92%,
+  100% {
+    background: rgba(47, 91, 211, 0.22);
+  }
+  44%,
+  84% {
+    background: var(--accent);
+  }
+}
+
+.scene-window .scene-row {
+  top: 78%;
+  left: 26%;
+  width: 68%;
+  height: 4%;
+  border-radius: 4px;
+  background: var(--line-soft);
+}
+
+.scene-window .scene-row-short {
+  top: 87%;
+  width: 44%;
+}
+
+/* What Pinpoint draws: the outline with the part's name, and the comment's number. */
+.scene-outline {
+  position: absolute;
+  top: 35%;
+  left: 60%;
+  width: 9.5%;
+  height: 34.5%;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  box-shadow: 0 0 0 4px rgba(47, 91, 211, 0.18);
+  opacity: 0;
+  animation: scene-outline var(--loop) var(--ease) infinite;
+}
+
+.scene-label {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: -2px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@keyframes scene-outline {
+  0%,
+  38% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+  44%,
+  82% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.scene-pin {
+  position: absolute;
+  top: calc(35% - 10px);
+  left: calc(69.5% - 10px);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: #f97316;
+  color: #ffffff;
+  font-size: var(--text-12);
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(8, 18, 60, 0.3);
+  opacity: 0;
+  animation: scene-pin var(--loop) var(--ease) infinite;
+}
+
+@keyframes scene-pin {
+  0%,
+  48% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  54% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  58%,
+  82% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* The pointer and its click. Its tip sits on the middle of the clicked bar. */
+.scene-pointer {
+  position: absolute;
+  top: calc(53% - 6px);
+  left: calc(64.75% - 10px);
+  color: var(--ink);
+  filter: drop-shadow(0 2px 3px rgba(8, 18, 60, 0.35));
+  opacity: 0;
+  animation: scene-pointer var(--loop) var(--ease) infinite;
+}
+
+.scene-pointer svg path:last-child {
+  fill: var(--panel);
+  fill-opacity: 1;
+}
+
+@keyframes scene-pointer {
+  0% {
+    opacity: 0;
+    transform: translate(120px, 90px);
+  }
+  8% {
+    opacity: 1;
+    transform: translate(120px, 90px);
+  }
+  34% {
+    transform: translate(0, 0) scale(1);
+  }
+  38% {
+    transform: translate(0, 0) scale(0.8);
+  }
+  42%,
+  80% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+.scene-ripple {
+  position: absolute;
+  top: 53%;
+  left: 64.75%;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.2);
+  animation: scene-ripple var(--loop) ease-out infinite;
+}
+
+@keyframes scene-ripple {
+  0%,
+  37% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  39% {
+    opacity: 0.7;
+  }
+  54%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.6);
+  }
+}
+
+/* The comment, as the inbox will show it. */
+.scene-comment {
+  position: absolute;
+  bottom: 5%;
+  left: -7%;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3) var(--s2) var(--s2);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 16px 36px rgba(8, 18, 60, 0.35);
+  opacity: 0;
+  animation: scene-comment var(--loop) var(--ease) infinite;
+}
+
+.scene-avatar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.scene-words {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.scene-words span {
+  color: var(--soft);
+}
+
+@keyframes scene-comment {
+  0%,
+  50% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  58%,
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Less motion asked for: the scene stands still at the moment the comment is shown. */
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .scene * {
+    animation: none !important;
+  }
+
+  .scene {
+    transform: perspective(1200px) rotateY(-6deg) rotateX(3deg);
+  }
+
+  .scene-outline,
+  .scene-pin,
+  .scene-pointer,
+  .scene-comment {
+    opacity: 1;
+  }
+
+  .scene-window .scene-bar-4 {
+    background: var(--accent);
+  }
+}

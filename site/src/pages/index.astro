@@ -7,6 +7,8 @@ import { getCollection } from 'astro:content';
 import LoopDemo from '../components/LoopDemo.astro';
 import layers from '../data/layers.json';
 
+// Links from the site's root, with the site's folder in front when it has one (D-205).
+const at = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '') + path;
 const ideas = (await getCollection('docs')).filter((d) => d.id.startsWith('how-it-works/ideas/')).length;
 const counts = [
 	{ n: layers.length, what: 'layers, each with its own page' },
@@ -14,10 +16,10 @@ const counts = [
 	{ n: ideas, what: 'ideas explained from the ground up' },
 ];
 const doors = [
-	{ href: '/start/sample/', part: 'Start here', title: 'Try it', line: 'The whole loop on the sample shop inside Pinpoint, then on your own app.' },
-	{ href: '/local/choices/', part: 'On your computer', title: 'Run your own', line: 'From the source code or with Docker, on the database you pick, and as a team server.' },
-	{ href: '/hosted/services/', part: 'Hosted services', title: 'Online, from your computer', line: 'Comments and pictures kept on free plans of hosted services, step by step.' },
-	{ href: '/team/overview/', part: 'For a team', title: 'On the internet', line: 'Where Pinpoint shines: reviewers on the deployed app, your team anywhere.' },
+	{ href: at('/start/sample/'), part: 'Start here', title: 'Try it', line: 'The whole loop on the sample shop inside Pinpoint, then on your own app.' },
+	{ href: at('/local/choices/'), part: 'On your computer', title: 'Run your own', line: 'From the source code or with Docker, on the database you pick, and as a team server.' },
+	{ href: at('/hosted/services/'), part: 'Hosted services', title: 'Online, from your computer', line: 'Comments and pictures kept on free plans of hosted services, step by step.' },
+	{ href: at('/team/overview/'), part: 'For a team', title: 'On the internet', line: 'Where Pinpoint shines: reviewers on the deployed app, your team anywhere.' },
 ];
 ---
 
@@ -32,8 +34,8 @@ const doors = [
 				and what was on screen, and shows the reviewer when the fix is live.
 			</p>
 			<div class="actions">
-				<a class="pp-button primary" href="/start/sample/">Try it on the sample shop</a>
-				<a class="pp-button" href="/start/why/">Why Pinpoint</a>
+				<a class="pp-button primary" href={at('/start/sample/')}>Try it on the sample shop</a>
+				<a class="pp-button" href={at('/start/why/')}>Why Pinpoint</a>
 			</div>
 		</div>
 		<LoopDemo />

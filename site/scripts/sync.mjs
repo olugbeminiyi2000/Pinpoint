@@ -6,6 +6,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { addMarks, href, linkCodes, linkWords, makeLinker, readCards, readLayerRows, readRoles } from "./sync-lib.mjs";
 
+// The pages link to each other from the site's root (/local/choices/). On GitHub Pages the site
+// lives in a folder (/Pinpoint/, set by the deploy as PINPOINT_DOCS_BASE), so each such link gets
+// the folder in front; at the root nothing changes (D-205).
+const docsBase = (process.env.PINPOINT_DOCS_BASE ?? "/").replace(/\/?$/, "/");
+const underBase = (md) => (docsBase === "/" ? md : md.replace(/\]\(\/(?!\/)/g, `](${docsBase}`));
+
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repo = path.resolve(site, "..");
 const out = path.join(site, "src/content/docs");
@@ -131,7 +137,7 @@ const roles = readRoles(drawing[1]);
 const tableEnd = readme.indexOf("\n\n", tableAt);
 const layers = readLayerRows(readme.slice(tableAt, tableEnd)).map(({ file, ...row }) => {
   const page = file && bySource.get(`docs/${file}`);
-  return { ...row, role: roles.get(row.number) ?? "", href: page ? href(page, "") : null };
+  return { ...row, role: roles.get(row.number) ?? "", href: page ? docsBase + href(page, "").slice(1) : null };
 });
 fs.mkdirSync(path.join(site, "src/data"), { recursive: true });
 fs.writeFileSync(path.join(site, "src/data/layers.json"), JSON.stringify(layers, null, 2));
@@ -182,7 +188,7 @@ const linkAll = (p, md) =>
   linkWords(linkCodes(md, { self: p.slug, marks, cards: cardNumbers, file: fileAt(p.fromFile) }), words, p.slug);
 for (const p of pages) {
   const fromFile = p.fromFile;
-  const body = linkAll(p, p.body);
+  const body = underBase(linkAll(p, p.body));
   const front = [
     "---",
     `title: ${yaml(p.title)}`,
@@ -199,7 +205,7 @@ for (const p of pages) {
   fs.writeFileSync(file, `${front}\n\n${p.mdx ? `${p.mdx}\n\n` : ""}${body}\n`);
   const md = path.join(mdOut, `${p.slug}.md`);
   fs.mkdirSync(path.dirname(md), { recursive: true });
-  const agentBody = p.agentMd ? linkAll(p, relink(dropTitle(p.agentMd), fromFile).trim()) : body;
+  const agentBody = p.agentMd ? underBase(linkAll(p, relink(dropTitle(p.agentMd), fromFile).trim())) : body;
   fs.writeFileSync(md, `# ${p.title}\n\n${agentBody}\n`);
 }
 console.log(`site: ${pages.length} pages (${cards.length} learning cards) from docs/ and learning-log.md`);

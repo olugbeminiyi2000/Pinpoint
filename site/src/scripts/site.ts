@@ -64,7 +64,8 @@ const STEP_PAGES: Record<string, string> = {
  */
 function checklist(): void {
 	const content = document.querySelector('.sl-markdown-content');
-	const page = Object.keys(STEP_PAGES).find((p) => location.pathname.startsWith(p));
+	const here = location.pathname.slice(import.meta.env.BASE_URL.replace(/\/$/, '').length);
+	const page = Object.keys(STEP_PAGES).find((p) => here.startsWith(p));
 	if (!content || !page) return;
 	const steps = [...content.querySelectorAll<HTMLParagraphElement>(':scope > p')].filter((p) =>
 		/^\d+\.\s/.test(p.firstElementChild?.tagName === 'STRONG' ? p.firstElementChild.textContent ?? '' : ''),

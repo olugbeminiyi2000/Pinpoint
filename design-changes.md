@@ -2635,3 +2635,18 @@ Kinds:
 - **Not changed:** `.pinpoint/` folders, `PINPOINT_` settings, the `pinpoint` command and the repository's name: those are the tool's name, not the npm scope.
 - **Affects:** every package.json, imports across packages, docs, tools/pack-for-host.mjs
 - **Decided by:** the user (the organisation and its name)
+
+## D-205: The docs site on GitHub Pages
+
+- **Date:** 30 Dec 2026
+- **Kind:** Deploy set-up (M6)
+- **Why:** GitHub Pages is free for a public repository and publishes on each push, with nothing to run or pay for; the site is plain files, so it needs no server (Cloud Run stays for Pinpoint's own server).
+- **Done:**
+  - `.github/workflows/docs-site.yml`: on each push to `main` (or by hand from the Actions tab) it installs the site, runs its tests, builds it and publishes it at <https://olugbeminiyi2000.github.io/Pinpoint/>.
+  - GitHub Pages serves a project's site from a folder (`/Pinpoint/`). The folder is one setting, `PINPOINT_DOCS_BASE`, given by the workflow; at home it is left out and the site stays at the root. The sync puts the folder in front of every page link (in the pages, their Markdown copies and the layer plates); the home page, the copy-as-Markdown button and the step checklist add it too. An Astro link plugin was tried first and dropped: Astro 7's default Markdown processor needs an extra package for it.
+  - The README gives the docs' address under the title.
+- **Checked:** built in Docker with the folder as on GitHub: site tests 23 pass, 113 pages, 0 broken links when served from `/Pinpoint/`, no link missing the folder; lint clean.
+- **For the user:** in the repository's Settings, Pages, Source: GitHub Actions, once; then the push publishes.
+- **Note:** the git-ignored names list (site/private-names.txt) is not on GitHub, so the names guard runs only in builds on the user's computer; checked before each push as before.
+- **Affects:** .github/workflows/docs-site.yml, site/astro.config.mjs, site/scripts/sync.mjs, site/src/pages/index.astro, site/src/components/PageTitle.astro, site/src/scripts/site.ts, README.md
+- **Decided by:** the user (put the docs site online); GitHub Pages and the details, by me

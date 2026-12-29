@@ -4,9 +4,13 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLlmsTxt from 'starlight-llms-txt';
 
+// Where the site is served, and the folder under that address: on GitHub Pages the site lives at
+// https://<owner>.github.io/Pinpoint/, so the deploy sets PINPOINT_DOCS_BASE=/Pinpoint (D-205).
+const base = (process.env.PINPOINT_DOCS_BASE ?? '/').replace(/\/?$/, '/');
+
 export default defineConfig({
-	// Where the site is served; set by the deploy (Cloud Run gives the address).
 	site: process.env.PINPOINT_DOCS_URL ?? 'http://localhost:4321',
+	base,
 	integrations: [
 		starlight({
 			title: 'Pinpoint',

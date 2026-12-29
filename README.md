@@ -4,6 +4,8 @@
 
 **Comment on the running app. It lands on the line of code.**
 
+The docs: **<https://olugbeminiyi2000.github.io/Pinpoint/>**
+
 Pinpoint lets the people who review a web app, such as a project manager or the app's owner, point at any part of the running app and say what should change. Each comment carries what a developer, or their coding agent, needs to act on it: the page and its state, pictures, the app's version, and the source file and line that drew the part. The developer's agent reads the comment as a brief, makes the change, and marks it fixed. The reviewer is told when the fix is live and checks it in one click.
 
 It works on Next.js 16 apps (App Router, Turbopack).

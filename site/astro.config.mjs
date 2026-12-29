@@ -10,6 +10,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Pinpoint',
+			social: [{ icon: 'github', label: 'Pinpoint on GitHub', href: 'https://github.com/olugbeminiyi2000/Pinpoint' }],
 			description: "Pin a comment to the exact part of a running web app; the coding agent gets the file and line that drew it.",
 			customCss: [
 				'@fontsource/instrument-serif/400.css',

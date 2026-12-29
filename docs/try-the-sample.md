@@ -7,7 +7,7 @@ Pinpoint's folder holds a sample app, a made-up shop called Fernleaf Goods, alre
 **1. Get Pinpoint and install what it uses.**
 
 ```
-git clone <Pinpoint's repository address> pinpoint
+git clone https://github.com/olugbeminiyi2000/Pinpoint.git pinpoint
 cd pinpoint
 npm install
 ```

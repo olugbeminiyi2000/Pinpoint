@@ -2589,3 +2589,13 @@ Kinds:
 - **Why:** the user: the repository is public; "remove all demo words related to" the client; "make our project neutral".
 - **Tests:** lint and typecheck clean; the quick round run, its two failures re-run alone and passed (a race test and the database under load); the settings-name test caught the guard's first name for its setting, which is why it starts `PINPOINT_TEST_`; the site's 23 tests pass, 113 pages built, every link checked; a scan of every file to be committed finds no colleague's name and none of the client's words.
 - **Decided by:** the user (public, the clean-up, the fresh history); the stand-in words, by me
+
+## D-201: The repository's address everywhere; a text badge for the credit
+
+- **Date:** 29 Dec 2026
+- **Kind:** Docs (M6)
+- **Now:** The README, the Quickstart and the sample shop's page clone from `https://github.com/olugbeminiyi2000/Pinpoint.git`. Every `package.json` names the repository (each package with its own folder), its home page and where to report problems, which npm shows on a package's page. The docs site's header links to the repository. The README opens with two text badges, the licence and "built with Claude Code", without Claude's logo (D-198: the logo needs Anthropic's written permission).
+- **Why:** the user pushed the first public version and asked for the address in the docs, and for a Claude badge like other projects' badges.
+- **Tests:** lint clean; every package.json still reads; the site built (113 pages), every link checked.
+- **Affects:** README.md; docs/adding-to-your-app.md, try-the-sample.md; package.json, packages/*/package.json; site/astro.config.mjs
+- **Decided by:** the user (the address, a badge); the text badge, by me

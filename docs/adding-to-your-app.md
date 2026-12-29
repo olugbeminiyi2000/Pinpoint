@@ -25,7 +25,7 @@ Until Pinpoint's packages are published on npm (planned for M6), your app instal
 **1. Get Pinpoint and install what it uses.** In the folder that will hold both:
 
 ```
-git clone <Pinpoint's repository address> pinpoint
+git clone https://github.com/olugbeminiyi2000/Pinpoint.git pinpoint
 cd pinpoint
 npm install
 ```

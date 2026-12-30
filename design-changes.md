@@ -2649,5 +2649,6 @@ Kinds:
 - **For the user:** in the repository's Settings, Pages, Source: GitHub Actions, once; then the push publishes.
 - **Note:** the git-ignored names list (site/private-names.txt) is not on GitHub, so the names guard runs only in builds on the user's computer; checked before each push as before.
 - **Tab icon (added after the first push):** the site had none, so browsers showed a blank tab. `site/public/favicon.svg` is the red pin from the header (`--pp-red` #e8251a, white hole), named in astro.config; served as `/Pinpoint/favicon.svg`.
+- **Home tab title:** the home page read "Pinpoint | Pinpoint" (its title plus the site's name); its tab now reads "Pinpoint docs". Other pages keep "<page> | Pinpoint".
 - **Affects:** .github/workflows/docs-site.yml, site/astro.config.mjs, site/public/favicon.svg, site/scripts/sync.mjs, site/src/pages/index.astro, site/src/components/PageTitle.astro, site/src/scripts/site.ts, README.md
 - **Decided by:** the user (put the docs site online); GitHub Pages and the details, by me

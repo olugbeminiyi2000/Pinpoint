@@ -15,6 +15,12 @@ export default defineConfig({
 		starlight({
 			title: 'Pinpoint',
 			favicon: '/favicon.svg',
+			// The same pin as PNG and .ico, for browsers that do not show an SVG icon (Safari), and for phones' home screens.
+			head: [
+				{ tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${base}favicon-32.png` } },
+				{ tag: 'link', attrs: { rel: 'alternate icon', href: `${base}favicon.ico` } },
+				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` } },
+			],
 			social: [{ icon: 'github', label: 'Pinpoint on GitHub', href: 'https://github.com/olugbeminiyi2000/Pinpoint' }],
 			description: "Pin a comment to the exact part of a running web app; the coding agent gets the file and line that drew it.",
 			customCss: [

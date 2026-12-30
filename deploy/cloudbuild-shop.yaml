@@ -1,0 +1,36 @@
+# The sample shop's image for the live demo (M6 step 5, D-208), made by Google Cloud Build from one
+# commit of Pinpoint on GitHub, with deploy/sample.Dockerfile: a review build pointed at the demo
+# server, whose manifest is sent to that server with the project's CI key before the image is kept.
+#
+#   gcloud builds submit --no-source --config deploy/cloudbuild-shop.yaml --substitutions _COMMIT=<commit>
+#
+# The CI key is read from Secret Manager (pinpoint-ci-key); it never goes into the image.
+substitutions:
+  _REPO: https://github.com/olugbeminiyi2000/Pinpoint.git
+  _COMMIT: ""
+  _SERVER: https://pinpoint-${PROJECT_NUMBER}.us-central1.run.app
+  _IMAGE: us-central1-docker.pkg.dev/${PROJECT_ID}/cloud-run-source-deploy/pinpoint-shop
+availableSecrets:
+  secretManager:
+    - versionName: projects/${PROJECT_ID}/secrets/pinpoint-ci-key/versions/latest
+      env: PINPOINT_KEY
+steps:
+  - id: the commit
+    name: gcr.io/cloud-builders/git
+    entrypoint: bash
+    args: ["-c", 'test -n "${_COMMIT}" && git init -q src && cd src && git fetch -q --depth 1 ${_REPO} ${_COMMIT} && git checkout -q FETCH_HEAD && git log --oneline -1']
+  - id: the review build
+    name: gcr.io/cloud-builders/docker
+    dir: src
+    env: ["DOCKER_BUILDKIT=1"]
+    args: ["build", "-f", "deploy/sample.Dockerfile", "--target", "build", "--build-arg", "PINPOINT_SERVER=${_SERVER}", "-t", "shop-build", "."]
+  - id: its manifest, sent to the server
+    name: gcr.io/cloud-builders/docker
+    secretEnv: ["PINPOINT_KEY"]
+    args: ["run", "--rm", "-e", "PINPOINT_KEY", "-e", "PINPOINT_SERVER=${_SERVER}", "-w", "/src/apps/sample", "shop-build", "npx", "pinpoint", "upload-build"]
+  - id: the image
+    name: gcr.io/cloud-builders/docker
+    dir: src
+    env: ["DOCKER_BUILDKIT=1"]
+    args: ["build", "-f", "deploy/sample.Dockerfile", "--build-arg", "PINPOINT_SERVER=${_SERVER}", "-t", "${_IMAGE}:${_COMMIT}", "."]
+images: ["${_IMAGE}:${_COMMIT}"]

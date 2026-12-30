@@ -1,0 +1,19 @@
+# Pinpoint's server image for the live demo (M6 step 5, D-208), made by Google Cloud Build from
+# one commit of Pinpoint on GitHub, with the repository's Dockerfile.
+#
+#   gcloud builds submit --no-source --config deploy/cloudbuild-server.yaml --substitutions _COMMIT=<commit>
+substitutions:
+  _REPO: https://github.com/olugbeminiyi2000/Pinpoint.git
+  _COMMIT: ""
+  _IMAGE: us-central1-docker.pkg.dev/${PROJECT_ID}/cloud-run-source-deploy/pinpoint
+steps:
+  - id: the commit
+    name: gcr.io/cloud-builders/git
+    entrypoint: bash
+    args: ["-c", 'test -n "${_COMMIT}" && git init -q src && cd src && git fetch -q --depth 1 ${_REPO} ${_COMMIT} && git checkout -q FETCH_HEAD && git log --oneline -1']
+  - id: the image
+    name: gcr.io/cloud-builders/docker
+    dir: src
+    env: ["DOCKER_BUILDKIT=1"]
+    args: ["build", "-t", "${_IMAGE}:${_COMMIT}", "."]
+images: ["${_IMAGE}:${_COMMIT}"]

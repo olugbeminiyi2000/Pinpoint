@@ -2698,3 +2698,14 @@ Kinds:
   - **The passwords are kept in Google's Secret Manager**, turned on in the user's existing project: the Neon database address and the picture bucket's keys. Cloud Run reads them at start; they never show on the service's settings page, and they never pass through Claude: the user types them in.
 - **The plan:** a Neon database and bucket of the demo's own, apart from the test accounts (made by the user, following docs/hosted/neon.md and neon-storage.md); the server as Cloud Run service `pinpoint` from the repository's Dockerfile, scaling to zero, at most one copy; the sample shop as service `pinpoint-shop`, a review build pointed at it (it needs an image of its own, not built yet); the user as first Owner trying the whole loop; then the team guide written from it (step 6). Nothing is deployed before the user has seen the exact commands and said yes.
 - **Decided by:** the user
+
+## D-209: A review build is not "changed" because Next.js rewrote next-env.d.ts
+
+- **Date:** 31 Dec 2026
+- **Kind:** Fix (found building the live demo's shop image, M6 step 5)
+- **Found:** the shop's review build, made from a clean checkout of one commit, was sent as "with changes not in that commit", so every comment made on it would carry the tag "With unsaved changes". The only change was `next-env.d.ts`, which Next.js writes itself on each run, with `.next/dev/types/...` after `next dev` and `.next/types/...` after `next build`. Any app whose committed copy came from a dev run meets this in every CI build.
+- **Fix:** the build plugin's check for changes leaves out `next-env.d.ts` (at the app's top and in folders below), and nothing else. A test makes a repository and checks: clean after a commit; still clean when `next-env.d.ts` is rewritten, at the top or in an app below it; changed when the app's code changes or a new file is not committed; no commit outside a repository. Proven by taking the fix out: the two next-env tests fail.
+- **Released:** in the repository now, so the live demo, built from the repository, has it; for apps installing from npm, in the next version of `@pinpointjs/build-plugin`.
+- **Also:** `deploy/sample.Dockerfile` makes the live demo's shop image: from a clean clone of one commit with its `.git` folder, it makes the review build pointed at the demo server (`--build-arg PINPOINT_SERVER`), then keeps only Next's standalone server (`SAMPLE_STANDALONE=1` turns it on in the shop's config; every other build is as before). Tried on this computer: 289 MB, every page answers on port 8080, short ids in the page, the server's address built in, 75 MB of memory running; the manifest from the build stage uploaded to a server (39 files).
+- **Affects:** packages/build-plugin/src/build/git-commit.ts and its new test, apps/sample/next.config.ts, deploy/sample.Dockerfile, deploy/sample.Dockerfile.dockerignore
+- **Decided by:** me (a fix)

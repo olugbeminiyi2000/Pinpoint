@@ -30,12 +30,47 @@ export type ServerConfig = {
 
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
+// The copy installed from npm (tools/pack-for-host.mjs --release, D-206) is one bundle, and its
+// bundler sets __PACKED_COPY__ to true; run from the source, the name is not there at all. Such a
+// copy has the built widget and inbox inside its own package, and keeps its data where it is
+// started, as node_modules is replaced on every install.
+declare const __PACKED_COPY__: boolean | undefined;
+export const PACKED = typeof __PACKED_COPY__ !== "undefined" && __PACKED_COPY__;
+// Where an installed copy keeps its database file and pictures: a folder in the one it starts in.
+export const PACKED_DATA_DIR = "pinpoint-data";
+
 export const DEFAULT_PORT = 3475;
 // Who an agent's actions are recorded under until agents have keys (M3, D-079).
 export const AGENT_PERSON = { email: "agent@localhost", name: "Agent" };
 export const DEFAULT_DATABASE_URL = "postgres://pinpoint:pinpoint@127.0.0.1:5434/pinpoint";
 
-export function configFrom(env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform): ServerConfig {
+/** The installed copy's defaults where the source's would point inside node_modules, or at the repo's own database. */
+function defaultsFor(packed: boolean, cwd: string) {
+  if (!packed)
+    return {
+      databaseUrl: DEFAULT_DATABASE_URL,
+      pictureDir: path.join(packageDir, ".data", "pictures"),
+      widgetDir: path.join(packageDir, "..", "widget", "dist"),
+      inboxDir: path.join(packageDir, "..", "inbox", "dist"),
+      sample: "on",
+    };
+  const data = path.resolve(cwd, PACKED_DATA_DIR);
+  return {
+    databaseUrl: `sqlite:${path.join(data, "pinpoint.db")}`,
+    pictureDir: path.join(data, "pictures"),
+    widgetDir: path.join(packageDir, "widget"),
+    inboxDir: path.join(packageDir, "inbox"),
+    // There is no sample app beside an installed copy.
+    sample: "off",
+  };
+}
+
+export function configFrom(
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform,
+  { packed = PACKED, cwd = process.cwd() }: { packed?: boolean; cwd?: string } = {},
+): ServerConfig {
+  const defaults = defaultsFor(packed, cwd);
   const unknown = unknownSettings(env, platform);
   if (unknown) throw new Error(unknown);
   const mode = env.PINPOINT_MODE ?? "local";
@@ -48,19 +83,19 @@ export function configFrom(env: NodeJS.ProcessEnv = process.env, platform: NodeJ
   if (!/^\d+$/.test(portValue.trim()) || !Number.isInteger(port) || port <= 0 || port > 65535) throw new Error(`Pinpoint: ${portName} "${portValue}" is not a port.`);
   // Local mode never listens beyond this machine, whatever PINPOINT_HOST says: it has no sign-in.
   const host = mode === "team" ? env.PINPOINT_HOST ?? "127.0.0.1" : "127.0.0.1";
-  const pictureDir = path.resolve(env.PINPOINT_PICTURE_DIR ?? path.join(packageDir, ".data", "pictures"));
-  const sample = env.PINPOINT_SAMPLE_PROJECT ?? "on";
+  const pictureDir = path.resolve(env.PINPOINT_PICTURE_DIR ?? defaults.pictureDir);
+  const sample = env.PINPOINT_SAMPLE_PROJECT ?? defaults.sample;
   if (sample !== "on" && sample !== "off") throw new Error(`Pinpoint: PINPOINT_SAMPLE_PROJECT "${sample}" is not "on" or "off".`);
   return {
     mode,
     port,
     host,
     publicUrl: (env.PINPOINT_PUBLIC_URL ?? `http://localhost:${port}`).replace(/\/+$/, ""),
-    databaseUrl: env.PINPOINT_DATABASE_URL ?? DEFAULT_DATABASE_URL,
+    databaseUrl: env.PINPOINT_DATABASE_URL ?? defaults.databaseUrl,
     pictureDir,
     pictures: bucketSetting(env) ?? { kind: "folder", dir: pictureDir },
-    widgetDir: path.resolve(env.PINPOINT_WIDGET_DIR ?? path.join(packageDir, "..", "widget", "dist")),
-    inboxDir: path.resolve(env.PINPOINT_INBOX_DIR ?? path.join(packageDir, "..", "inbox", "dist")),
+    widgetDir: path.resolve(env.PINPOINT_WIDGET_DIR ?? defaults.widgetDir),
+    inboxDir: path.resolve(env.PINPOINT_INBOX_DIR ?? defaults.inboxDir),
     // A fresh secret each start is enough in M1: the addresses it signs last 10 minutes.
     secret: env.PINPOINT_SECRET ? Buffer.from(env.PINPOINT_SECRET, "utf8") : crypto.randomBytes(32),
     author: {

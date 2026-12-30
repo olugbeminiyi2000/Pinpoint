@@ -29,9 +29,9 @@ function unpacked(tarball: string): string {
 
 const files = (dir: string): string[] => fs.readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => fs.statSync(path.join(dir, f)).isFile());
 
-beforeAll(() => {
+beforeAll(async () => {
   before = DIST.map((f) => (fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0));
-  made = packForHost(out);
+  made = await packForHost(out);
 }, 120_000);
 
 afterAll(() => fs.rmSync(out, { recursive: true, force: true }));
@@ -42,7 +42,7 @@ describe("the copies made for host apps", () => {
   });
 
   it("are one tarball each for the build plugin and the loader, named with the commit", () => {
-    expect(made.map((m) => path.basename(m).replace(/-0\.0\.0-dev\.([0-9a-f]{7}(\.t\d{10})?|nogit)\.tgz$/, ""))).toEqual(["pinpointjs-build-plugin", "pinpointjs-loader"]);
+    expect(made.map((m) => path.basename(m).replace(/-\d+\.\d+\.\d+-dev\.([0-9a-f]{7}(\.t\d{10})?|nogit)\.tgz$/, ""))).toEqual(["pinpointjs-build-plugin", "pinpointjs-loader"]);
   });
 
   it("need nothing of Pinpoint's own, and hold every file they name", () => {

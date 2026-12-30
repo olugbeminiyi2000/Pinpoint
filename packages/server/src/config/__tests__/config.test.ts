@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { configFrom } from "../config";
+import { configFrom, DEFAULT_DATABASE_URL, PACKED } from "../config";
 import { editDistance, OTHER_PINPOINT_NAMES, SERVER_SETTINGS } from "../known-settings";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
@@ -111,5 +111,46 @@ describe("the port (D-143)", () => {
     expect(() => configFrom({ PINPOINT_PORT: "70000" })).toThrow('Pinpoint: PINPOINT_PORT "70000" is not a port.');
     expect(() => configFrom({ PINPOINT_PORT: "" })).toThrow('Pinpoint: PINPOINT_PORT "" is not a port.');
     expect(() => configFrom({ PINPOINT_PORT: "1e3" })).toThrow('Pinpoint: PINPOINT_PORT "1e3" is not a port.');
+  });
+});
+
+describe("the copy installed from npm (D-206)", () => {
+  const cwd = path.resolve("/work/shop");
+  const installed = configFrom({}, process.platform, { packed: true, cwd });
+
+  it("keeps its database file and pictures in pinpoint-data, in the folder it starts in", () => {
+    expect(installed.databaseUrl).toBe(`sqlite:${path.join(cwd, "pinpoint-data", "pinpoint.db")}`);
+    expect(installed.pictureDir).toBe(path.join(cwd, "pinpoint-data", "pictures"));
+    expect(installed.pictures).toEqual({ kind: "folder", dir: path.join(cwd, "pinpoint-data", "pictures") });
+  });
+
+  it("serves the widget and inbox from inside its own package, and makes no sample project", () => {
+    expect(path.basename(installed.widgetDir)).toBe("widget");
+    expect(path.basename(installed.inboxDir)).toBe("inbox");
+    expect(installed.widgetDir).not.toContain(`${path.sep}dist`);
+    expect(installed.sampleProject).toBe(false);
+  });
+
+  it("still takes every setting given", () => {
+    const set = configFrom(
+      { PINPOINT_DATABASE_URL: "postgres://a@b/c", PINPOINT_PICTURE_DIR: "/p", PINPOINT_WIDGET_DIR: "/w", PINPOINT_INBOX_DIR: "/i", PINPOINT_SAMPLE_PROJECT: "on" },
+      process.platform,
+      { packed: true, cwd },
+    );
+    expect([set.databaseUrl, set.pictureDir, set.widgetDir, set.inboxDir, set.sampleProject]).toEqual([
+      "postgres://a@b/c",
+      path.resolve("/p"),
+      path.resolve("/w"),
+      path.resolve("/i"),
+      true,
+    ]);
+  });
+
+  it("is not what runs from the source, which keeps the repo's own defaults", () => {
+    expect(PACKED).toBe(false);
+    const source = configFrom({});
+    expect(source.databaseUrl).toBe(DEFAULT_DATABASE_URL);
+    expect(source.widgetDir.endsWith(path.join("widget", "dist"))).toBe(true);
+    expect(source.sampleProject).toBe(true);
   });
 });

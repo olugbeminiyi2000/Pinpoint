@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
   // any address but localhost, retries for about 40 s, then reloads the page, which ends
   // comment mode (D-084).
   allowedDevOrigins: ["127.0.0.1"],
+  // The live demo's image (deploy/sample.Dockerfile, D-208) asks for a server of its own with only
+  // the files it runs, so the image stays small. Every other build is as before.
+  ...(process.env.SAMPLE_STANDALONE === "1" ? { output: "standalone" as const } : {}),
 };
 
 // Stamps element ids only when run through pinpoint-build (npm run build:pinpoint or

@@ -49,7 +49,31 @@ Then the sample shop, which has Pinpoint's side in it, in `pinpoint/apps/sample`
 npm run dev:pinpoint
 ```
 
-Open `http://localhost:3461/?pp=1`, press the blue button, choose a part of the page and send a comment. Read it in the inbox at `http://localhost:3475/inbox/`. [Try it on the sample shop](docs/try-the-sample.md) walks through every step, and the [Quickstart](docs/adding-to-your-app.md) puts Pinpoint in your own app.
+Open `http://localhost:3461/?pp=1`, press the blue button, choose a part of the page and send a comment. Read it in the inbox at `http://localhost:3475/inbox/`. [Try it on the sample shop](docs/try-the-sample.md) walks through every step.
+
+## Put it in your own app
+
+Pinpoint is on npm, so your own app needs no clone. The server installs into a folder of its own:
+
+```
+npm install @pinpointjs/server
+```
+
+Your app, in its own folder, installs two dev packages:
+
+```
+npm install -D @pinpointjs/build-plugin @pinpointjs/loader
+```
+
+The [Quickstart](docs/adding-to-your-app.md) takes you from there to your first comment, in about fifteen minutes.
+
+| Package | What it is |
+|---|---|
+| [`@pinpointjs/server`](https://www.npmjs.com/package/@pinpointjs/server) | Pinpoint's server, with the inbox (`npx pinpoint-server`) |
+| [`@pinpointjs/build-plugin`](https://www.npmjs.com/package/@pinpointjs/build-plugin) | Marks where each part of the page comes from, as your app is built |
+| [`@pinpointjs/loader`](https://www.npmjs.com/package/@pinpointjs/loader) | Brings in the comment button for reviewers who turn Pinpoint on |
+| [`@pinpointjs/cli`](https://www.npmjs.com/package/@pinpointjs/cli) | The `pinpoint` command, for reading and working on comments |
+| [`@pinpointjs/mcp`](https://www.npmjs.com/package/@pinpointjs/mcp) | Pinpoint's tools for coding agents that speak MCP |
 
 ## Documentation
 
@@ -70,7 +94,7 @@ The whole design is in [design.md](design.md), and every decision since, numbere
 
 ## Status
 
-Pinpoint works end to end and is tested on six databases. It is not yet published on npm: your app installs packages made from this repository (`npm run pack:host`). Publishing, a hosted docs site and a step-by-step team deployment guide are under way.
+Pinpoint works end to end and is tested on six databases. Version 0.1.0 is on npm, and the docs are online. A step-by-step guide to running it for a team on the internet is under way.
 
 ## Licence
 

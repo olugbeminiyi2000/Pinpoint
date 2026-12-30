@@ -50,29 +50,29 @@ The address holds the password. Keep it in a password manager, never in a file i
 
 ## 4. Start the server with it
 
-In `pinpoint`, stop the server if it is running (Ctrl+C in its terminal), then start it with the address. Put the address in single quotes: a password may hold characters the terminal would otherwise read as its own. In PowerShell:
+In `pinpoint-server`, stop the server if it is running (Ctrl+C in its terminal), then start it with the address. Put the address in single quotes: a password may hold characters the terminal would otherwise read as its own. In PowerShell:
 
 ```
 $env:PINPOINT_DATABASE_URL='postgresql://neondb_owner:<password>@ep-<words>-<numbers>.<region>.aws.neon.tech/pinpoint?sslmode=verify-full&channel_binding=require'
-npm run server
+npx pinpoint-server
 ```
 
 On macOS and Linux:
 
 ```
 export PINPOINT_DATABASE_URL='postgresql://neondb_owner:<password>@ep-<words>-<numbers>.<region>.aws.neon.tech/pinpoint?sslmode=verify-full&channel_binding=require'
-npm run server
+npx pinpoint-server
 ```
 
 The first start makes Pinpoint's tables, then says which database it reached:
 
 ```
 Database: PostgreSQL 18.7, tested with Pinpoint.
-Pictures: in the folder .../pinpoint/packages/server/.data/pictures.
+Pictures: in the folder .../pinpoint-server/pinpoint-data/pictures.
 Pinpoint server: http://localhost:3475 (local mode, this machine only).
 ```
 
-Your version number may differ. The setting lasts as long as that terminal: in a new terminal, set it again before `npm run server`. With the Docker image instead, set it the same way, then pass it on by name alone, so the terminal hands the value over untouched: `docker run -p 3475:3475 -v pinpoint-data:/data -e PINPOINT_DATABASE_URL pinpoint` ([With Docker](../running.md#with-docker-one-image)).
+Your version number may differ. The setting lasts as long as that terminal: in a new terminal, set it again before `npx pinpoint-server`. From the source code, start it with `npm run server` in `pinpoint`. With the Docker image instead, set it the same way, then pass it on by name alone, so the terminal hands the value over untouched: `docker run -p 3475:3475 -v pinpoint-data:/data -e PINPOINT_DATABASE_URL pinpoint` ([With Docker](../running.md#with-docker-one-image)).
 
 ## 5. Check it works
 

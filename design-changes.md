@@ -2672,3 +2672,18 @@ Kinds:
   - New tests, each proven by breaking the code: the installed copy's defaults (4), the SQLite refusals (3); pack-for-host's 7 still pass. Lint and type check clean; quick round passes (pins-api, search-api, commits-api failed under load and pass alone, as before).
 - **Affects:** tools/pack-for-host.mjs, tools/pack-release.mjs, package.json, packages/*/package.json, packages/*/README.md, packages/server/src/config/config.ts, packages/server/src/store/open-store.ts, docs/releasing.md, docs/improving.md, design.md, site
 - **Decided by:** the user (step 3 with the five packages, 0.1.0, the stranger test before publishing); the details, by me
+
+## D-207: The docs install Pinpoint from npm
+
+- **Date:** 31 Dec 2026
+- **Kind:** Docs (M6, step 4, after the first npm publish)
+- **Before:** version 0.1.0 of the five packages was published on 30 Dec 2026 and checked: each file on npm is the same as its tested copy, and all five installed from npm into an empty folder work (the server on SQLite with its data in `pinpoint-data`, the inbox and the widget served, the `pinpoint` command, `reset-password` and `make-owner`). npm adds a `0.0.0-stage` placeholder version to each new package by itself; `latest` is 0.1.0.
+- **Now:**
+  - The Quickstart needs no Git and none of Pinpoint's source: the server is installed in a folder of its own (`pinpoint-server`), with a step for npm 12 only (approve and rebuild SQLite's driver), and started with `npx pinpoint-server`; the app installs `@pinpointjs/build-plugin` and `@pinpointjs/loader`, and for agents `@pinpointjs/cli` (`npx pinpoint pull`) and `@pinpointjs/mcp`. The step numbers are unchanged, so every link to a step still lands. `.mcp.json` names the installed file with `node`, as an agent on Windows cannot start `npx` directly. Three new rows in its troubleshooting table: the SQLite driver on npm 12, `npx.ps1` refused in PowerShell, the server started in another folder.
+  - running.md has a new first way, "Installed from npm" (on the site: On your computer, Installed from npm), before "From the source code" (renamed from "Today: from the source code"); the settings table and the default database say which way they mean.
+  - The four hosted pages (Atlas, Neon, Neon storage, TiDB) start the installed server, with the source-code command beside it.
+  - commands.md: how to install `pinpoint` and the MCP tools, the installed server's commands, `pack:host` described as for trying unpublished changes, `pack:release` added.
+  - The README has "Put it in your own app" with the npm packages, and its status says 0.1.0 is on npm. releasing.md says a new package can take minutes to show and explains the placeholder version.
+  - Try it on the sample shop, A team server on your computer, and Improving Pinpoint still use the repository, as the sample shop and Pinpoint's source live there.
+- **Affects:** docs/adding-to-your-app.md, docs/running.md, docs/commands.md, docs/hosted/atlas.md, docs/hosted/neon.md, docs/hosted/neon-storage.md, docs/hosted/tidb.md, docs/releasing.md, README.md, design.md (16.2a), site/scripts/sync.mjs, site/astro.config.mjs, site/src/pages/index.astro, site
+- **Decided by:** the user (step 4 after publishing); the details, by me

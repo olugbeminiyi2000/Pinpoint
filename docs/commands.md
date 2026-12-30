@@ -4,7 +4,7 @@ Every command Pinpoint has, and every tool it gives a coding agent, in one place
 
 ## In your app's folder: `pinpoint`
 
-The `pinpoint` command works on review comments from the terminal. Run it in your app's folder. Until Pinpoint's packages are on npm, run it from Pinpoint's folder beside your app: `node ../pinpoint/packages/cli/bin/pinpoint.mjs pull`.
+The `pinpoint` command works on review comments from the terminal. Install it in your app's folder with `npm install -D @pinpointjs/cli`, then run it there: `npx pinpoint pull`.
 
 | Command | What it does |
 |---|---|
@@ -34,7 +34,7 @@ Every command also takes:
 
 ## For a coding agent: Pinpoint's tools
 
-An agent that speaks MCP gets the same work as tools. Add Pinpoint's MCP server to your app's `.mcp.json` ([Quickstart](adding-to-your-app.md#part-4-hand-comments-to-a-coding-agent), part 4).
+An agent that speaks MCP gets the same work as tools. Install them in your app's folder with `npm install -D @pinpointjs/mcp`, and add Pinpoint's MCP server to your app's `.mcp.json` ([Quickstart](adding-to-your-app.md#part-4-hand-comments-to-a-coding-agent), part 4).
 
 | Tool | What it does |
 |---|---|
@@ -61,11 +61,11 @@ An ordinary `next build` stays exactly as without Pinpoint.
 
 | Command | What it does |
 |---|---|
-| `pinpoint-server` | Starts the server. From the source code: `npm run server` in Pinpoint's folder |
+| `pinpoint-server` | Starts the server. Installed from npm: `npx pinpoint-server`, in the folder it is installed in. From the source code: `npm run server` in Pinpoint's folder |
 | `pinpoint-server reset-password EMAIL` | Prints a one-time link with which that person chooses a new password |
 | `pinpoint-server make-owner EMAIL` | Makes that person an Owner |
 
-From the source code, run the last two in `pinpoint/packages/server`: `node --import tsx src/main.ts reset-password ada@example.com`. In the Docker image: `docker exec <container> node --import tsx src/main.ts reset-password ada@example.com`. Both use the same settings as the running server, so they reach the same database.
+Installed from npm, run the last two in the server's folder: `npx pinpoint-server reset-password ada@example.com`. From the source code, run them in `pinpoint/packages/server`: `node --import tsx src/main.ts reset-password ada@example.com`. In the Docker image: `docker exec <container> node --import tsx src/main.ts reset-password ada@example.com`. Both use the same settings as the running server, so they reach the same database.
 
 ## In Pinpoint's folder: `npm run`
 
@@ -75,6 +75,7 @@ From the source code, run the last two in `pinpoint/packages/server`: `node --im
 | `npm run db:up`, `npm run db:down` | Starts and stops Pinpoint's own PostgreSQL in Docker, the default database |
 | `npm run build -w @pinpointjs/widget` | Builds the widget, which the server hands to apps |
 | `npm run build -w @pinpointjs/inbox` | Builds the inbox (the server also builds it when it starts) |
-| `npm run pack:host` | Makes the package files an app outside Pinpoint's folder installs ([Quickstart](adding-to-your-app.md), step 5) |
+| `npm run pack:host` | Makes copies of the build plugin and the loader from the source code, for trying changes to Pinpoint in an app outside its folder before they are published |
+| `npm run pack:release` | Makes the five copies that are published on npm ([Publishing a version](releasing.md)) |
 | `npm test`, `npm run lint`, `npm run typecheck` | Pinpoint's own tests and checks |
 | `npm run test:stores`, `npm run test:account`, `npm run test:e2e` | The tests on every database, on a real hosted account, and in a real browser |

@@ -64,7 +64,7 @@ export default defineConfig({
 				{ label: 'Start here', items: [{ label: 'Home', link: '/' }, { slug: 'start/why' }, { slug: 'start/sample' }, { slug: 'start/quickstart' }] },
 				{
 					label: 'On your computer',
-					items: [{ slug: 'local/choices' }, { slug: 'local/from-source' }, { slug: 'local/docker' }, { slug: 'local/databases' }, { slug: 'local/team' }],
+					items: [{ slug: 'local/choices' }, { slug: 'local/from-npm' }, { slug: 'local/from-source' }, { slug: 'local/docker' }, { slug: 'local/databases' }, { slug: 'local/team' }],
 				},
 				{
 					label: 'Hosted services',

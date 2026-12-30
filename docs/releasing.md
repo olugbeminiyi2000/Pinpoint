@@ -78,6 +78,8 @@ With two-step sign-in on, npm asks for the passkey again when it needs it, with 
 
 - Each package's page on npm (`https://www.npmjs.com/package/@pinpointjs/server`, for example) shows its README.
 - `npm view @pinpointjs/server version` prints the new version.
+- A package published for the first time can take a few minutes to show: until then npm answers "not found", even though the organisation lists it.
+- A package published for the first time also lists a version `0.0.0-stage`, with the description "Temporary package placeholder for staged publishing". npm adds it by itself to keep the name. `npm install` never picks it, as `latest` names the real version; leave it alone, as unpublishing it is not needed.
 
 ## If something goes wrong
 

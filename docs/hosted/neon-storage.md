@@ -44,7 +44,7 @@ Pinpoint takes five settings for a bucket. Four of them use Amazon's names, as e
 | `AWS_ACCESS_KEY_ID` | the access key id |
 | `AWS_SECRET_ACCESS_KEY` | the secret access key |
 
-In `pinpoint`, stop the server if it is running (Ctrl+C in its terminal). Set the five, with your own values, in the same terminal as the database's address if your comments are hosted too. In PowerShell:
+In `pinpoint-server`, stop the server if it is running (Ctrl+C in its terminal). Set the five, with your own values, in the same terminal as the database's address if your comments are hosted too. In PowerShell:
 
 ```
 $env:PINPOINT_PICTURE_BUCKET='s3://pinpoint-pictures'
@@ -52,7 +52,7 @@ $env:AWS_ENDPOINT_URL_S3='<the endpoint>'
 $env:AWS_REGION='<the region>'
 $env:AWS_ACCESS_KEY_ID='<the access key id>'
 $env:AWS_SECRET_ACCESS_KEY='<the secret access key>'
-npm run server
+npx pinpoint-server
 ```
 
 On macOS and Linux:
@@ -63,7 +63,7 @@ export AWS_ENDPOINT_URL_S3='<the endpoint>'
 export AWS_REGION='<the region>'
 export AWS_ACCESS_KEY_ID='<the access key id>'
 export AWS_SECRET_ACCESS_KEY='<the secret access key>'
-npm run server
+npx pinpoint-server
 ```
 
 At start, Pinpoint writes a small test file in the bucket, reads it back and deletes it, then says where pictures go:
@@ -72,7 +72,7 @@ At start, Pinpoint writes a small test file in the bucket, reads it back and del
 Pictures: in the bucket "pinpoint-pictures" at br-....aws.neon.tech.
 ```
 
-The settings last as long as that terminal: in a new terminal, set them again before `npm run server`. With the Docker image instead, set them the same way, then pass each on by name alone: `docker run -p 3475:3475 -v pinpoint-data:/data -e PINPOINT_PICTURE_BUCKET -e AWS_ENDPOINT_URL_S3 -e AWS_REGION -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY pinpoint` ([With Docker](../running.md#with-docker-one-image)).
+The settings last as long as that terminal: in a new terminal, set them again before `npx pinpoint-server`. From the source code, start it with `npm run server` in `pinpoint`. With the Docker image instead, set them the same way, then pass each on by name alone: `docker run -p 3475:3475 -v pinpoint-data:/data -e PINPOINT_PICTURE_BUCKET -e AWS_ENDPOINT_URL_S3 -e AWS_REGION -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY pinpoint` ([With Docker](../running.md#with-docker-one-image)).
 
 ## 4. Check it works
 
@@ -90,7 +90,7 @@ When the server cannot use the bucket, it stops with a line that starts `Pinpoin
 |---|---|---|
 | `there is no bucket of that name there` | The name in `PINPOINT_PICTURE_BUCKET` differs from the bucket's, or the endpoint is another branch's | Check the name, and copy the endpoint again |
 | `it refused Pinpoint's keys` | The key id or the secret is wrong, or the keys cannot write | Make new credentials with read and write (step 2) |
-| `no keys were found` | `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY` is not set in this terminal | Set both, in the same terminal as `npm run server` |
+| `no keys were found` | `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY` is not set in this terminal | Set both, in the same terminal as `npx pinpoint-server` |
 | `it cannot be reached` | The endpoint is mistyped | Copy it again from Neon |
 
 ## Afterwards

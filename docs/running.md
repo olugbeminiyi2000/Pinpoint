@@ -1,6 +1,6 @@
 # Running your own Pinpoint
 
-Last updated: 26 Dec 2026, M3 step 16 (passed; the Docker image, D-140; the compose files, D-141; hosted services, D-142; settings, D-143; the server on real accounts, D-145; the plan, D-139). This page says how to run a Pinpoint server of your own: on your own computer, or on hosted services for a team. Pinpoint runs from its source code, or from its Docker image. With Docker, the database you pick can run beside it on your own computer (D-141). For a team, the last part says how to put it on hosted services, each service labelled by how sure it is.
+Last updated: 31 Dec 2026, installed from npm (D-207); before that M3 step 16 (the Docker image, D-140; the compose files, D-141; hosted services, D-142; settings, D-143; the server on real accounts, D-145; the plan, D-139). This page says how to run a Pinpoint server of your own: on your own computer, or on hosted services for a team. Pinpoint's server is installed from npm, runs from its source code, or runs from its Docker image. With Docker, the database you pick can run beside it on your own computer (D-141). For a team, the last part says how to put it on hosted services, each service labelled by how sure it is.
 
 ## The two sides
 
@@ -24,7 +24,7 @@ Running Pinpoint's server means four choices. Each has a default, so a first try
 | Choice | Options | Default |
 |---|---|---|
 | **The mode** | `local`: no sign-in, this computer only, for one developer. `team`: people sign in, with roles, for a team | `local` |
-| **The database** (where comments are kept) | PostgreSQL, SQLite, MySQL, TiDB, SQL Server or MongoDB, on your own computer or a hosted service. [Layer 6](06-storage.md) explains each | PostgreSQL in Docker |
+| **The database** (where comments are kept) | PostgreSQL, SQLite, MySQL, TiDB, SQL Server or MongoDB, on your own computer or a hosted service. [Layer 6](06-storage.md) explains each | Installed from npm: a SQLite file. From the source code: PostgreSQL in Docker |
 | **Where pictures go** | a folder on the server's disk, or a bucket on any store that speaks S3 (Amazon S3, Cloudflare R2, Backblaze B2, Neon Object Storage, MinIO, ...) | a folder |
 | **Where the server runs** | your own computer, a server of your own, or any hosting service that runs a Docker image | your own computer |
 
@@ -36,6 +36,7 @@ The names are the same however Pinpoint runs, on your computer or on a hosting s
 
 | How Pinpoint runs | Where its settings are written |
 |---|---|
+| Installed from npm | In the terminal, before `npx pinpoint-server`: `$env:PINPOINT_MODE="team"` in PowerShell, `export PINPOINT_MODE=team` on macOS and Linux. They last as long as that terminal |
 | From the source code | In the terminal, before `npm run server`: `$env:PINPOINT_MODE="team"` in PowerShell, `export PINPOINT_MODE=team` on macOS and Linux. They last as long as that terminal |
 | The Docker image | `-e PINPOINT_MODE=team` on the `docker run` line |
 | The compose files | The `environment:` part of the file in `deploy/`, filled in already |
@@ -48,9 +49,51 @@ Every name the server reads is in [Every setting](#every-setting), at the end of
 - **A hosting service's own names are not read.** A service that sells a database often hands its address to programs as `DATABASE_URL`. Pinpoint reads only `PINPOINT_DATABASE_URL`, so copy the value into it. This is on purpose: a computer running another app may hold that app's `DATABASE_URL`, and Pinpoint must never make its tables in someone else's database. The one exception is the port: in team mode, Pinpoint listens on the `PORT` a hosting service passes when `PINPOINT_PORT` is not set.
 - **`.env.accounts` is not a Pinpoint setting.** It is the file Pinpoint's own test runner reads to test on real accounts (`docs/accounts/`). It holds several accounts at once, so each has a name of its own (`NEON_DATABASE_URL`, `TIDB_DATABASE_URL`, ...), which the runner hands to the tests. A real server has one database and one picture store, and uses the names above.
 
-## Today: from the source code
+## Installed from npm
 
-This runs the server's side ([the two sides](#the-two-sides)). It needs Node.js 20.12 or later (22 or later for pictures in an S3 bucket: Amazon's S3 library stops supporting 20 in early January 2027), and Docker for the default database. For a first try without Docker, `PINPOINT_DATABASE_URL=sqlite:.data/pinpoint.db` keeps comments in one file beside the pictures; [adding-to-your-app.md](adding-to-your-app.md) takes it from there to your first comment on your own app.
+This runs the server's side ([the two sides](#the-two-sides)), with nothing but Node.js 20.12 or later (22 or later for pictures in an S3 bucket). The server is one npm package, `@pinpointjs/server`, with the widget and the inbox already built inside it. The [Quickstart](adding-to-your-app.md) takes it from here to your first comment on your own app.
+
+1. Make a folder for the server and install it there:
+
+   ```
+   mkdir pinpoint-server
+   cd pinpoint-server
+   npm init -y
+   npm install @pinpointjs/server
+   ```
+
+2. On npm 12 (`npm -v` says which), let SQLite's driver build, which npm 12 skips unless it is allowed. With npm 10 or 11, skip this:
+
+   ```
+   npm install-scripts approve better-sqlite3
+   npm rebuild better-sqlite3
+   ```
+
+3. For another database, or for a team, set the server's settings in the same terminal ([Where the settings are written](#where-the-settings-are-written) shows how; [Every setting](#every-setting) lists them all). With none, it keeps comments in a SQLite file.
+
+4. Start the server, in `pinpoint-server` each time:
+
+   ```
+   npx pinpoint-server
+   ```
+
+   It checks the database and the pictures, then says where it is:
+
+   ```
+   Database: SQLite 3.53.2, tested with Pinpoint.
+   Pictures: in the folder /home/ada/pinpoint-server/pinpoint-data/pictures.
+   Pinpoint server: http://localhost:3475 (local mode, this machine only).
+   ```
+
+   With no database or picture settings, its data is in `pinpoint-data`, in the folder it starts in. Started in another folder, it makes a new, empty one there.
+
+5. In team mode, the first start prints a one-time setup code. Open `/inbox/setup` on the server's address, enter the code, your name, email and a password: you are the first **Owner**, and invite everyone else from the inbox.
+
+A newer version of Pinpoint is installed the same way, in `pinpoint-server`: `npm install @pinpointjs/server@latest`. The data stays where it is.
+
+## From the source code
+
+This runs the server's side ([the two sides](#the-two-sides)) from Pinpoint's own repository, for trying the sample shop or changing Pinpoint. It needs Node.js 20.12 or later (22 or later for pictures in an S3 bucket: Amazon's S3 library stops supporting 20 in early January 2027), and Docker for the default database. For a first try without Docker, `PINPOINT_DATABASE_URL=sqlite:.data/pinpoint.db` keeps comments in one file beside the pictures.
 
 1. Get Pinpoint's source code and, in its folder, install what it uses:
 

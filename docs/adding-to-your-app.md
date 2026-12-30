@@ -1,63 +1,57 @@
 # Adding Pinpoint to your app
 
-Last updated: 29 Dec 2026, the house-keeping after M5 (D-191). This page takes you from nothing to your first comment on your own Next.js app, on your own computer, in about fifteen minutes. Every step says which folder it runs in. It was followed from the top on a brand-new Next.js app, and each snag met on the way was fixed in Pinpoint or is written here.
+Last updated: 31 Dec 2026, Pinpoint on npm (D-207). This page takes you from nothing to your first comment on your own Next.js app, on your own computer, in about fifteen minutes. Every step says which folder it runs in. It was followed from the top on a brand-new Next.js app, and each snag met on the way was fixed in Pinpoint or is written here.
 
 You need:
 
 - **Node.js 20.12 or later** (22 or later if you will keep pictures in an S3 bucket, [running.md](running.md)).
-- **Git**, to get Pinpoint's source code.
 - **A Next.js 16 app** with the App Router. Pinpoint works through Turbopack, Next's own bundler and its default since Next 16.
 
-Two folders take part, side by side. In the examples they are called `pinpoint` (Pinpoint's source code) and `my-app` (your app):
+Everything comes from npm: no Git, and none of Pinpoint's source code. Two folders take part, side by side. In the examples they are called `pinpoint-server` (where Pinpoint's server is installed and keeps its data) and `my-app` (your app):
 
 ```
 projects/
-  pinpoint/     Pinpoint's source code: the server, and the packages your app installs
-  my-app/       your Next.js app
+  pinpoint-server/   Pinpoint's server, with its comments and pictures
+  my-app/            your Next.js app
 ```
 
-The two parts of this page set up Pinpoint's two sides ([the two sides](running.md#the-two-sides)). Part 1 starts **Pinpoint's server**, in `pinpoint`: it keeps the comments and serves the inbox. Part 2 puts **Pinpoint's other side in your app**, in `my-app`: two packages that mark where each part of the page comes from, and load the comment button from the server. Your app finds the server by its address (step 7).
-
-Until Pinpoint's packages are published on npm (planned for M6), your app installs copies made from the source code (step 5).
+The two parts of this page set up Pinpoint's two sides ([the two sides](running.md#the-two-sides)). Part 1 starts **Pinpoint's server**, in `pinpoint-server`: it keeps the comments and serves the inbox. Part 2 puts **Pinpoint's other side in your app**, in `my-app`: two packages that mark where each part of the page comes from, and load the comment button from the server. Your app finds the server by its address (step 7).
 
 ## Part 1: start Pinpoint's server
 
-**1. Get Pinpoint and install what it uses.** In the folder that will hold both:
+**1. Install the server.** In the folder that will hold both:
 
 ```
-git clone https://github.com/olugbeminiyi2000/Pinpoint.git pinpoint
-cd pinpoint
-npm install
+mkdir pinpoint-server
+cd pinpoint-server
+npm init -y
+npm install @pinpointjs/server
 ```
 
-**2. Build the widget**, the part your app's pages load when Pinpoint is on. In `pinpoint`:
+**2. On npm 12 only, let SQLite finish installing.** `npm -v` says which npm you have. npm 12 skips the step that builds SQLite's driver, unless it is allowed. If yours starts with 12, in `pinpoint-server`:
 
 ```
-npm run build -w @pinpointjs/widget
+npm install-scripts approve better-sqlite3
+npm rebuild better-sqlite3
 ```
 
-**3. Start the server.** In `pinpoint`. The quickest start keeps comments in a SQLite file, so nothing else is needed. In PowerShell:
+With npm 10 or 11, skip this step.
+
+**3. Start the server.** In `pinpoint-server`:
 
 ```
-$env:PINPOINT_DATABASE_URL="sqlite:.data/pinpoint.db"
-npm run server
+npx pinpoint-server
 ```
 
-On macOS and Linux:
-
-```
-PINPOINT_DATABASE_URL=sqlite:.data/pinpoint.db npm run server
-```
-
-It builds the inbox, then says where everything is:
+It keeps comments in a SQLite file, so nothing else is needed, and says where everything is:
 
 ```
 Database: SQLite 3.53.2, tested with Pinpoint.
-Pictures: in the folder .../pinpoint/packages/server/.data/pictures.
+Pictures: in the folder .../pinpoint-server/pinpoint-data/pictures.
 Pinpoint server: http://localhost:3475 (local mode, this machine only).
 ```
 
-Leave this terminal open: the server runs as long as it does. Without the setting, Pinpoint uses its own PostgreSQL in Docker (`npm run db:up` first); [running.md](running.md) has every choice.
+Leave this terminal open: the server runs as long as it does. Its comments and pictures are in the `pinpoint-data` folder of the folder it starts in, so start it in `pinpoint-server` each time. To keep comments in another database, such as PostgreSQL, [running.md](running.md) has every choice.
 
 **4. Add a project for your app.** Open `http://localhost:3475/inbox/` and press **Add a project**. Give:
 
@@ -69,19 +63,13 @@ Press **Add the project**. The next page shows three pieces of code filled in fo
 
 ## Part 2: put Pinpoint's other side in your app
 
-**5. Install the two packages.** In `pinpoint`, make the copies:
+**5. Install the two packages.** In `my-app`:
 
 ```
-npm run pack:host
+npm install -D @pinpointjs/build-plugin @pinpointjs/loader
 ```
 
-Its last lines say `In the host app's folder, as dev packages:`, then give the command to run, with the copies' full names. It looks like this one, but copy it from your terminal: the names change with each version of Pinpoint, and the paths are your own.
-
-```
-npm install -D ".../pinpoint/packed/pinpointjs-build-plugin-0.0.0-dev.ced31e1.tgz" ".../pinpoint/packed/pinpointjs-loader-0.0.0-dev.ced31e1.tgz"
-```
-
-Run it in `my-app`. They are dev packages: only the build and the dev server use them.
+They are dev packages: only the build and the dev server use them.
 
 **6. Wrap the app's config.** In `my-app`, in `next.config.ts`, import `withPinpoint` and wrap what the file exports:
 
@@ -153,21 +141,35 @@ npm run dev:pinpoint
 
 ## Part 4: hand comments to a coding agent
 
-A coding agent reads a comment as a brief: what was asked, where it is in the code today, and how to see it. In `my-app`:
+A coding agent reads a comment as a brief: what was asked, where it is in the code today, and how to see it. In `my-app`, install the `pinpoint` command:
 
 ```
-node ../pinpoint/packages/cli/bin/pinpoint.mjs pull
+npm install -D @pinpointjs/cli
 ```
 
-copies every comment into `.pinpoint/comments/`, each with its brief and pictures, and `pull SHOP-1` copies just that one. It works out the rest by itself. The project is `shop`, the name given to `withPinpoint` in step 6: starting the app in step 11 saves that name in `.pinpoint/build/settings.json`, where the command reads it. The server is the one started in step 3, at `http://localhost:3475`, unless `--server` or `PINPOINT_SERVER` gives another address. Agents that speak MCP can use Pinpoint's tools instead: add this to `my-app/.mcp.json`:
+Then
+
+```
+npx pinpoint pull
+```
+
+copies every comment into `.pinpoint/comments/`, each with its brief and pictures, and `pull SHOP-1` copies just that one. It works out the rest by itself. The project is `shop`, the name given to `withPinpoint` in step 6: starting the app in step 11 saves that name in `.pinpoint/build/settings.json`, where the command reads it. The server is the one started in step 3, at `http://localhost:3475`, unless `--server` or `PINPOINT_SERVER` gives another address. Agents that speak MCP can use Pinpoint's tools instead. In `my-app`:
+
+```
+npm install -D @pinpointjs/mcp
+```
+
+Then add this to `my-app/.mcp.json`:
 
 ```json
 {
   "mcpServers": {
-    "pinpoint": { "command": "node", "args": ["../pinpoint/packages/mcp/bin/pinpoint-mcp.mjs"] }
+    "pinpoint": { "command": "node", "args": ["node_modules/@pinpointjs/mcp/bin/pinpoint-mcp.mjs"] }
   }
 }
 ```
+
+It names the file with `node`, not `npx pinpoint-mcp`, because on Windows an agent cannot start `npx` directly.
 
 [Layer 7](07-agents.md) explains the brief, every command and every tool.
 
@@ -175,6 +177,9 @@ copies every comment into `.pinpoint/comments/`, each with its brief and picture
 
 | What you see | Why | What to do |
 |---|---|---|
+| `SQLite's driver was installed without its compiled part` when the server starts | npm 12 skipped the step that builds it | Step 2, in `pinpoint-server` |
+| `npx.ps1 cannot be loaded ... not digitally signed` in PowerShell | Windows' script policy blocks npm's PowerShell script | Type `npx.cmd` for `npx`: `npx.cmd pinpoint-server` |
+| The comments are gone after a restart | The server was started in another folder, so it made a new `pinpoint-data` there | Stop it, and start it in `pinpoint-server` (step 3) |
 | No blue button with `?pp=1` | The app was not started with the loader: `instrumentation-client.ts` is missing or in the wrong folder | It goes in `src/` when the app has a `src` folder, else beside `package.json` (step 7); restart the app after adding it |
 | `Pinpoint can't connect right now.` | The server is not running, or the `server` address in `instrumentation-client.ts` is not where it runs | Check the server's terminal; with `PINPOINT_PORT` changed, change the address too |
 | `Pinpoint isn't set up for this address (...)` | The app is open at an address the project does not list. `localhost` and `127.0.0.1` count as different addresses, as do different ports | Add the address in the inbox, in the project's **Settings**, under **Where the app runs**, or open the app at the address listed |

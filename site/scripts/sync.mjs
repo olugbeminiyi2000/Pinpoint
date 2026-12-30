@@ -33,9 +33,10 @@ if (settingsAt < 0) throw new Error('docs/running.md needs its "## Every setting
 const slugOf = (heading) => heading.toLowerCase().trim().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-");
 const runningParts = [
   { at: null, slug: "local/choices", kind: "On your computer", title: "How Pinpoint runs", order: 1 },
-  { at: "## Today: from the source code", slug: "local/from-source", kind: "On your computer", title: "From the source code", order: 2 },
-  { at: "## With Docker: one image", slug: "local/docker", kind: "On your computer", title: "With Docker", order: 3 },
-  { at: "## On your own computer: the database you pick, beside it", slug: "local/databases", kind: "On your computer", title: "Any database, with Docker", order: 4 },
+  { at: "## Installed from npm", slug: "local/from-npm", kind: "On your computer", title: "Installed from npm", order: 2 },
+  { at: "## From the source code", slug: "local/from-source", kind: "On your computer", title: "From the source code", order: 3 },
+  { at: "## With Docker: one image", slug: "local/docker", kind: "On your computer", title: "With Docker", order: 4 },
+  { at: "## On your own computer: the database you pick, beside it", slug: "local/databases", kind: "On your computer", title: "Any database, with Docker", order: 5 },
   { at: "## On hosted services", slug: "hosted/services", kind: "Hosted services", title: "A hosted database and pictures", order: 1 },
   { at: "### 3. A hosting service for the server", slug: "team/hosting", kind: "For a team", title: "A hosting service for the server", order: 2 },
 ];
@@ -73,7 +74,7 @@ const pages = [
   { from: "docs/try-the-sample.md", slug: "start/sample", kind: "Start here", order: 2 },
   { from: "docs/adding-to-your-app.md", slug: "start/quickstart", kind: "Start here", title: "Quickstart: your own app", order: 3 },
   ...runningPages,
-  { from: "docs/team-on-your-computer.md", slug: "local/team", kind: "On your computer", order: 5 },
+  { from: "docs/team-on-your-computer.md", slug: "local/team", kind: "On your computer", order: 6 },
   // Step by step, from your computer, on each service run on a real account (D-197).
   ...["neon", "tidb", "atlas", "neon-storage"].map((name, i) => ({
     from: `docs/hosted/${name}.md`, slug: `hosted/${name}`, kind: "Hosted services", order: i + 2,

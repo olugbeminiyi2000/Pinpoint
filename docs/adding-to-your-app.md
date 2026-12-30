@@ -35,7 +35,7 @@ npm install-scripts approve better-sqlite3
 npm rebuild better-sqlite3
 ```
 
-With npm 10 or 11, skip this step.
+With npm 10 or 11, skip this step. npm 11 warns that `better-sqlite3` has install scripts "not yet covered by allowScripts", but still runs them: the warning can be ignored.
 
 **3. Start the server.** In `pinpoint-server`:
 

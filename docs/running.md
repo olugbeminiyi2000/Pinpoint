@@ -62,7 +62,7 @@ This runs the server's side ([the two sides](#the-two-sides)), with nothing but 
    npm install @pinpointjs/server
    ```
 
-2. On npm 12 (`npm -v` says which), let SQLite's driver build, which npm 12 skips unless it is allowed. With npm 10 or 11, skip this:
+2. On npm 12 (`npm -v` says which), let SQLite's driver build, which npm 12 skips unless it is allowed. With npm 10 or 11, skip this (npm 11's warning about `better-sqlite3` and allowScripts can be ignored: it still runs the step):
 
    ```
    npm install-scripts approve better-sqlite3

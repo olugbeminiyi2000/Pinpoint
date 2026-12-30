@@ -2688,3 +2688,13 @@ Kinds:
 - **Checked:** the site builds (116 pages, 0 broken links, its 23 tests pass). The Quickstart as written, in a fresh container (Node.js 26, npm 11.21.3) with nothing but npm: the server installed from npm and started on SQLite, data in `pinpoint-data`; a new app from `create-next-app` (Next.js 16.5.3) with the four app packages from npm; the project added, "Sent as SHOP-1", both pictures and `src/app/page.tsx:16` in the inbox; `npx pinpoint pull SHOP-1`; the MCP server started as the Quickstart's `.mcp.json` says, with its 9 tools and SHOP-1 listed. npm 11 warns that `better-sqlite3`'s install scripts are not covered by allowScripts but runs them; the Quickstart now says the warning can be ignored.
 - **Affects:** docs/adding-to-your-app.md, docs/running.md, docs/commands.md, docs/hosted/atlas.md, docs/hosted/neon.md, docs/hosted/neon-storage.md, docs/hosted/tidb.md, docs/releasing.md, README.md, design.md (16.2a), site/scripts/sync.mjs, site/astro.config.mjs, site/src/pages/index.astro, site
 - **Decided by:** the user (step 4 after publishing); the details, by me
+
+## D-208: The live demo: invited people only, passwords in Secret Manager
+
+- **Date:** 31 Dec 2026
+- **Kind:** Decision (M6, step 5: the server and the sample shop on Cloud Run with Neon, D-192)
+- **Decided:**
+  - **Only invited people comment on the live demo.** The server runs in team mode as built: the user is the Owner and sends invite links to whoever they show it to. Anyone may open the shop, but without an invite they cannot send comments or fill the free database. No guest sign-up and no read-only showcase, which would need new work first.
+  - **The passwords are kept in Google's Secret Manager**, turned on in the user's existing project: the Neon database address and the picture bucket's keys. Cloud Run reads them at start; they never show on the service's settings page, and they never pass through Claude: the user types them in.
+- **The plan:** a Neon database and bucket of the demo's own, apart from the test accounts (made by the user, following docs/hosted/neon.md and neon-storage.md); the server as Cloud Run service `pinpoint` from the repository's Dockerfile, scaling to zero, at most one copy; the sample shop as service `pinpoint-shop`, a review build pointed at it (it needs an image of its own, not built yet); the user as first Owner trying the whole loop; then the team guide written from it (step 6). Nothing is deployed before the user has seen the exact commands and said yes.
+- **Decided by:** the user

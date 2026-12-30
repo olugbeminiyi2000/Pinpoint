@@ -11,6 +11,13 @@ npm install @pinpointjs/server
 npx pinpoint-server
 ```
 
+With npm 12, approve SQLite's driver once, in the same folder, or the server cannot open its database file (it says so, with these two commands):
+
+```
+npm install-scripts approve better-sqlite3
+npm rebuild better-sqlite3
+```
+
 With no settings, it runs on this computer only, at `http://localhost:3475`, and keeps its database file and pictures in a `pinpoint-data` folder inside the folder you start it in. The inbox is at `http://localhost:3475/inbox/`.
 
 Settings are environment variables, such as `PINPOINT_DATABASE_URL` for PostgreSQL, MySQL, SQL Server or MongoDB instead of the SQLite file, and `PINPOINT_MODE=team` for a server people sign in to. Every setting, and the Docker image: [running Pinpoint](https://olugbeminiyi2000.github.io/Pinpoint/local/choices/).

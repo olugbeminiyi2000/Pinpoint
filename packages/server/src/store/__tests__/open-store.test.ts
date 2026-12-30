@@ -17,7 +17,7 @@ import { connectMongo } from "../../db/mongo";
 import { connectMssql } from "../../db/mssql";
 import { connectMysql } from "../../db/mysql";
 import { connectSqlite } from "../../db/sqlite";
-import { ADDRESS_FORMS, nameAddress, openStore, unreachable, type Opened } from "../open-store";
+import { ADDRESS_FORMS, nameAddress, openStore, sqliteRefusal, unreachable, type Opened } from "../open-store";
 
 const kind = storeKind();
 const later: (() => Promise<void>)[] = [];
@@ -277,5 +277,24 @@ describe.runIf(kind === "mongodb")("opening MongoDB", () => {
     const url = address(SINGLE_URL);
     await dropLater(url);
     expect(await openStore(url)).toMatchObject({ ok: false, words: expect.stringContaining("transactions: MongoDB does them only on a replica set") });
+  });
+});
+
+describe("a SQLite driver that will not load (D-206)", () => {
+  it("without its compiled part, as npm 12 installs it, says the two commands that mend it", () => {
+    const said = sqliteRefusal("/a/pinpoint-data/pinpoint.db", "Could not locate the bindings file. Tried:\n → /a/node_modules/better-sqlite3/build/better_sqlite3.node");
+    expect(said).toContain("Pinpoint: cannot open the SQLite file /a/pinpoint-data/pinpoint.db (Could not locate the bindings file.");
+    expect(said).toContain("npm install-scripts approve better-sqlite3, then: npm rebuild better-sqlite3");
+  });
+
+  it("built for another Node.js, says to rebuild it", () => {
+    const said = sqliteRefusal("x.db", "The module was compiled against a different Node.js version using NODE_MODULE_VERSION 127.");
+    expect(said).toContain("built for another version of Node.js");
+    expect(said).toContain("npm rebuild better-sqlite3");
+    expect(said).not.toContain("approve");
+  });
+
+  it("for any other reason, says only what SQLite said", () => {
+    expect(sqliteRefusal("x.db", "unable to open database file")).toBe("Pinpoint: cannot open the SQLite file x.db (unable to open database file).");
   });
 });

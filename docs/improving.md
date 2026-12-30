@@ -56,3 +56,7 @@ Pinpoint keeps a record of why it is the way it is. A change goes into all of it
 5. **The tests**, each proven by breaking the code on purpose.
 
 Every abbreviation and code these files use is in [Words and abbreviations](words.md).
+
+## Publishing a version
+
+Pinpoint's five public packages go to npm from a commit, as copies made in Docker: [Publishing a version on npm](releasing.md).

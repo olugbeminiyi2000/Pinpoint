@@ -2652,3 +2652,23 @@ Kinds:
 - **Home tab title:** the home page read "Pinpoint | Pinpoint" (its title plus the site's name); its tab now reads "Pinpoint docs". Other pages keep "<page> | Pinpoint".
 - **Affects:** .github/workflows/docs-site.yml, site/astro.config.mjs, site/public/favicon.svg, site/scripts/sync.mjs, site/src/pages/index.astro, site/src/components/PageTitle.astro, site/src/scripts/site.ts, README.md
 - **Decided by:** the user (put the docs site online); GitHub Pages and the details, by me
+
+## D-206: Release copies for npm, tested as a stranger would install them
+
+- **Date:** 30 Dec 2026
+- **Kind:** Packaging (M6, step 3 before the first npm publish)
+- **Decided:** five public packages, version 0.1.0: `@pinpointjs/build-plugin`, `loader`, `cli`, `mcp`, `server`. Shared, line-map, widget and inbox are bundled into them, not published.
+- **Done:**
+  - `tools/pack-for-host.mjs --release` packs all five with their own version (no "-dev"), README, LICENSE, keywords, docs page as homepage and `publishConfig.access: public`. The command, the MCP server and the server, TypeScript run by tsx in the repo, become one ES module each (esbuild): Pinpoint's packages inside, every outside package a dependency at the version the repo asks for, worked out from what the bundle imports. No tsx in any copy. The server's copy also holds its migrations, the built widget (`widget/`) and inbox (`inbox/`); it is refused without them. Host mode (`npm run pack:host`) is unchanged.
+  - `npm run pack:release` (`tools/pack-release.mjs`): refuses uncommitted changes to what goes in; in a fresh container on the server image's pinned Node.js, takes `git archive HEAD`, `npm ci`, builds the widget and the inbox, packs into `packed/release/`.
+  - The server's defaults when installed (the bundler sets `__PACKED_COPY__`): SQLite file and pictures in `pinpoint-data/` in the folder it starts in (not inside node_modules, replaced on each install), no sample project, widget and inbox from its own package. Every setting still overrides them; from the source nothing changes.
+  - The SQLite refusal names the mending commands when the driver lacks its compiled part (npm 12) or was built for another Node.js.
+  - The repo's packages stay `private` and their descriptions now speak to npm readers; a README for each of the five; workspace links raised to 0.1.0 and the lock refreshed.
+  - `docs/releasing.md` (on the site under Improve Pinpoint): what goes in, how to make the copies, how to publish with the passkey, what can go wrong. design.md 16.2a.
+- **Checked:**
+  - Copies made by `npm run pack:release` from commit 0c98a62.
+  - The stranger test, in a fresh Playwright container with only the five files: the server installed from its copy (SQLite, `pinpoint-data/`); a new app from `create-next-app` (Next.js 16.5.3) with the four app copies (15 s), set up by the Quickstart's steps 6 to 9; the project added in the inbox; the comment button, "Sent as SHOP-1"; the inbox with both pictures and `src/app/page.tsx:16` on the Code tab; `npx pinpoint pull SHOP-1` (brief, thread, pictures); `npx pinpoint-mcp` answering with its 9 tools and listing SHOP-1. The first try ran out of memory in Docker's 2 GB (Next.js compiling while the browser started); the page is now compiled before the browser starts.
+  - npm 12: a plain install of the server leaves SQLite broken; `--allow-scripts` is refused for project installs; `npm install-scripts approve better-sqlite3` alone does not run the step; with `npm rebuild better-sqlite3` after it, it works, on npm 12 and 11. Written in the server's README and in its refusal.
+  - New tests, each proven by breaking the code: the installed copy's defaults (4), the SQLite refusals (3); pack-for-host's 7 still pass. Lint and type check clean; quick round passes (pins-api, search-api, commits-api failed under load and pass alone, as before).
+- **Affects:** tools/pack-for-host.mjs, tools/pack-release.mjs, package.json, packages/*/package.json, packages/*/README.md, packages/server/src/config/config.ts, packages/server/src/store/open-store.ts, docs/releasing.md, docs/improving.md, design.md, site
+- **Decided by:** the user (step 3 with the five packages, 0.1.0, the stranger test before publishing); the details, by me

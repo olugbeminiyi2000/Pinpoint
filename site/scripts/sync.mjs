@@ -87,6 +87,7 @@ const pages = [
   { from: "docs/for-developers.md", slug: "use/developers", kind: "Using it every day", order: 2 },
   { from: "docs/inbox.md", slug: "use/inbox", kind: "Using it every day", order: 3 },
   { from: "docs/improving.md", slug: "improve/overview", kind: "Improve Pinpoint", order: 0 },
+  { from: "docs/releasing.md", slug: "improve/releasing", kind: "Improve Pinpoint", order: 1 },
   { from: "docs/commands.md", slug: "reference/commands", kind: "Reference", order: 1 },
   {
     from: "docs/running.md#every-setting", slug: "reference/settings", kind: "Reference", title: "Every setting", order: 2,

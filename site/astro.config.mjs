@@ -80,7 +80,7 @@ export default defineConfig({
 				{ label: 'Using it every day', items: [{ slug: 'use/reviewers' }, { slug: 'use/developers' }, { slug: 'use/inbox' }] },
 				{
 					label: 'Improve Pinpoint',
-					items: [{ slug: 'improve/overview' }, { label: 'Testing on real accounts', collapsed: true, items: [{ autogenerate: { directory: 'improve/accounts' } }] }],
+					items: [{ slug: 'improve/overview' }, { slug: 'improve/releasing' }, { label: 'Testing on real accounts', collapsed: true, items: [{ autogenerate: { directory: 'improve/accounts' } }] }],
 				},
 				{ label: 'Reference', items: [{ slug: 'reference/commands' }, { slug: 'reference/settings' }, { slug: 'reference/words' }] },
 				{

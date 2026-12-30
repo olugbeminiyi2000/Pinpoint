@@ -1280,6 +1280,10 @@ To get file and line locations, a host app needs these small changes. Each one d
 
 Before stage 4, also check whether the real app sends a Content Security Policy (a header that limits which sites a page may load scripts from and talk to). If it does, the Pinpoint server's address must be added.
 
+### 16.2a Published on npm (D-206)
+
+Five packages are published under the npm organisation `@pinpointjs`: the build plugin and the loader (in the app), the command and the MCP server (for the developer and their agent, in the app), and the server (on its own computer). The other four (shared, line-map, widget, inbox) are inside them, not published. Each published copy is made by `npm run pack:release` from the last commit, in a fresh Docker container: one plain JavaScript file per command (Pinpoint's own packages bundled in, outside ones as dependencies, no tsx), its README, the licence, and for the server its migrations and the built widget and inbox. The repository's packages stay `private`, so the TypeScript source is never published by mistake. An installed server keeps its SQLite file and pictures in `pinpoint-data` in the folder it starts in, makes no sample project, and finds the widget and inbox in its own package; the repository's server keeps its defaults. On npm 12 the server's SQLite driver must be approved once (`npm install-scripts approve better-sqlite3`, then `npm rebuild better-sqlite3`), and the server says so when it is not. How to publish: `docs/releasing.md`.
+
 ### 16.3 If the team says no: bookmarklet mode (later, not v1)
 
 A **bookmarklet** is a browser bookmark that runs a small script on the page you are viewing. It needs no change to the host app. A bookmarklet that loads the widget would let a reviewer comment on any deployed page, with these limits:

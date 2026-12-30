@@ -93,6 +93,18 @@ export function unreachable(kind: StoreKind, where: string, error: unknown, hint
   return `Pinpoint: cannot reach the database at ${where} (${said}).${login}${key} ${hint}`;
 }
 
+// SQLite's driver (better-sqlite3) needs a part compiled for this computer, fetched while it is
+// installed. npm 12 skips that step for packages not allowed to run one, and a driver built for
+// another Node.js version will not load either: each is said with the commands that mend it (D-206).
+export function sqliteRefusal(where: string, said: string): string {
+  const first = `Pinpoint: cannot open the SQLite file ${where} (${said}).`;
+  if (/NODE_MODULE_VERSION/.test(said))
+    return `${first} SQLite's driver was built for another version of Node.js. In the folder Pinpoint is installed in, run: npm rebuild better-sqlite3`;
+  if (/bindings file|better_sqlite3\.node/.test(said))
+    return `${first} SQLite's driver was installed without its compiled part: npm 12 skips that step unless it is allowed. In the folder Pinpoint is installed in, run: npm install-scripts approve better-sqlite3, then: npm rebuild better-sqlite3`;
+  return first;
+}
+
 function connectSql(kind: SqlKind, target: string): { db: Db; close: () => Promise<void> } {
   switch (kind) {
     case "postgres":
@@ -125,7 +137,7 @@ async function openSql({ kind, target, where }: Named & { kind: SqlKind }, hint:
     try {
       await sql`select 1`.execute(db);
     } catch (error) {
-      return await refuse(kind === "sqlite" ? `Pinpoint: cannot open the SQLite file ${where} (${(error as Error).message}).` : unreachable(kind, where, error, hint));
+      return await refuse(kind === "sqlite" ? sqliteRefusal(where, (error as Error).message) : unreachable(kind, where, error, hint));
     }
     const accent = ACCENT[kind];
     // A version too old for the migrations is refused before they run, in plain words.

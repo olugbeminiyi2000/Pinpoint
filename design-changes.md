@@ -2771,3 +2771,12 @@ Kinds:
 - **Left, by choice (agreed 31 Dec 2026):** a short demo video of the team flow, next; a GitHub no-reply email for commits; later, trusted publishing from GitHub Actions and Node.js 22 on the build computer. Safari itself needs a Mac: WebKit stands in for it here.
 - **Affects:** design.md (milestones, the M1 checks line), README.md (status), learning-log.md (L-076 to L-078)
 - **Decided by:** the user (the M6 list and its order; "go ahead with the M6 close-out")
+
+## D-216 (1 Jan 2027): A walkthrough video on the docs home page
+
+- **What:** a 2.5-minute video on the home page, under the opening section: a reviewer (Grace) tells a developer (Andrew) in a chat that a page is not what she asked for; he shows her Pinpoint in four steps (invite your team, comment on the app, your developer fixes it, see it done); the chat comes back with the fix. The message is a team working together: the developer tagged on the comment fixes it by hand, and a coding agent is shown only as an equal option.
+- **How it was made:** Remotion, outside the repository. The screens are drawn from the inbox's own colours and fonts (sharp at any size, not screenshots); two neural voices, with every action timed to the word that names it; subtitles; soft effects made in code. Made-up people and the sample shop only.
+- **Music:** "Funkorama" by Kevin MacLeod (incompetech.com), Creative Commons: By Attribution 4.0. The credit is on the video's closing card and under the video on the page, as the licence asks.
+- **Files:** `site/public/video/pinpoint-walkthrough.mp4` and its cover `pinpoint-walkthrough.jpg`; it loads only when played (`preload="none"`).
+- **Affects:** site/src/pages/index.astro
+- **Decided by:** the user (the story, the team-first message, the voices, the blue look, the music)

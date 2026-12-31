@@ -1,7 +1,7 @@
 ---
-// The home page: what Pinpoint is in one line, its loop shown live, a few counts that roll up,
-// and four doors into the docs, in the order a reader goes: try it, on your computer, hosted
-// services, a team.
+// The home page: what Pinpoint is in one line, its loop shown live, the walkthrough video, a few
+// counts that roll up, and four doors into the docs, in the order a reader goes: try it, on your
+// computer, hosted services, a team.
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { getCollection } from 'astro:content';
 import LoopDemo from '../components/LoopDemo.astro';
@@ -39,6 +39,16 @@ const doors = [
 			</div>
 		</div>
 		<LoopDemo />
+	</section>
+
+	<section class="pp-video not-content" aria-labelledby="pp-video-title">
+		<p class="kicker"><span class="dot"></span>See it in two and a half minutes</p>
+		<h2 id="pp-video-title">A reviewer points, a developer fixes it</h2>
+		<video controls preload="none" playsinline poster={at('/video/pinpoint-walkthrough.jpg')} width="1920" height="1080">
+			<source src={at('/video/pinpoint-walkthrough.mp4')} type="video/mp4" />
+			<a href={at('/video/pinpoint-walkthrough.mp4')}>Watch the walkthrough</a>
+		</video>
+		<p class="credit">Spoken with subtitles. Music: "Funkorama" by Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons: By Attribution 4.0</a>.</p>
 	</section>
 
 	<section class="pp-counts not-content" aria-label="Pinpoint in numbers">
@@ -184,6 +194,32 @@ const doors = [
 	}
 	.pp-counts span {
 		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	/* The walkthrough video: a card like the doors, the picture filling it. */
+	.pp-video {
+		margin: 1rem 0 2.5rem;
+	}
+	.pp-video h2 {
+		margin: 0.75rem 0 1.25rem;
+		font-family: var(--pp-serif);
+		font-weight: 400;
+		font-size: 2.5rem;
+		line-height: 1.1;
+		color: var(--sl-color-white);
+	}
+	.pp-video video {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		border: 1px solid var(--sl-color-hairline-light);
+		border-radius: 1rem;
+		background: var(--pp-panel);
+	}
+	.pp-video .credit {
+		margin: 0.75rem 0 0;
+		font-size: var(--sl-text-xs);
 		color: var(--sl-color-gray-3);
 	}
 	.pp-doors {

@@ -28,8 +28,11 @@ export function show(appearance: Appearance) {
   if (appearance.theme === "computer") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", appearance.theme);
   const vars = appearanceVariables(appearance.accent, appearance.tint === true);
+  // Only the names the appearance gives: a colour without the page in it gives no page colours, and
+  // setting one to nothing would leave it empty, so menus and tabs would lose their backgrounds.
   for (const name of ACCENT_NAMES) {
-    if (vars) root.style.setProperty(`--${name}`, vars[name]!);
+    const value = vars?.[name];
+    if (value) root.style.setProperty(`--${name}`, value);
     else root.style.removeProperty(`--${name}`);
   }
   try {

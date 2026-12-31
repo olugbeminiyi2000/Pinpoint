@@ -2731,3 +2731,14 @@ Kinds:
 - running.md: Google Cloud Run is labelled as run for real. README: the status names the guide.
 - **Affects:** docs/for-a-team.md, docs/running.md, README.md
 - **Decided by:** the user (the guide's outline, general with Cloud Run and Neon as the worked example); the words, by me
+
+## D-212: Your own colour no longer empties the page's colours; 0.1.1 of the build plugin and the server
+
+- **Date:** 31 Dec 2026
+- **Kind:** Fix and version
+- **Was:** with a colour chosen in Your colours and "Colour the page too" off, the inbox set each of the page's own colours (`--page`, `--panel`, `--sunken`, `--ink`, `--line` and the rest) to the word `undefined`, as the colour gave no value for them. The browser cannot use that, so whatever was drawn in them lost its colour: the account menu had no background and the page showed through it, and the tab bar lost its grey strip and the chosen tab its white pill. Found by the user on the live demo.
+- **Now:** the inbox sets only the colours the choice gives and clears the rest (`packages/inbox/src/lib/appearance.ts`). The widget and the first paint (`public/theme.js`) already checked each value. A test picks a colour without the page in it and checks that none of the page's colours is set; without the fix it fails with `undefined`.
+- **Versions:** `@pinpointjs/build-plugin` 0.1.1 (D-209, the build is no longer "With unsaved changes" because of `next-env.d.ts`) and `@pinpointjs/server` 0.1.1 (this fix; the inbox is inside the server). The other three stay 0.1.0. releasing.md now says only changed packages are raised and published; the team guide's troubleshooting row says 0.1.1 fixes the tag.
+- **Checked:** the new test failed without the fix and passed with it; the inbox's tests and the build plugin's build tests, 240 in 15 files, pass; lint and the inbox's typecheck clean; `package-lock.json` changed only in the five version lines.
+- **Affects:** packages/inbox/src/lib/appearance.ts, packages/inbox/src/__tests__/appearance.test.tsx, packages/{build-plugin,server,cli,mcp}/package.json, apps/sample/package.json, package-lock.json, docs/releasing.md, docs/for-a-team.md
+- **Decided by:** the user (0.1.1 of the build plugin; the colour issue); the fix and the words, by me

@@ -219,5 +219,5 @@ On a team server, the `pinpoint` command and the agent tools need a key of their
 | `Sign in to leave comments on this app.` | Nobody is signed in, as for any visitor | Press **Sign in** |
 | Messages about `401` in the browser's console before signing in | The widget asked the server who you are, and nobody is signed in yet | Nothing: they stop once signed in |
 | Comments carry no file and line | The robot did not send the build's list, or the site was built without `build:pinpoint` | Step 6, or build with `npm run build:pinpoint` (step 5) |
-| Comments say "With unsaved changes" though the build was made from a commit | Next.js rewrites `next-env.d.ts` on each build, and `@pinpointjs/build-plugin` 0.1.0 counts that as a change | Harmless; fixed in the next version (D-209) |
+| Comments say "With unsaved changes" though the build was made from a commit | Next.js rewrites `next-env.d.ts` on each build, and `@pinpointjs/build-plugin` 0.1.0 counts that as a change | Fixed in 0.1.1: `npm install -D @pinpointjs/build-plugin@latest` in the app, then build again |
 | The server stops at start with a line about a setting | A setting is missing or wrong | Do what the line says; [Every setting](running.md#every-setting) lists them all |

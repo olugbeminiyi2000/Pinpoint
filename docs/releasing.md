@@ -27,7 +27,7 @@ An installed server keeps its data where it is started: a `pinpoint-data` folder
 ## Before a version
 
 1. Every change for the version is committed.
-2. The version is raised in each of the five `packages/*/package.json` files, and wherever another package of the repository names it: `"@pinpointjs/cli": "0.1.0"` in `packages/mcp`, for example. Then `npm install` updates `package-lock.json`. While Pinpoint is below 1.0, the middle number goes up for a change people must act on, and the last for a fix.
+2. The version is raised in the `packages/*/package.json` file of each package that changed, and wherever another package of the repository names it: `"@pinpointjs/server": "0.1.1"` in `packages/cli`, for example. A package that did not change keeps its version and is not published again. The inbox and the widget are inside the server, so a change to either raises the server's version. Then `npm install` updates `package-lock.json`. While Pinpoint is below 1.0, the middle number goes up for a change people must act on, and the last for a fix.
 3. The full test round passes ([Improving Pinpoint](improving.md#the-tests)).
 
 ## Make the copies
@@ -50,7 +50,7 @@ Publishing needs the npm account that owns `@pinpointjs`, with two-step sign-in 
 npm login --auth-type=web
 ```
 
-npm prints a link and opens the browser, where the account's passkey approves it. Then, in Pinpoint's folder, publish the five copies, in any order:
+npm prints a link and opens the browser, where the account's passkey approves it. Then, in Pinpoint's folder, publish the copies whose version was raised, in any order. Each file's name carries its version; for the five at 0.1.0:
 
 ```
 npm publish packed/release/pinpointjs-build-plugin-0.1.0.tgz

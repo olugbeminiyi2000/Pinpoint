@@ -70,6 +70,15 @@ describe("your colours, kept on the server (D-180)", () => {
     expect(root.hasAttribute("data-theme")).toBe(false);
   });
 
+  it("leaves the page's own colours alone with a colour but the page not in it, so menus and tabs keep their backgrounds", async () => {
+    // Left over from the page in the colour, switched off since.
+    root.style.setProperty("--panel", "light-dark(#000000, #ffffff)");
+    start({ theme: "light", accent: "#0f766e", tint: false });
+    await screen.findByRole("button", { name: "Ada Lovelace: account menu" });
+    expect(accentOnPage()).toBe(accentVariables("#0f766e")!.accent);
+    for (const name of ["page", "panel", "field", "line", "ink", "soft"]) expect(root.style.getPropertyValue(`--${name}`)).toBe("");
+  });
+
   it("saves a theme chosen in the account menu with the person", async () => {
     const server = start({ theme: "computer", accent: "#7c3aed" });
     await userEvent.click(await screen.findByRole("button", { name: "Ada Lovelace: account menu" }));

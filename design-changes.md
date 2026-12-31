@@ -2753,3 +2753,13 @@ Kinds:
 - **Full round:** lint and typecheck clean; `npm test` 1,300 passed, 25 skipped, and the sample shop's real build 5 of 5; the store suite on PostgreSQL, SQLite, MySQL, TiDB and MongoDB (466 to 469 passed each); browser tests 19 of 19 in Chrome, 15 passed and 4 left out in WebKit, with the published server's inbox and widget. SQL Server could not start: it needs 2,000 MB and Docker here has 2 GB in all; it runs once Docker is given 3 GB.
 - **Affects:** e2e/playwright.config.ts, e2e/tests/{pinpoint.ts,team-server.ts,key-flow.spec.ts,review-and-deploy.spec.ts,widget-sign-in.spec.ts,team-sign-in.spec.ts}, packages/inbox/src/__tests__/screens.test.tsx, docs/improving.md
 - **Decided by:** the user (step 7 and its parts); how to check and the test changes, by me
+
+## D-214: The old handbook artifact points to the website
+
+- **Date:** 31 Dec 2026
+- **Kind:** Docs (M6, step 8)
+- **Was:** the "How Pinpoint works" artifact on claude.ai was the handbook from before the website (4,022 lines), no longer kept up to date.
+- **Now:** at the same link, a short page in the same look says the handbook has moved and links to the website's Quickstart, Why Pinpoint, How it works, For a team, Decisions and Commands, to the code on GitHub and to the packages on npm. Its earlier versions stay in its history. The website is the one place the docs are written.
+- **Checked:** every link answers 200 (npm's site refuses automated visitors with 403 and opens in a browser).
+- **Affects:** the artifact only
+- **Decided by:** the user (step 8); the words, by me

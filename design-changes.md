@@ -2722,3 +2722,12 @@ Kinds:
 - **Addresses:** the server and inbox at `https://pinpoint-322384350452.us-central1.run.app`, the shop at `https://pinpoint-shop-322384350452.us-central1.run.app`.
 - **Learnt for the team guide:** the setup code changes each time the server starts, and a service that scales to zero restarts after about 15 idle minutes, so the first Owner should be made soon after deploying (or the new code read from the log); Cloud Run's address is known before the first deploy (`https://<service>-<project number>.<region>.run.app`), so the shop can be built for the server before it exists; the inbox shows both `PINPOINT_SERVER` and `PINPOINT_KEY` for a CI key, and only the key is a secret.
 - **Decided by:** the user (each step); the details, by me
+
+## D-211: The team guide, written from the live demo's deployment
+
+- **Date:** 31 Dec 2026
+- **Kind:** Docs (M6, step 6)
+- **Now:** docs/for-a-team.md is the step-by-step guide, no longer "coming": choose three services against what Pinpoint needs (the lists in running.md, not repeated: say it once); make the database and the bucket from each service's page, with which of the six values are passwords; put the server online, first in general (its settings, one copy, `/health`, `PORT`), then the worked example on Google Cloud Run exactly as done in D-210 (Secret Manager, the three secrets typed in the console, the compute account let read them, the Artifact Registry folder made once if missing, `deploy/cloudbuild-server.yaml`, `gcloud run deploy`, the start lines read from the log); the first Owner, soon, as the setup code changes at each start; the app's side for a team server (the address from `NEXT_PUBLIC_PINPOINT_SERVER`, fixed when the app is built; `build:pinpoint` with `PINPOINT_ENVIRONMENT`; a build from a commit); the build robot (a CI key with the role CI, kept in CI's secrets, `upload-build` after the build and `deploy` after the deploy); inviting people; each developer's agent key; afterwards (new versions, backups, costs, taking it down); a table of what can go wrong, including the "With unsaved changes" tag until build plugin 0.1.1 (D-209). Any supported database, picture store or host goes the same way; SQLite and a picture folder are named as unfit for hosts without a lasting disk.
+- running.md: Google Cloud Run is labelled as run for real. README: the status names the guide.
+- **Affects:** docs/for-a-team.md, docs/running.md, README.md
+- **Decided by:** the user (the guide's outline, general with Cloud Run and Neon as the worked example); the words, by me

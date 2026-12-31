@@ -310,7 +310,7 @@ Amazon's S3 library adds a checksum to every upload by default, and some storage
 
 ### 3. A hosting service for the server
 
-Any hosting service that runs a Docker image can run Pinpoint: container services such as Render, Railway, Fly.io, Google Cloud Run, Azure Container Apps or AWS App Runner, or a server of your own with Docker installed. All are **expected to work**: none has been run here yet. What the service must offer:
+Any hosting service that runs a Docker image can run Pinpoint: container services such as Render, Railway, Fly.io, Google Cloud Run, Azure Container Apps or AWS App Runner, or a server of your own with Docker installed. **Google Cloud Run has been run for real**: Pinpoint's own live demo runs on it, step by step in [For a team, on the internet](for-a-team.md) (D-210). The others are **expected to work**. What the service must offer:
 
 - **It runs the image**, built from this repository's `Dockerfile` (most services build it themselves from a Git repository) or taken from a registry you push it to.
 - **An HTTPS address.** Container services give one; on a server of your own, put a proxy that does HTTPS in front (Caddy, nginx, Traefik).

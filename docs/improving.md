@@ -43,6 +43,8 @@ Inside each package: one kind of thing per file, and its tests in `__tests__` be
 
 The server's tests use a real database: start it first with `npm run db:up`. The browser tests reuse the server and the sample shop when they already run, and start them otherwise.
 
+The browser tests run in Chrome. To run them as Safari, set `PP_E2E_BROWSER=webkit` (or `firefox`). In WebKit, three files are left out, each saying why: they send a picture through Playwright's request interception, and WebKit's interception drops a picture's body. Pictures in WebKit are still checked, without interception.
+
 **A test counts only if it can fail.** After writing one, break the code it checks on purpose and run it: it must fail, and say why. Then put the code back. A test that still passes with the code broken checks nothing.
 
 ## How a change is made

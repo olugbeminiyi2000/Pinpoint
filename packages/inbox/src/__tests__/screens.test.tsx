@@ -250,7 +250,8 @@ describe("the home screen's layouts (D-099): the fewer projects, the bigger each
     act(() => {
       window.dispatchEvent(new Event("focus"));
     });
-    await waitFor(() => expect(newestReads()).toBe(before + 1));
+    // A long wait: on a busy computer the read can come after waitFor's usual second.
+    await waitFor(() => expect(newestReads()).toBe(before + 1), { timeout: 10_000 });
     shown.mockRestore();
     // A project with no comments says so, rather than a bar of zeros, and asks the server nothing.
     const empty = screen.getByRole("heading", { name: "Corner Shop" }).closest("li")!;

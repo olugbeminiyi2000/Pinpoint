@@ -18,7 +18,9 @@ import { fileURLToPath } from "node:url";
 import { expect, request, test, type APIRequestContext, type Browser } from "@playwright/test";
 import { agentFolder } from "./agent-folder";
 import { choose, pageErrors, send, widget } from "./pinpoint";
-import { ASKED, OWNER, PASSWORD, routeToTeam, signInWidget, startTeamServer, type TeamServer } from "./team-server";
+import { ASKED, OWNER, PASSWORD, PICTURES_NOT_ROUTED_IN_WEBKIT, routeToTeam, signInWidget, startTeamServer, type TeamServer } from "./team-server";
+
+test.skip(({ browserName }) => browserName === "webkit", PICTURES_NOT_ROUTED_IN_WEBKIT);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SAMPLE = path.join(ROOT, "apps", "sample");

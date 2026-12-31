@@ -9,7 +9,9 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { expect, test } from "@playwright/test";
 import { agentFolder, MCP_PROGRAM } from "./agent-folder";
 import { choose, pageErrors, send, widget } from "./pinpoint";
-import { ASKED, OWNER, PASSWORD, routeToTeam, signInWidget, startTeamServer, type TeamServer } from "./team-server";
+import { ASKED, OWNER, PASSWORD, PICTURES_NOT_ROUTED_IN_WEBKIT, routeToTeam, signInWidget, startTeamServer, type TeamServer } from "./team-server";
+
+test.skip(({ browserName }) => browserName === "webkit", PICTURES_NOT_ROUTED_IN_WEBKIT);
 
 let team: TeamServer;
 

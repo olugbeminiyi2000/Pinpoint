@@ -73,7 +73,8 @@ export async function send(page: Page, text: string, { wholeScreen = true } = {}
   await form.locator("button[type=submit]").click();
   const notice = widget(page, ".notice .notice-text");
   await expect(notice).toHaveText(/^Sent as /, { timeout: 30_000 });
-  return ((await notice.textContent()) ?? "").replace("Sent as ", "").trim();
+  // Only the number: the notice may go on ("Sent as SAMPLE-3, without a picture").
+  return /^Sent as ([A-Z][A-Z0-9]*-\d+)/.exec((await notice.textContent()) ?? "")?.[1] ?? "";
 }
 
 // The comment as the server saved it, once its pictures have arrived (they go after the comment).

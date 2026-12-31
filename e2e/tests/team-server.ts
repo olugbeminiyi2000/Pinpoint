@@ -74,6 +74,12 @@ export async function startTeamServer(port: number, more: Record<string, string>
 // Everything the browser asks of ASKED, the widget's sign-in window included, goes to the team server.
 // Playwright fetches each routed request again with the whole context's cookies, which a browser
 // would not send from the app's page: so the inbox and the app each get a context of their own.
+// Why the tests that send a picture through routeToTeam (or a route like it) are left out in WebKit:
+// its request interception drops a binary body, however the request is passed on, so the picture
+// arrives empty. Pictures in WebKit are checked without interception (comment.spec.ts), and the flow
+// from the app to the inbox too (m4-flow.spec.ts, agent-flow.spec.ts).
+export const PICTURES_NOT_ROUTED_IN_WEBKIT = "WebKit's request interception drops a picture's body; checked without it in comment.spec.ts";
+
 export async function routeToTeam(context: BrowserContext, team: TeamServer): Promise<void> {
   await context.route(ASKED_PATTERN, async (route) => {
     const response = await route.fetch({ url: route.request().url().replace(ASKED, team.url) });

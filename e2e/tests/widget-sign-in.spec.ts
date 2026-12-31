@@ -16,7 +16,9 @@ import { expect, request, test } from "@playwright/test";
 import postgres from "postgres";
 import { allowTheApp } from "./allow-app";
 import { APP, SERVER, appReady, choose, pageErrors, send, widget } from "./pinpoint";
-import { ASKED_PATTERN } from "./team-server";
+import { ASKED_PATTERN, PICTURES_NOT_ROUTED_IN_WEBKIT } from "./team-server";
+
+test.skip(({ browserName }) => browserName === "webkit", PICTURES_NOT_ROUTED_IN_WEBKIT);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ADMIN_URL = process.env.PINPOINT_TEST_DATABASE_URL ?? "postgres://pinpoint:pinpoint@127.0.0.1:5434/pinpoint";

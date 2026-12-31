@@ -60,10 +60,16 @@ test.afterAll(async () => {
 
 test("the first Owner sets up, signs out and in, and a saved page asks to sign in first", async ({ page, context }) => {
   const problems: string[] = [];
-  page.on("pageerror", (error) => problems.push(error.message));
+  // WebKit words a read cut short by leaving the page as "access control checks", and reports it as a
+  // page error though the inbox catches it; on the inbox's own address no such check can apply, so
+  // only that is let pass.
+  const leftBehind = (text: string) => text.includes(`localhost:${PORT}/`) && text.endsWith("due to access control checks.");
+  page.on("pageerror", (error) => {
+    if (!leftBehind(error.message)) problems.push(error.message);
+  });
   page.on("console", (message) => {
     // The two refusals this test asks for are the only failed requests allowed.
-    if (message.type() === "error" && !/status of (400|401)/.test(message.text())) problems.push(message.text());
+    if (message.type() === "error" && !/status of (400|401)/.test(message.text()) && !leftBehind(message.text())) problems.push(message.text());
   });
 
   // A fresh server shows setup, whatever address is opened.
@@ -79,13 +85,17 @@ test("the first Owner sets up, signs out and in, and a saved page asks to sign i
   await expect(page.getByRole("alert")).toContainText("not the one in the server's log");
 
   await page.getByLabel("Setup code", { exact: true }).fill(code.toLowerCase());
+  const setUp = page.waitForResponse((r) => r.url().endsWith("/api/auth/setup") && r.status() === 201);
   await page.getByRole("button", { name: "Set up and sign in" }).click();
+  const sessionHeader = (await (await setUp).headerValue("set-cookie")) ?? "";
   await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Fernleaf Goods (sample app)" })).toBeVisible();
 
   // The session cookie is kept from every script on the page.
   const cookie = (await context.cookies()).find((c) => c.name === "pinpoint_session");
-  expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Lax" });
+  expect(cookie).toMatchObject({ httpOnly: true });
+  // SameSite from the server's own header: WebKit on Windows lists every cookie as SameSite=None.
+  expect(sessionHeader).toMatch(/pinpoint_session=[^;]+;.*SameSite=Lax/i);
   expect(await page.evaluate(() => document.cookie)).not.toContain("pinpoint_session");
 
   // Out, then a wrong password, then in.

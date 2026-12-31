@@ -19,6 +19,10 @@ const SERVER_PORT = Number(process.env.PP_E2E_SERVER_PORT ?? 3475);
 export const APP = `http://localhost:${APP_PORT}`;
 export const SERVER = `http://localhost:${SERVER_PORT}`;
 export const OWN_ROUND = APP_PORT !== 3461 || SERVER_PORT !== 3475;
+// The browser: Chrome unless PP_E2E_BROWSER names another (webkit for Safari, firefox).
+const BROWSERS = { chromium: "Desktop Chrome", webkit: "Desktop Safari", firefox: "Desktop Firefox" } as const;
+const BROWSER = (process.env.PP_E2E_BROWSER ?? "chromium") as keyof typeof BROWSERS;
+if (!(BROWSER in BROWSERS)) throw new Error(`PP_E2E_BROWSER must be chromium, webkit or firefox, not "${BROWSER}"`);
 // A fresh folder each round, named once and handed to the workers through the environment.
 process.env.PP_E2E_OWN_DATA ??= path.join(os.tmpdir(), `pinpoint-e2e-${SERVER_PORT}-${Date.now()}`);
 const OWN_DATA = process.env.PP_E2E_OWN_DATA;
@@ -33,7 +37,7 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   use: {
-    ...devices["Desktop Chrome"],
+    ...devices[BROWSERS[BROWSER]],
     viewport: { width: 1280, height: 800 },
     actionTimeout: 15_000,
     navigationTimeout: 60_000,

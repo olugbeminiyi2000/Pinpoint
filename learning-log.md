@@ -1875,3 +1875,60 @@ Passing a round proves the engine behaves as the store needs. So a database with
 **Why we need it here:** the real app's first briefs listed 17 places and 50 requests, mostly noise. An agent given the short brief went straight to the right line (T-12 to T-14, T-21, T-23, D-188).
 
 **Try it (optional, 5 minutes):** run `pinpoint brief` on a comment and find the "Further out" and "Left out" lines.
+
+## L-076: A value set to nothing is not a value left out
+**Milestone:** M6 | **Used in:** packages/inbox/src/lib/appearance.ts | **Status:** new
+
+**In one line:** Setting a style variable to a missing value writes the word "undefined", which wipes the colour instead of keeping the page's own.
+
+**Start from what you know:** A form left blank and a form with "n/a" written in every box are not the same: the second one says something, and it is wrong.
+
+**Step by step:**
+1. **Style variables.** The inbox draws backgrounds with names such as `--panel` and `--page`, given once on the page's root.
+2. **Your colours.** A colour of one's own sets some of those names; with "Colour the page too" off, it gives no value for the page's own colours.
+3. **The slip.** The code went through every name and set each one, so the missing ones were set to the JavaScript value `undefined`, which the browser stores as the word.
+4. **What the browser does.** A colour of `undefined` means nothing, so whatever used `--panel` had no background: the menu was see-through and the chosen tab lost its pill.
+5. **The fix.** Set only the names that have a value, and clear the rest, so the page's own colours show (D-212).
+
+**Why we need it here:** one choice in Your colours quietly broke every menu and tab bar; the test now picks that choice and checks no page colour is set.
+
+**Try it (optional, 5 minutes):** in a browser's console, run `document.body.style.setProperty("--x", undefined)` and read `getComputedStyle(document.body).getPropertyValue("--x")`.
+
+## L-077: Passwords kept by the host, not in the settings
+**Milestone:** M6 | **Used in:** deploy/cloudbuild-server.yaml, deploy/cloudbuild-shop.yaml, docs/for-a-team.md | **Status:** new
+
+**In one line:** On Cloud Run, the database and bucket passwords and the CI key live in Secret Manager, and the server is only told their names.
+
+**Start from what you know:** A hotel safe: the room has a safe, and only the guest knows its code; the front desk never writes it on the key card.
+
+**Step by step:**
+1. **Settings anyone can read.** A service's ordinary settings show in the console and in `gcloud run services describe` to anyone with access to the project.
+2. **Secrets apart.** Secret Manager holds each password by a name, such as `pinpoint-database-url`. The person types the value in the console once.
+3. **Who may read them.** The service's own account is given leave to read those secrets, and nothing else.
+4. **Named, not copied.** `--set-secrets PINPOINT_DATABASE_URL=pinpoint-database-url:latest` hands the value to the server as it starts; the deploy command never holds it.
+5. **The build too.** Cloud Build reads the CI key the same way to upload the review build, so no key sits in a file or a log (D-208, D-210).
+
+**Why we need it here:** the live demo's commands are in the public repository; with the secrets kept apart, publishing the commands publishes no password.
+
+**Try it (optional, 5 minutes):** open Secret Manager in the console and see that each secret shows its versions, not its value, until asked.
+
+## L-078: One browser passing is not every browser passing
+**Milestone:** M6 | **Used in:** e2e/playwright.config.ts, e2e/tests/team-server.ts, e2e/tests/team-sign-in.spec.ts | **Status:** new
+
+**In one line:** The whole-flow tests now run in WebKit, Safari's engine, too, and the differences found were each told apart: Pinpoint's, or the test tool's.
+
+**Start from what you know:** A recipe that works in one oven may brown faster in another; the cook checks both before printing it.
+
+**Step by step:**
+1. **One setting.** `PP_E2E_BROWSER=webkit` runs the same tests in WebKit; Chrome is used when it is not set.
+2. **Read every failure.** Five tests failed. Each was traced before anything was changed.
+3. **The test tool's.** WebKit's request interception drops a picture's bytes (the trace showed 5,508 bytes arriving as 0), so tests that route a picture are left out in WebKit with that reason; pictures stay checked without routing.
+4. **The browser's way of saying.** WebKit on Windows lists every cookie as SameSite=None, so the test reads the server's own header; and it reports a request cut short by leaving the page as an error, though the inbox catches it.
+5. **Pinpoint's own.** None this time; the round would have shown it, as each change was proven by a deliberate break (D-213).
+
+**Why we need it here:** reviewers open review sites on iPhones and Macs; a flow checked only in Chrome says nothing about them.
+
+**Try it (optional, 5 minutes):** run one test file with `PP_E2E_BROWSER=webkit` and watch it open WebKit.
+
+**Words:**
+- **WebKit:** the engine Safari is built on; Playwright ships a build of it for Windows and Linux.

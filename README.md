@@ -94,7 +94,7 @@ The whole design is in [design.md](design.md), and every decision since, numbere
 
 ## Status
 
-Pinpoint works end to end and is tested on six databases. Version 0.1.0 is on npm, the docs are online, and [For a team, on the internet](docs/for-a-team.md) takes a team from nothing to Pinpoint online, as followed for its own live demo on Google Cloud Run with Neon.
+Pinpoint works end to end, is tested on six databases and in Chrome and WebKit (Safari's engine), and its first version is on npm (0.1.1 of the server and the build plugin). The docs are online, and [For a team, on the internet](docs/for-a-team.md) takes a team from nothing to Pinpoint online, as followed for its own live demo on Google Cloud Run with Neon.
 
 ## Licence
 

@@ -2763,3 +2763,11 @@ Kinds:
 - **Checked:** every link answers 200 (npm's site refuses automated visitors with 403 and opens in a browser).
 - **Affects:** the artifact only
 - **Decided by:** the user (step 8); the words, by me
+
+## D-215 (31 Dec 2026): M6 closed: Pinpoint on its own site
+
+- **What:** M6 is done. Its eight steps: the repository public (pushed); the docs website online on GitHub Pages (D-205); the five packages prepared and 0.1.0 published by the user (D-206), the docs moved to `npm install` (D-207); the live demo, the server and the sample shop on Google Cloud Run with Neon for comments and pictures, secrets in Secret Manager, open to invited people (D-208 to D-210), checked hands-on by the user; the team guide written from that deployment (D-211); the colour fix and 0.1.1 of the server and the build plugin, published by the user, the demo redeployed (D-212); the final checks on a clean machine from npm, in WebKit, and the full round on all six databases (D-213); the old handbook artifact turned into a pointer to the website (D-214).
+- **Results:** see D-213: lint and types clean; the whole suite 1,300 passed and the sample build 5 of 5; the store suite on all six databases; the whole-flow tests 19 of 19 in Chrome, 15 passed and 4 left out with their reason in WebKit. Cards L-076 to L-078.
+- **Left, by choice (agreed 31 Dec 2026):** a short demo video of the team flow, next; a GitHub no-reply email for commits; later, trusted publishing from GitHub Actions and Node.js 22 on the build computer. Safari itself needs a Mac: WebKit stands in for it here.
+- **Affects:** design.md (milestones, the M1 checks line), README.md (status), learning-log.md (L-076 to L-078)
+- **Decided by:** the user (the M6 list and its order; "go ahead with the M6 close-out")

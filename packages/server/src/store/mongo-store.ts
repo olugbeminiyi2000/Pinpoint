@@ -1077,7 +1077,7 @@ export class MongoStore implements Store {
 
   // ---------- Comments ----------
 
-  async createComment({ projectId, author, data, codeLocation }: CreateComment): Promise<CreateCommentResult> {
+  async createComment({ projectId, author, data, codeLocation, clearedByAuthor }: CreateComment): Promise<CreateCommentResult> {
     const earlier = await this.idByClient(projectId, data.client_id);
     if (earlier) return { comment: (await this.byId(earlier))!, created: false };
     const url = new URL(data.page.url);
@@ -1138,6 +1138,7 @@ export class MongoStore implements Store {
         const by = { comment_id: commentId, actor_person_id: author.personId, actor_key_id: author.keyId };
         if (data.for_person) await this.addEvent(s, { ...by, type: "passed", to_person_id: data.for_person });
         for (const person of data.tagged ?? []) await this.addEvent(s, { ...by, type: "tagged", to_person_id: person });
+        if (clearedByAuthor) await this.addEvent(s, { ...by, type: "cleared" });
         await this.addWords(s, commentId, projectId, commentWords({ title: data.title, text: data.text, plainName: data.plain_name, pagePath: url.pathname, codeLocation }), true);
         return row._id;
       });
@@ -1388,6 +1389,27 @@ export class MongoStore implements Store {
     await this.tx(async (s) => {
       await this.addEvent(s, { comment_id: commentId, actor_person_id: actor.personId, actor_key_id: actor.keyId, type: "reply", text }, true);
     });
+  }
+
+  async clearForAgents(commentId: string, actor: Actor): Promise<boolean> {
+    return this.tx(async (s, call) => {
+      // Held until this transaction ends, so two clears at once add one line.
+      const row = await this.hold(this.c.comment, { _id: commentId }, s, call);
+      if (!row) throw new Error(`Pinpoint: comment ${commentId} vanished while it was cleared.`);
+      if (await this.c.event.findOne({ comment_id: commentId, type: "cleared" }, { session: s, projection: { _id: 1 } })) return false;
+      await this.addEvent(s, { comment_id: commentId, actor_person_id: actor.personId, actor_key_id: actor.keyId, type: "cleared" }, true);
+      return true;
+    });
+  }
+
+  async clearedAmong(projectKey: string, numbers: readonly string[]): Promise<Set<string>> {
+    const ns = numbers.map(parseNumber).filter((p): p is NonNullable<typeof p> => p !== null && p.projectKey === projectKey).map((p) => p.n);
+    if (ns.length === 0) return new Set();
+    const project = await this.c.project.findOne({ key: projectKey }, { projection: { _id: 1 } });
+    if (!project) return new Set();
+    const rows = await this.c.comment.find({ project_id: project._id, number: { $in: ns } }, { projection: { _id: 1, number: 1 } }).toArray();
+    const cleared = new Set(await this.c.event.distinct("comment_id", { comment_id: { $in: rows.map((r) => r._id) }, type: "cleared" }));
+    return new Set(rows.filter((r) => cleared.has(r._id)).map((r) => formatNumber(projectKey, r.number)));
   }
 
   async moveComment(commentId: string, actor: Actor, move: Move): Promise<MoveRefused | null> {

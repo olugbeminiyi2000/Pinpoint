@@ -11,7 +11,7 @@ import { makeApp, seedProjects, type PinpointApp } from "@pinpointjs/server";
 import { freshPictures, freshStore, type PicturesUnderTest, type StoreUnderTest } from "@pinpointjs/server/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ApiClient, PinpointError } from "../api-client";
-import { brief, changeStatus, fixed, projectOf, pull, pullOne, reply, type Context } from "../commands";
+import { brief, changeStatus, fixed, outsideFiles, outsideLine, projectOf, pull, pullOne, reply, type Context } from "../commands";
 import { run } from "../main";
 
 const SERVER = "http://localhost:3475";
@@ -214,6 +214,17 @@ describe("acting on a comment", () => {
     await changeStatus(folder.ctx(), c.number, { action: "claim" });
     await expect(fixed(folder.ctx(), c.number, "Done", "nope")).rejects.toThrow('"nope" is not a commit in this repository.');
     expect((await fixed(folder.ctx(), c.number, "Done")).uncommitted).toBe(false);
+  });
+
+  // Stay in the comment's files (D-220).
+  it("names the files a fix changed that the comment is not on, and says nothing for a comment with no places", () => {
+    const on = new Set(["src/components/figure-card.tsx"]);
+    expect(outsideFiles(["src/components/figure-card.tsx", "package.json"], on)).toEqual(["package.json"]);
+    expect(outsideFiles(["src/components/figure-card.tsx"], on)).toEqual([]);
+    expect(outsideFiles(["package.json"], new Set())).toEqual([]);
+    expect(outsideLine(["a.ts", "b.ts"])).toBe("Also changed, outside the comment's place: a.ts, b.ts.");
+    const many = Array.from({ length: 12 }, (_, i) => `f${i}.ts`);
+    expect(outsideLine(many)).toBe(`Also changed, outside the comment's place: ${many.slice(0, 10).join(", ")} and 2 more.`);
   });
 
   it("the server's reason for a refusal is what the person sees", async () => {

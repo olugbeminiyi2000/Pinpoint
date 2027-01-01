@@ -160,6 +160,7 @@ What it does: comments made on demo whose fix went out become live, and `Fixes S
 | `npx pinpoint deploy --env demo` (or `production`): fixes in a deploy marked fixed, fixed comments made live, every line naming its server | **Built and tested** (D-118) |
 | `npx pinpoint upload-build`: a review build's manifest sent by the robot | **Built and tested** (D-115) |
 | The whole flow with keys in a real browser: a key made in the inbox and used by the real MCP server; a review build sent and a comment on it placed; one fix named in a commit and one marked by an agent, both made live by a deploy | **Built and tested** (`e2e/tests/key-flow.spec.ts`, D-147; `e2e/tests/review-and-deploy.spec.ts`, D-148) |
+| Comments and coding agents: a comment cleared by a developer before an agent reads it, words that read like instructions flagged, a fix's files outside the comment named | **Built and tested** (D-220); [Comments and coding agents](for-developers.md#comments-and-coding-agents) |
 | Search words in the list | The server searches (`q`, D-151); the command and the MCP tools do not pass a search yet, so an agent searches the pulled folder |
 
 ## 7. How it connects

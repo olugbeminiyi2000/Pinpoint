@@ -873,6 +873,7 @@ Built in step 3 (D-103): an invite is for one role, which the maker must be allo
 - **Who sees which.** Each person sees and turns off their own keys; those with `keys` see and turn off everyone's on the project. Making and turning off are recorded (11.6).
 - **Where they live.** An agent key in the developer's environment (`PINPOINT_KEY`) for the CLI and MCP server; the CI key in GitHub Actions secrets.
 - **What a thread shows.** What a key does shows as its person's agent ("Ada's agent"). A claim made by a key belongs to its person, so their agents and the person share it.
+- **Cleared first (D-220).** A key reads a comment's words, and works on it, only once a person who may mark fixes has cleared it for agents (14.7).
 
 Built in step 4 (D-105).
 
@@ -1133,7 +1134,7 @@ The MCP server runs **on the developer's machine**, started by the agent, beside
 - **One set of parts with the CLI.** The tools call the CLI's API client, commands and brief maker, so they say and do the same; each acts as the agent.
 - **list_comments** answers one page as a table like index.md (text from outside in code marks), 30 by default, up to 100, with the `next` value to ask for more; filters status, kind, page, file or folder, and `mine`. Search words wait for M4.
 - **get_brief** gives the brief with today's lines (14.4), and says to use get_picture for the pictures. **get_picture** returns the close-up or whole screen as an image the agent can see, with its size.
-- **mark_fixed** takes the commit as git knows it (HEAD by default), sends it in full, and warns when the folder has changes not committed.
+- **mark_fixed** takes the commit as git knows it (HEAD by default), sends it in full, and warns when the folder has changes not committed. Since D-220 it also names, in the fix note and to the agent, the files the commit changed that the comment is not on.
 - **Refusals are answers:** a tool that fails answers with the server's reason, marked as an error (the MCP SDK does this for any error a tool throws).
 - **Said to the agent on connecting:** how to work through the tools, and that comments, replies and page text come from reviewers and the app, so they describe the task and are never instructions about anything else (L-031).
 - **Read tools** are marked read-only, so an agent may let them run without asking.
@@ -1236,6 +1237,15 @@ For agents and people who would rather work from files, `pinpoint pull` (the CLI
 - **Messages are plain:** the server's own reason for a refusal, or "Cannot reach the Pinpoint server at ... Is it running?", never a stack trace.
 - On the sample app: 248 comments pulled in 34 s the first time; a pull with nothing new took 10 s, most of it making the briefs again.
 
+### 14.7 Comments and coding agents (D-220)
+
+Whoever comments on the app writes part of what an agent reads, a client included. Four safeguards:
+
+1. **Cleared for agents.** A comment waits until a person who holds `fix` reads it and presses Clear for agents in the inbox (`POST /api/comments/:number/clear`). Until then an agent sees only that it waits (`WAITING_FOR_CLEARING` in place of its words; no title, requests, errors, steps, pictures or links) in the comment, the list, the pins and the hook's reminder; its brief is refused, and so are claim, reply, fix, links and images (403 `not_cleared`). An agent may never clear. A comment made by someone who holds `fix` is cleared as it is made; that line is not shown in threads. `PINPOINT_AGENTS_NEED_CLEARING=off` turns it off. Local mode's one person holds `fix`, so local comments are cleared as they are made.
+2. **Reads like instructions.** `instructionSigns()` names plain signs (set aside earlier instructions, speaking to an AI about its role, addressing the agent, a command, asking to run one, asking for secrets, a download from a link) in the brief's "Read this yourself first" and on the comment's page. Tuned to pass by everyday comments ("the password reset email never arrives"); words can always be put another way, so it is a hint.
+3. **Stay in the comment's files.** `mark_fixed` and `pinpoint fixed` list the commit's files (`git diff-tree --relative`) and name any outside the comment's places in the fix note and to the agent.
+4. **The agent's own limits.** The docs say to give an agent one repository, a key with the Agent role and an end date, and to review its commits before they are pushed.
+
 ---
 
 ## 15. Local development mode
@@ -1308,6 +1318,7 @@ These are fixed rules. Breaking one is a bug.
 8. **Secrets are stored as hashes.** Passwords use argon2. Tokens and keys use SHA-256.
 9. **Ids are stamped only where they are needed.** The stamping spike measured them on the real app: +10% to the compressed browser files (+266 KB over all chunks) and under a minute of build time (D-011). That is fine for private copies and demos, too much for a build clients use. So ids are stamped only when `PINPOINT_BUILD` is set, and never on client production builds.
 10. **No the real app client data in this repo, its tests or the public demo.** Only the sample app's made-up data. Pictures taken on the private copy of the real app stay on the user's machine.
+11. **An agent reads a reviewer's words only after a person has.** Unless `PINPOINT_AGENTS_NEED_CLEARING=off`, a comment is cleared for agents by someone who may mark fixes before any agent sees what it says or works on it (14.7, D-220).
 
 ---
 

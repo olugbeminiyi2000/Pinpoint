@@ -14,6 +14,7 @@ import { Hint } from "../ui/hint";
 import { Skeleton } from "../ui/skeleton";
 import { TabBar } from "../ui/tab-bar";
 import { ActionBar } from "./action-bar";
+import { AgentClearing } from "./agent-clearing";
 import { actionsFor } from "./comment-actions";
 import { CommentBefore } from "./comment-before";
 import { CommentBrief } from "./comment-brief";
@@ -184,6 +185,7 @@ function ChosenBody({ comment, tab, onTab, held, me, extrasMost, appAddresses, h
           </div>
         ) : null}
       </dl>
+      {held.includes("fix") ? <AgentClearing comment={comment} onChanged={onChanged} /> : null}
       <ActionBar
         comment={comment}
         actions={actions}

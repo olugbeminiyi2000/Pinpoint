@@ -86,6 +86,7 @@ if (command === "reset-password" || command === "make-owner") {
   const pictures = where.storage;
   const app = makeApp({
     mode: config.mode,
+    agentsNeedClearing: config.agentsNeedClearing,
     setupCode,
     inboxDir: config.inboxDir,
     addressOf: (c) => {

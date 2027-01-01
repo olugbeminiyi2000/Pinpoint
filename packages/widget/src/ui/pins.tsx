@@ -476,7 +476,7 @@ export function PinThread(props: ThreadProps) {
         {place === "hidden" || place === "absent" || place === "lost" ? <p class="pins-note">{PLACE_WORDS[place]}</p> : null}
         {pin.close_up && sure !== true ? <CloseUp id={pin.close_up} api={api} label={`What ${pin.number} was made on`} /> : null}
         {failed && !comment ? <p class="problem-text">{failed}</p> : null}
-        {comment ? <Conversation thread={comment.thread} me={props.me} /> : !failed ? (
+        {comment ? <Conversation thread={comment.thread} author={comment.author.name} me={props.me} /> : !failed ? (
           <span class="spinner" aria-label="Reading the comment" />
         ) : null}
         {asking ? (
@@ -556,7 +556,7 @@ const siteOf = (address: string) => {
 
 // The conversation, oldest first (D-178, D-179): what someone wrote as a card under their round
 // mark, name and what they did; everything else one quiet line. An added link's line names its site.
-function Conversation({ thread, me }: { thread: PinComment["thread"]; me?: string | null }) {
+function Conversation({ thread, author, me }: { thread: PinComment["thread"]; author: string; me?: string | null }) {
   const count = thread.filter(isMessage).length;
   return (
     <section class="pins-talk" aria-label="Conversation">
@@ -564,7 +564,7 @@ function Conversation({ thread, me }: { thread: PinComment["thread"]; me?: strin
         Conversation <span class="pins-count">{count === 1 ? "1 message" : `${count} messages`}</span>
       </h3>
       <ol class="pins-thread">
-        {thread.map((e, n) => {
+        {thread.filter((e) => !(e.type === "cleared" && e.by?.name === author)).map((e, n) => {
           const words = threadWords(e);
           const when = <span class="pins-meta">{timeAgo(e.at)}</span>;
           if (!isMessage(e))

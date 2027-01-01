@@ -3,7 +3,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { runGit, type Git } from "@pinpointjs/line-map";
-import type { Comment, StatusChange } from "@pinpointjs/shared";
+import { COMMENT_TEXT_CEILING, type Comment, type StatusChange } from "@pinpointjs/shared";
 import { PinpointError, type ApiClient, type ListFilter } from "./api-client";
 import { briefWithToday, keepOutOfGit, PICTURE_FILES, readSaved, refreshBriefs, writeComment, writeIndex } from "./comments-folder";
 
@@ -78,16 +78,42 @@ export async function fullCommit(codeDir: string, given: string, git: Git = runG
   return out.trim();
 }
 
-export type FixResult = { comment: Comment; uncommitted: boolean };
+export type FixResult = { comment: Comment; uncommitted: boolean; outside: string[] };
+
+// The files a comment is on: where its part is drawn and where it is used.
+export function commentFiles(c: Comment): Set<string> {
+  const loc = c.code_location;
+  return new Set([...loc.used_at, ...(loc.drawn_at ? [loc.drawn_at] : [])].map((p) => p.file.replace(/\\/g, "/")));
+}
+
+// The files a commit changed that the comment is not on (D-220). Only when Pinpoint knows where the
+// comment is; a comment with no places says nothing.
+export function outsideFiles(changed: readonly string[], on: ReadonlySet<string>): string[] {
+  if (on.size === 0) return [];
+  return changed.filter((f) => !on.has(f));
+}
+
+const OUTSIDE_NAMED = 10;
+// The line added to the fix note, so the developer and the reviewer see it too.
+export function outsideLine(outside: readonly string[]): string {
+  const named = outside.slice(0, OUTSIDE_NAMED).join(", ");
+  const more = outside.length > OUTSIDE_NAMED ? ` and ${outside.length - OUTSIDE_NAMED} more` : "";
+  return `Also changed, outside the comment's place: ${named}${more}.`;
+}
 
 // Links the fixing commit. Says when the working copy has changes the commit does not hold, so
-// nobody links a commit that is missing the fix.
+// nobody links a commit that is missing the fix, and when the commit changed files the comment is
+// not on, in the note itself, so a developer checks why (D-220).
 export async function fixed(ctx: Context, number: string, note: string, commit = "HEAD"): Promise<FixResult> {
   const git = ctx.git ?? runGit;
   const full = await fullCommit(ctx.codeDir, commit, git);
   const status = await git(ctx.codeDir, ["status", "--porcelain", "--untracked-files=no", "--", "."]);
-  const comment = await afterAction(ctx, await ctx.client.fix(number, { commit: full, note }));
-  return { comment, uncommitted: Boolean(status && status.trim()) };
+  const changed = await git(ctx.codeDir, ["diff-tree", "--no-commit-id", "--name-only", "-r", "--root", "--relative", full]);
+  const files = (changed ?? "").split(/\r?\n/).map((f) => f.trim()).filter(Boolean);
+  const outside = files.length ? outsideFiles(files, commentFiles(await ctx.client.comment(number))) : [];
+  const sent = outside.length ? `${note.trim()}\n\n${outsideLine(outside)}`.slice(0, COMMENT_TEXT_CEILING) : note;
+  const comment = await afterAction(ctx, await ctx.client.fix(number, { commit: full, note: sent }));
+  return { comment, uncommitted: Boolean(status && status.trim()), outside };
 }
 
 // One comment's brief with today's lines, without writing anything.

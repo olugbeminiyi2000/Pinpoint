@@ -75,8 +75,9 @@ export const personSchema = z.strictObject({ name: z.string().min(1).max(200) })
 // comment without linking it as the fix, with the message's first line (12.4, D-113); "passed" the
 // person it was passed on to, in `to`, with the note (D-108, D-155); "extra_added" a link (its address
 // in `text`) or an image (`text` null) added to it (D-108, D-156); "tagged" a person named with @ in
-// the comment as it was made, in `to` (D-169).
-export const threadEventTypeSchema = z.enum(["created", "reply", "status", "claimed", "fix_linked", "fix_live", "commit_mentioned", "passed", "extra_added", "tagged"]);
+// the comment as it was made, in `to` (D-169); "cleared" a developer clearing it for agents, or the
+// comment being cleared as it was made by someone who may mark fixes (D-220).
+export const threadEventTypeSchema = z.enum(["created", "reply", "status", "claimed", "fix_linked", "fix_live", "commit_mentioned", "passed", "extra_added", "tagged", "cleared"]);
 export const threadEventSchema = z.strictObject({
   type: threadEventTypeSchema,
   by: personSchema.nullable(), // null when the server made it (fix_live)

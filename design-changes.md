@@ -2801,3 +2801,16 @@ Kinds:
 - **Why:** the live demo runs in team mode, so a visitor cannot get in without an invitation, and the launch posts end on this offer. A form keeps people's emails private to the owner; a public issue or an email address on the page would not.
 - **Affects:** site/src/pages/index.astro
 - **Decided by:** the user (a form, made by them)
+
+## D-220 (1 Jan 2027): Comments and coding agents: cleared first, warned, kept to the comment's files
+
+- **What changed:** four safeguards, because whoever comments on the app writes part of what a coding agent reads.
+  1. **Cleared for agents.** A comment made by someone who may not mark fixes (a Reviewer, a client) waits until a developer reads it in the inbox and presses **Clear for agents**. Until then an agent, through a key or the local agent header, sees only that it waits: its title, words, requests, errors, steps, pictures and links are left out of the comment, the list, the pins and the git hook's reminder, its brief is refused, and it may not claim, reply, fix, link or add an image (403 `not_cleared`, saying what to do). Clearing is a person's act, for whoever holds `fix`, never an agent's; it is a `cleared` line in the thread, once. A comment made by someone who holds `fix` is cleared as it is made, and that line is not shown. `PINPOINT_AGENTS_NEED_CLEARING=off` turns the step off.
+  2. **Reads like instructions.** Plain signs that words speak to an agent (set aside earlier instructions, a command to run, a request for secrets, a download from a link, and others) are named in a **Read this yourself first** section of the brief and in a notice on the comment's page for those who may mark fixes. A hint, never a guarantee.
+  3. **Stay in the comment's files.** `mark_fixed` and `pinpoint fixed` compare the commit's files with the comment's places; files outside them are named in the fix note ("Also changed, outside the comment's place: ...") and told to the agent. The MCP instructions say to change only the comment's files unless the fix needs more, and to leave a waiting comment alone.
+  4. **Docs:** "Comments and coding agents" on the developers' page, with the settings to give an agent.
+- **Why:** a reader of the launch post pointed out that once a brief goes to an agent, the client commenting on the demo site is writing part of its prompt. The brief already quoted reviewer text and the MCP server already told the agent it is data (L-031), but nothing made a person read it first, and nothing checked what a fix touched.
+- **How it is stored:** the thread's `cleared` event; the event type is plain text in every store, so no migration. No new permission: clearing needs `fix`.
+- **Compatibility:** CLI and MCP 0.1.x read comments with the strict schema, which lacks `cleared`; the server, CLI and MCP must be released together.
+- **Affects:** packages/shared (agent-clearing.ts, instruction-signs.ts, format-brief.ts, comment and inbox schemas), packages/server (app.ts, stores, config, saved pages), packages/inbox (agent-clearing.tsx, thread), packages/widget (thread words), packages/cli (fixed), packages/mcp (instructions, mark_fixed), docs/for-developers.md, docs/running.md, docs/07-agents.md
+- **Decided by:** the user ("yes build all"), after the reader's comment

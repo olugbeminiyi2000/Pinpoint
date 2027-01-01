@@ -655,6 +655,7 @@ describe("the pins' words", () => {
   it("say each thread line and how long ago in plain words", () => {
     expect(threadWords(line({ type: "passed", by: { name: "Ada" }, to: { name: "Tobi" }, text: "Over to you." }))).toBe("Ada passed it on to Tobi");
     expect(threadWords(line({ type: "passed", by: { name: "Ada" }, to: { name: "Tobi" } }))).toBe("Ada made it for Tobi");
+    expect(threadWords(line({ type: "cleared", by: { name: "Dee" } }))).toBe("Dee cleared it for agents"); // D-220
     expect(threadWords(line({ type: "tagged", by: { name: "Ada" }, to: { name: "Tobi" } }))).toBe("Ada tagged Tobi");
     expect(threadWords(line({ type: "claimed", by: { name: "Ada" }, to: { name: "Tobi" } }))).toBe("Ada took it over from Tobi");
     expect(threadWords(line({ type: "fix_live", by: null, commit: "1234567890" }))).toBe("The fix went live in the deploy of 1234567");

@@ -142,9 +142,10 @@ export async function run(argv: string[], { env = process.env, cwd = process.cwd
       return 0;
     }
     case "fixed": {
-      const { comment, uncommitted } = await fixed(await ctx(), needNumber(), needText("what was changed"), values.commit ?? "HEAD");
+      const { comment, uncommitted, outside } = await fixed(await ctx(), needNumber(), needText("what was changed"), values.commit ?? "HEAD");
       done(`${comment.number} is fixed in ${comment.fix_commit?.slice(0, 7)}.`);
       if (uncommitted) done(`Note: this folder has changes that are not committed, so they are not in that commit.`);
+      if (outside.length) done(`Note: the commit also changed files the comment is not on; the fix note names them for a developer to check.`);
       return 0;
     }
     case "upload-build": {

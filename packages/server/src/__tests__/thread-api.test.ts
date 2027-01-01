@@ -60,11 +60,15 @@ async function refused(response: Response, status: number, code: string): Promis
 const status = (number: string, body: unknown, as: As = "agent") => post(`/api/comments/${number}/status`, body, as);
 
 describe("a new comment", () => {
-  it("has a thread that starts with its making, and no one working on it", async () => {
+  // Local mode's one person may mark fixes, so their comment is cleared for agents as it is made (D-220).
+  it("has a thread that starts with its making, cleared for agents by its author, and no one working on it", async () => {
     const comment = await make();
     expect(comment.claimed_by).toBeNull();
     expect(comment.fix_commit).toBeNull();
-    expect(comment.thread).toEqual([expect.objectContaining({ type: "created", by: { name: "Local reviewer" }, to_status: "open" })]);
+    expect(comment.thread).toEqual([
+      expect.objectContaining({ type: "created", by: { name: "Local reviewer" }, to_status: "open" }),
+      expect.objectContaining({ type: "cleared", by: { name: "Local reviewer" } }),
+    ]);
   });
 });
 
@@ -76,6 +80,7 @@ describe("replies", () => {
     expect(after.status).toBe("open");
     expect(after.thread.map((e) => [e.type, e.by?.name, e.text])).toEqual([
       ["created", "Local reviewer", null],
+      ["cleared", "Local reviewer", null],
       ["reply", "Agent", "Which month should it compare with?"],
       ["reply", "Local reviewer", "Last month."],
     ]);
@@ -89,8 +94,8 @@ describe("replies", () => {
     const answers = await Promise.all(texts.map((text) => post(`/api/comments/${comment.number}/replies`, { text })));
     expect(answers.map((a) => a.status)).toEqual(texts.map(() => 201));
     const thread = (await ok(await app.request(`/api/comments/${comment.number}`))).thread;
-    expect(thread[0]!.type).toBe("created");
-    expect(thread.slice(1).map((e) => e.text).sort()).toEqual([...texts].sort());
+    expect(thread.slice(0, 2).map((e) => e.type)).toEqual(["created", "cleared"]);
+    expect(thread.slice(2).map((e) => e.text).sort()).toEqual([...texts].sort());
   });
 
   it("need words", async () => {
@@ -284,7 +289,7 @@ describe("what an agent may do (D-086)", () => {
     );
     const after = commentSchema.parse(await (await app.request(`/api/comments/${question.number}`)).json());
     expect(after.status).toBe("open");
-    expect(after.thread).toHaveLength(1);
+    expect(after.thread.map((e) => e.type)).toEqual(["created", "cleared"]);
   });
 
   it("and does not mark won't do, even while it holds the comment", async () => {

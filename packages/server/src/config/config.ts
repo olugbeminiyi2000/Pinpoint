@@ -26,6 +26,9 @@ export type ServerConfig = {
   // Whether the sample app's project is made at start (PINPOINT_SAMPLE_PROJECT): yes when run from
   // the source, beside the sample app; the Docker image turns it off, as a team's server starts empty.
   sampleProject: boolean;
+  // Agents read and work on a comment only once a developer has cleared it (D-220,
+  // PINPOINT_AGENTS_NEED_CLEARING): on by default; a team that trusts every reviewer may turn it off.
+  agentsNeedClearing: boolean;
 };
 
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -86,6 +89,8 @@ export function configFrom(
   const pictureDir = path.resolve(env.PINPOINT_PICTURE_DIR ?? defaults.pictureDir);
   const sample = env.PINPOINT_SAMPLE_PROJECT ?? defaults.sample;
   if (sample !== "on" && sample !== "off") throw new Error(`Pinpoint: PINPOINT_SAMPLE_PROJECT "${sample}" is not "on" or "off".`);
+  const clearing = env.PINPOINT_AGENTS_NEED_CLEARING ?? "on";
+  if (clearing !== "on" && clearing !== "off") throw new Error(`Pinpoint: PINPOINT_AGENTS_NEED_CLEARING "${clearing}" is not "on" or "off".`);
   return {
     mode,
     port,
@@ -103,5 +108,6 @@ export function configFrom(
       name: env.PINPOINT_AUTHOR_NAME ?? "Local reviewer",
     },
     sampleProject: sample === "on",
+    agentsNeedClearing: clearing === "on",
   };
 }

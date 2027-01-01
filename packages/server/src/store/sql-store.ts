@@ -1088,7 +1088,7 @@ export class SqlStore implements Store {
     });
   }
 
-  async createComment({ projectId, author, data, codeLocation }: CreateComment): Promise<CreateCommentResult> {
+  async createComment({ projectId, author, data, codeLocation, clearedByAuthor }: CreateComment): Promise<CreateCommentResult> {
     const earlier = await this.idByClient(projectId, data.client_id);
     if (earlier) return { comment: (await this.byId(earlier))!, created: false };
     const url = new URL(data.page.url);
@@ -1148,6 +1148,7 @@ export class SqlStore implements Store {
         // Who it is for, then each person named with @ (D-169), checked by the route beforehand.
         if (data.for_person) await addEvent(tx, this.accent, { ...by, type: "passed", to_person_id: data.for_person });
         for (const person of data.tagged ?? []) await addEvent(tx, this.accent, { ...by, type: "tagged", to_person_id: person });
+        if (clearedByAuthor) await addEvent(tx, this.accent, { ...by, type: "cleared" });
         await addWords(tx, this.accent, row.id, commentWords({ title: data.title, text: data.text, plainName: data.plain_name, pagePath: url.pathname, codeLocation }), { projectId });
         return row.id;
       });
@@ -1467,6 +1468,33 @@ export class SqlStore implements Store {
       await tx.updateTable("comment").set({ updated_at: this.accent.now() }).where("id", "=", commentId).execute();
       await addEvent(tx, this.accent, { comment_id: commentId, actor_person_id: actor.personId, actor_key_id: actor.keyId, type: "reply", text });
     });
+  }
+
+  async clearForAgents(commentId: string, actor: Actor): Promise<boolean> {
+    return this.db.transaction().execute(async (tx) => {
+      // The comment changed first, so this transaction holds its row: two clears at once add one line.
+      await tx.updateTable("comment").set({ updated_at: this.accent.now() }).where("id", "=", commentId).execute();
+      const seen = await tx.selectFrom("event").select("id").where("comment_id", "=", commentId).where("type", "=", "cleared").executeTakeFirst();
+      if (seen) return false;
+      await addEvent(tx, this.accent, { comment_id: commentId, actor_person_id: actor.personId, actor_key_id: actor.keyId, type: "cleared" });
+      return true;
+    });
+  }
+
+  async clearedAmong(projectKey: string, numbers: readonly string[]): Promise<Set<string>> {
+    const ns = numbers.map(parseNumber).filter((p): p is NonNullable<typeof p> => p !== null && p.projectKey === projectKey).map((p) => p.n);
+    if (ns.length === 0) return new Set();
+    const rows = await this.db
+      .selectFrom("comment")
+      .innerJoin("project", "project.id", "comment.project_id")
+      .innerJoin("event", "event.comment_id", "comment.id")
+      .select("comment.number")
+      .distinct()
+      .where("project.key", "=", projectKey)
+      .where("comment.number", "in", ns)
+      .where("event.type", "=", "cleared")
+      .execute();
+    return new Set(rows.map((r) => formatNumber(projectKey, Number(r.number))));
   }
 
   async moveComment(commentId: string, actor: Actor, move: Move): Promise<MoveRefused | null> {

@@ -4,6 +4,7 @@
 export * from "./account/account-schemas";
 export * from "./api/api-schemas";
 export * from "./brief/format-brief";
+export * from "./brief/instruction-signs";
 export * from "./capture/anchor-schema";
 export * from "./capture/build-info-schema";
 export * from "./capture/element-id";
@@ -12,6 +13,7 @@ export * from "./capture/records-schemas";
 export * from "./comment/action-schemas";
 export * from "./comment/code-location-schema";
 export * from "./comment/comment-schemas";
+export * from "./comment/agent-clearing";
 export * from "./comment/commit-words";
 export * from "./comment/page-group";
 export * from "./comment/search-words";

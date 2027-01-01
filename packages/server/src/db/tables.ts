@@ -17,7 +17,7 @@ type Time = ColumnType<Date, Date | string, Date | string>;
 
 type ChangeKind = (typeof CHANGE_KINDS)[number];
 
-export type EventType = "created" | "reply" | "status" | "claimed" | "fix_linked" | "fix_live" | "commit_mentioned" | "passed" | "extra_added" | "tagged";
+export type EventType = "created" | "reply" | "status" | "claimed" | "fix_linked" | "fix_live" | "commit_mentioned" | "passed" | "extra_added" | "tagged" | "cleared";
 
 type MaybeNull<T> = ColumnType<T | null, T | null | undefined, T | null>;
 

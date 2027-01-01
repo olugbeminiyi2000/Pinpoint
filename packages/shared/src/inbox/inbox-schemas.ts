@@ -65,7 +65,7 @@ export type Extra = z.infer<typeof extraSchema>;
 const rect = z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() });
 const location = z.object({ file: z.string(), line: z.number(), col: z.number(), tag: z.nullable(z.string()), component: z.nullable(z.string()), shared: z.boolean() });
 export const threadEventSchema = z.object({
-  type: z.enum(["created", "reply", "status", "claimed", "fix_linked", "fix_live", "commit_mentioned", "passed", "extra_added", "tagged"]),
+  type: z.enum(["created", "reply", "status", "claimed", "fix_linked", "fix_live", "commit_mentioned", "passed", "extra_added", "tagged", "cleared"]),
   by: z.nullable(person),
   text: z.nullable(z.string()),
   from_status: z.nullable(z.enum(COMMENT_STATUSES)),

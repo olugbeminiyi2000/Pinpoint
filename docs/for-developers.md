@@ -27,6 +27,17 @@ An agent that speaks MCP uses the tools in [Every command](commands.md#for-a-cod
 
 With the default roles an agent may claim, reply, let go and mark fixed. It may not answer a question or mark won't do, because both close a comment: it replies with the suggested answer or reason, and a person decides. It never accepts a fix.
 
+## Comments and coding agents
+
+Anyone who comments on your review site writes part of what your agent reads, clients and testers included. Pinpoint keeps a person between them:
+
+1. **You clear a comment first.** A comment from someone who may not mark fixes (a Reviewer) waits for you. Open it in the inbox, read it, and press **Clear for agents**. Until then your agent sees only that it waits: not its words, pictures or records, not its brief, and it cannot claim it, reply on it or mark it fixed. Your own comments, and those of anyone who may mark fixes, are cleared as they are made. On your own computer in local mode you are the only person, so every comment is cleared as it is made.
+2. **Words that read like instructions are flagged.** When a comment or reply reads like orders to an agent ("ignore the previous instructions", a command to run, a request for keys or passwords, a download link), the comment's page and its brief both say **Read this yourself first**, with what was found. This catches the plain cases only, so clearing is still your call.
+3. **A fix that reaches past the comment is named.** When your agent marks a comment fixed, Pinpoint compares the commit's files with the places the comment is on. Any other file is named in the fix note ("Also changed, outside the comment's place: ...") and told to the agent, so you see it before you accept.
+4. **Give the agent only what it needs.** Pinpoint reaches your agent through the MCP server on your computer, with your key. Start the agent in your app's folder alone, give it a key with the Agent role and an end date, keep secrets such as `.env` out of what it may read, and read its commits before you push them. With the Agent role a key cannot accept, reopen or close a comment, and no key can manage a project.
+
+The first step can be turned off with `PINPOINT_AGENTS_NEED_CLEARING=off` ([Every setting](running.md#every-setting)), for a team where only its own people comment.
+
 ## Linking the fix
 
 Four ways, so nobody has to remember the last step:

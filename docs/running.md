@@ -370,6 +370,7 @@ Every environment variable the server reads; it reads no others. The image sets 
 | `PINPOINT_PICTURE_BUCKET` | A bucket to keep pictures in instead, as `s3://<bucket>` or `s3://<bucket>/<part>/` | Not used: pictures go in the folder |
 | `PINPOINT_SECRET` | Signs the picture addresses the server hands out, which last 10 minutes | A new random one at each start |
 | `PINPOINT_SAMPLE_PROJECT` | `on` or `off`: whether the sample app's project is made at start | `on`; image: `off` |
+| `PINPOINT_AGENTS_NEED_CLEARING` | `on` or `off`: whether a coding agent waits until a developer clears a comment before it can read or work on it ([Comments and coding agents](for-developers.md#comments-and-coding-agents)) | `on` |
 | `PINPOINT_AUTHOR_NAME`, `PINPOINT_AUTHOR_EMAIL` | In local mode, who the comments are by | `Local reviewer`, `reviewer@localhost` |
 | `PINPOINT_WIDGET_DIR`, `PINPOINT_INBOX_DIR` | Where the built widget and inbox are | Their places in the source and in the image; nobody needs to change them |
 

@@ -23,6 +23,7 @@ export const SERVER_SETTINGS = [
   "PINPOINT_AUTHOR_EMAIL",
   "PINPOINT_WIDGET_DIR",
   "PINPOINT_INBOX_DIR",
+  "PINPOINT_AGENTS_NEED_CLEARING",
 ] as const;
 
 // Names other parts of Pinpoint read, which may sit in the same environment as the server: the

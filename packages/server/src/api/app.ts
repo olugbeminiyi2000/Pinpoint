@@ -30,6 +30,10 @@ import {
   newLinkSchema,
   newExtraImageSchema,
   formatBrief,
+  hiddenFromAgents,
+  isClearedForAgents,
+  notClearedReason,
+  summaryForAgents,
   replySchema,
   statusChangeSchema,
   projectKeySchema,
@@ -88,6 +92,9 @@ export type AppDeps = {
   widgetDir: string;
   author: PersonRecord;
   agent: PersonRecord; // who an agent's actions are recorded under until keys arrive (M3)
+  // Agents read and work on a comment only once a developer has cleared it (D-220); on unless the
+  // server is started with PINPOINT_AGENTS_NEED_CLEARING=off.
+  agentsNeedClearing?: boolean;
 };
 
 // The header an agent's requests carry in local mode, which has no keys (D-079).
@@ -141,6 +148,7 @@ function filterOf(query: CommentListQuery, me: string | null): CommentFilter {
 export function makeApp(deps: AppDeps): PinpointApp {
   const { store, pictures, secret, publicUrl, widgetDir, author, agent } = deps;
   const mode = deps.mode ?? "local";
+  const needsClearing = deps.agentsNeedClearing ?? true;
   const app = new Hono<Env>();
   const auth = makeAuth({
     mode,
@@ -184,6 +192,10 @@ export function makeApp(deps: AppDeps): PinpointApp {
   // A key never acts as an Owner (11.6, limit 3), nor does the widget. For the widget this is a second
   // line: every use of isOwner is already behind `not_for_widget` or a permission it never holds.
   const isOwner = (c: Context<Env>): boolean => (mode === "local" ? kindOf(c) === "person" : !keyIn(c) && !widgetIn(c) && c.get("person").owner);
+  // An agent asking, on a server where agents wait for a developer to clear a comment (D-220).
+  const agentWaits = (c: Context<Env>): boolean => needsClearing && kindOf(c) === "agent";
+  // Whether this agent must wait before working on this comment: it is not cleared yet.
+  const waitingFor = async (c: Context<Env>, ref: CommentRef): Promise<boolean> => agentWaits(c) && !(await store.clearedAmong(ref.projectKey, [ref.number])).has(ref.number);
 
   // What the one asking holds on a project, read on every request: a changed role counts on the
   // next one. Local mode: the local person holds everything, the agent the Agent role. A key holds
@@ -425,6 +437,8 @@ export function makeApp(deps: AppDeps): PinpointApp {
       author: by,
       data: { ...parsed.data, for_person: forPerson, tagged },
       codeLocation: await codeLocationOf(parsed.data, project, store),
+      // Someone who may mark fixes is the one who would clear it, so theirs is cleared as it is made (D-220).
+      clearedByAuthor: kindOf(c) === "person" && c.get("held").has("fix"),
     });
     return c.json(comment, created ? 201 : 200);
   });
@@ -440,7 +454,12 @@ export function makeApp(deps: AppDeps): PinpointApp {
     const me = actorOf(c).id;
     const found = await searched(key, filterOf(query.data, me), query.data.q, me);
     if ("refused" in found) return refuse(c, 400, "invalid", found.refused);
-    return c.json("nothing" in found ? { items: [], next: null } : await store.listComments(key, found.filter));
+    if ("nothing" in found) return c.json({ items: [], next: null });
+    const page = await store.listComments(key, found.filter);
+    if (!agentWaits(c)) return c.json(page);
+    // An agent sees which comments wait to be cleared, never their words (D-220).
+    const cleared = await store.clearedAmong(key, page.items.map((s) => s.number));
+    return c.json({ ...page, items: page.items.map((s) => summaryForAgents(s, cleared.has(s.number))) });
   });
 
   // The pins of one page (6.6, D-157), for the widget: the comments made on it in one place, newest
@@ -448,7 +467,10 @@ export function makeApp(deps: AppDeps): PinpointApp {
   route.get("/api/projects/:key/pins", { ...BY_KEY, needs: "view" }, async (c) => {
     const query = pinsQuerySchema.safeParse(c.req.query());
     if (!query.success) return refuse(c, 400, "invalid", `The pins cannot be read. ${describeIssue(query.error)}.`);
-    return c.json(await store.pinsOn(c.get("project").key, query.data.env, query.data.page, actorOf(c).id, PINS_MOST));
+    const pins = await store.pinsOn(c.get("project").key, query.data.env, query.data.page, actorOf(c).id, PINS_MOST);
+    if (!agentWaits(c)) return c.json(pins);
+    const cleared = await store.clearedAmong(c.get("project").key, pins.items.map((p) => p.number));
+    return c.json({ ...pins, items: pins.items.map((p) => summaryForAgents(p, cleared.has(p.number))) });
   });
 
   // How many comments each filter choice would show (13.1, M4 step 1), for the inbox's filters.
@@ -465,7 +487,7 @@ export function makeApp(deps: AppDeps): PinpointApp {
   route.get("/api/comments/:number", { ...BY_NUMBER, needs: "view" }, async (c) => {
     const comment = await store.getComment(c.get("ref").number);
     if (!comment) return refuse(c, 404, "not_found", "There is no comment with that number.");
-    return c.json(comment);
+    return c.json(agentWaits(c) ? hiddenFromAgents(comment) : comment);
   });
 
   // The brief (design.md 14.5, D-081): the comment as Markdown. Today's lines are added by the CLI
@@ -473,7 +495,18 @@ export function makeApp(deps: AppDeps): PinpointApp {
   route.get("/api/comments/:number/brief", { ...BY_NUMBER, needs: "view" }, async (c) => {
     const comment = await store.getComment(c.get("ref").number);
     if (!comment) return refuse(c, 404, "not_found", "There is no comment with that number.");
+    if (agentWaits(c) && !isClearedForAgents(comment)) return refuse(c, 403, "not_cleared", notClearedReason(comment.number));
     return c.body(formatBrief(comment), 200, { "Content-Type": "text/markdown; charset=utf-8" });
+  });
+
+  // Clearing a comment for agents (D-220): a developer has read what the reviewer wrote, so an agent
+  // may read it as its task. Whoever may mark fixes clears, as a person: never an agent, whatever
+  // its key's role holds, as the point is that a person read it first.
+  route.post("/api/comments/:number/clear", { ...BY_NUMBER, needs: "fix" }, async (c) => {
+    const ref = c.get("ref");
+    if (kindOf(c) === "agent") return refuse(c, 403, "not_allowed", `An agent may not clear ${ref.number}: a developer reads it first, then clears it in the inbox.`);
+    await store.clearForAgents(ref.id, actor(c));
+    return c.json(await store.getComment(ref.number));
   });
 
   // ---------- Working on a comment (design.md 12.2, 14.3) ----------
@@ -481,6 +514,7 @@ export function makeApp(deps: AppDeps): PinpointApp {
 
   route.post("/api/comments/:number/replies", { ...BY_NUMBER, needs: "reply" }, small, async (c) => {
     const ref = c.get("ref");
+    if (await waitingFor(c, ref)) return refuse(c, 403, "not_cleared", notClearedReason(ref.number));
     const parsed = replySchema.safeParse(await jsonBody(c));
     if (!parsed.success) return refuse(c, 400, "invalid", `The reply was not saved. ${describeIssue(parsed.error)}.`);
     await store.addReply(ref.id, actor(c), parsed.data.text);
@@ -495,6 +529,7 @@ export function makeApp(deps: AppDeps): PinpointApp {
   // Owner or Admin (`accept` with `release_any`) may do them on anyone's (D-153, D-182).
   const move = async (c: Context<Env>, change: Parameters<typeof moveFor>[0]) => {
     const ref = c.get("ref");
+    if (await waitingFor(c, ref)) return refuse(c, 403, "not_cleared", notClearedReason(ref.number));
     const held = c.get("held");
     const anyClaim = change.action === "unclaim" && held.has("release_any");
     // An Owner or Admin may move on what someone else works on (D-177).
@@ -570,7 +605,11 @@ export function makeApp(deps: AppDeps): PinpointApp {
   route.post("/api/projects/:key/waiting-comments", { ...BY_KEY, needs: "view" }, small, async (c) => {
     const parsed = waitingQuerySchema.safeParse(await jsonBody(c));
     if (!parsed.success) return refuse(c, 400, "invalid", `The files were not read. ${describeIssue(parsed.error)}.`);
-    return c.json(await store.waitingAt(c.get("project").id, [...new Set(parsed.data.files)], WAITING_SHOWN_MAX));
+    const waiting = await store.waitingAt(c.get("project").id, [...new Set(parsed.data.files)], WAITING_SHOWN_MAX);
+    if (!agentWaits(c)) return c.json(waiting);
+    // A key's hook reminder names the part, never a title a reviewer wrote, until it is cleared (D-220).
+    const cleared = await store.clearedAmong(c.get("project").key, waiting.comments.map((w) => w.number));
+    return c.json({ ...waiting, comments: waiting.comments.map((w) => (cleared.has(w.number) ? w : { ...w, title: null })) });
   });
 
   // ---------- Pictures (design.md 7.4, 9.4) ----------
@@ -689,6 +728,7 @@ export function makeApp(deps: AppDeps): PinpointApp {
 
   route.post("/api/comments/:number/links", { ...BY_NUMBER, needs: "reply" }, small, async (c) => {
     const ref = c.get("ref");
+    if (await waitingFor(c, ref)) return refuse(c, 403, "not_cleared", notClearedReason(ref.number));
     const parsed = newLinkSchema.safeParse(await jsonBody(c));
     if (!parsed.success) return refuse(c, 400, "invalid", `The link was not added. ${describeIssue(parsed.error)}.`);
     const project = await store.findProject(ref.projectKey);
@@ -700,6 +740,7 @@ export function makeApp(deps: AppDeps): PinpointApp {
 
   route.post("/api/comments/:number/images", { ...BY_NUMBER, needs: "reply" }, small, async (c) => {
     const ref = c.get("ref");
+    if (await waitingFor(c, ref)) return refuse(c, 403, "not_cleared", notClearedReason(ref.number));
     const parsed = newExtraImageSchema.safeParse(await jsonBody(c));
     if (!parsed.success) return refuse(c, 400, "invalid", `The image was not added. ${describeIssue(parsed.error)}.`);
     const project = await store.findProject(ref.projectKey);
@@ -832,6 +873,10 @@ export function makeApp(deps: AppDeps): PinpointApp {
       const found = await searched(key, { ...filterOf(query.data, null), environment: shown, limit: 50 }, query.data.q, null);
       if ("refused" in found) return missing(c, found.refused);
       list = "nothing" in found ? { items: [], next: null } : await store.listComments(key, found.filter);
+      if (agentWaits(c)) {
+        const cleared = await store.clearedAmong(key, list.items.map((s) => s.number));
+        list = { ...list, items: list.items.map((s) => summaryForAgents(s, cleared.has(s.number))) };
+      }
     } catch (error) {
       if (error instanceof BadCursor) return missing(c, "That page of the list does not exist.");
       throw error;
@@ -843,7 +888,7 @@ export function makeApp(deps: AppDeps): PinpointApp {
     const comment = await store.getComment(c.get("ref").number);
     if (!comment) return missing(c, "There is no comment with that number in this project.");
     const project = await store.findProject(comment.project);
-    return page(c, savedCommentPage(comment, project?.name ?? comment.project, pictureUrl));
+    return page(c, savedCommentPage(agentWaits(c) ? hiddenFromAgents(comment) : comment, project?.name ?? comment.project, pictureUrl));
   });
 
   return app;

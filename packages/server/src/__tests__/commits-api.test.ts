@@ -58,7 +58,7 @@ describe("Fixes in a commit message", () => {
     ]);
     const after = await read(c.number);
     expect([after.status, after.claimed_by?.name, after.fix_commit]).toEqual(["fixed", "Agent", commit]);
-    expect(after.thread.slice(1).map((e) => [e.type, e.by?.name, e.from_status, e.to_status, e.text, e.commit])).toEqual([
+    expect(after.thread.slice(2).map((e) => [e.type, e.by?.name, e.from_status, e.to_status, e.text, e.commit])).toEqual([
       ["claimed", "Agent", "open", "in_progress", null, null],
       ["fix_linked", "Agent", "in_progress", "fixed", "Totals count refunds", commit],
     ]);
@@ -69,14 +69,14 @@ describe("Fixes in a commit message", () => {
   it("keeps every thread in the order its lines were written, even lines written at the same moment", async () => {
     const comments = await Promise.all(Array.from({ length: 10 }, () => make()));
     await report(`Totals count refunds\n\n${comments.map((c) => `Fixes ${c.number}`).join("\n")}`);
-    for (const c of comments) expect((await read(c.number)).thread.map((e) => e.type)).toEqual(["created", "claimed", "fix_linked"]);
+    for (const c of comments) expect((await read(c.number)).thread.map((e) => e.type)).toEqual(["created", "cleared", "claimed", "fix_linked"]);
   });
 
   it("fixes one its sender already holds", async () => {
     const c = await make();
     expect((await post(`/api/comments/${c.number}/status`, { action: "claim" })).status).toBe(200);
     expect((await report(`Fixes ${c.number}`))[0]!.outcome).toBe("fixed");
-    expect((await read(c.number)).thread.map((e) => e.type)).toEqual(["created", "claimed", "fix_linked"]);
+    expect((await read(c.number)).thread.map((e) => e.type)).toEqual(["created", "cleared", "claimed", "fix_linked"]);
   });
 
   it("never takes a comment someone else holds: it is only mentioned, saying so", async () => {
@@ -115,7 +115,7 @@ describe("other numbers in a message", () => {
     const after = await read(c.number);
     expect(after.status).toBe("open");
     expect(after.thread.at(-1)).toMatchObject({ type: "commit_mentioned", text: `Tidy the chart (see ${c.number}, ${elsewhere.number} and SAMPLE-99999)`, commit });
-    expect((await read(elsewhere.number)).thread).toHaveLength(1);
+    expect((await read(elsewhere.number)).thread).toHaveLength(2);
   });
 });
 
@@ -131,8 +131,8 @@ describe("the same commit again", () => {
       ["already", `${fixedOne.number} already has ${commit.slice(0, 7)}; nothing changed.`],
       ["already", `${mentionedOne.number} already has ${commit.slice(0, 7)}; nothing changed.`],
     ]);
-    expect((await read(fixedOne.number)).thread).toHaveLength(3);
-    expect((await read(mentionedOne.number)).thread).toHaveLength(2);
+    expect((await read(fixedOne.number)).thread).toHaveLength(4);
+    expect((await read(mentionedOne.number)).thread).toHaveLength(3);
   });
 
   it("sent many times at the same moment, is linked once", async () => {
@@ -140,7 +140,7 @@ describe("the same commit again", () => {
     const commit = commitId();
     const all = await Promise.all(Array.from({ length: 8 }, () => report(`Fixes ${c.number}`, commit)));
     expect(all.map((links) => links[0]!.outcome).sort()).toEqual(["already", "already", "already", "already", "already", "already", "already", "fixed"]);
-    expect((await read(c.number)).thread.map((e) => e.type)).toEqual(["created", "claimed", "fix_linked"]);
+    expect((await read(c.number)).thread.map((e) => e.type)).toEqual(["created", "cleared", "claimed", "fix_linked"]);
   });
 });
 

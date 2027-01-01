@@ -55,6 +55,8 @@ export type CreateComment = {
   author: Actor;
   data: NewComment;
   codeLocation: CodeLocation;
+  // Made by someone who may mark fixes: it is cleared for agents as it is made (D-220).
+  clearedByAuthor?: boolean;
 };
 
 // `created` is false when a comment with the same client id was already made: a retry.
@@ -347,6 +349,10 @@ export interface Store {
 
   // Adds a reply to the thread.
   addReply(commentId: string, actor: Actor, text: string): Promise<void>;
+  // Clears a comment for agents (D-220): a "cleared" line in its thread. False when it already was.
+  clearForAgents(commentId: string, actor: Actor): Promise<boolean>;
+  // Which of these comments of a project are cleared for agents, by number ("SAMPLE-12").
+  clearedAmong(projectKey: string, numbers: readonly string[]): Promise<Set<string>>;
   // Makes a status change in one step (status-rules.ts): only if the comment's status is still one
   // of `move.from` (and its kind and claimer fit), it moves to `move.to` and the event is added.
   // Two changes at the same moment cannot both pass: the second sees the first one's status.

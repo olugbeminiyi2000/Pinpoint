@@ -68,6 +68,8 @@ function eventWords(e: ThreadEvent, environment: string): Safe {
       return e.text ? html`${who} added a link:` : html`${who} added an image.`;
     case "commit_mentioned":
       return html`${who} mentioned it in commit <span class="mono">${(e.commit ?? "").slice(0, 7)}</span>:`;
+    case "cleared":
+      return html`${who} cleared it for agents.`;
     case "status":
       if (e.from_status === "in_progress" && e.to_status === "open") return html`${who} let it go; it is open again.`;
       return html`${who} marked it ${e.to_status ? STATUS_WORDS[e.to_status] : "changed"}${e.text ? ":" : "."}`;
@@ -76,12 +78,14 @@ function eventWords(e: ThreadEvent, environment: string): Safe {
 
 // Every event, oldest first, each with who and when; what they wrote kept as they wrote it.
 export function threadCard(c: Comment): Safe {
-  const items = c.thread.map(
+  // The author's own comment is cleared for agents as it is made (D-220): nothing to tell.
+  const shown = c.thread.filter((e) => !(e.type === "cleared" && e.by?.name === c.author.name));
+  const items = shown.map(
     (e) => html`<li class="event ${e.type}">
 <div class="event-head"><span>${eventWords(e, c.environment)}</span><span class="soft">${when(e.at)}</span></div>
 ${e.text ? html`<p class="text-block said">${e.text}</p>` : null}
 </li>`,
   );
-  const more = c.thread.length > 1 ? null : html`<p class="soft">No replies or changes yet.</p>`;
-  return html`<div class="card"><h2>Thread (${c.thread.length})</h2><ol class="thread">${items}</ol>${more}</div>`;
+  const more = shown.length > 1 ? null : html`<p class="soft">No replies or changes yet.</p>`;
+  return html`<div class="card"><h2>Thread (${shown.length})</h2><ol class="thread">${items}</ol>${more}</div>`;
 }

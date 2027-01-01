@@ -170,7 +170,7 @@ describe("a commit saying it fixes a comment (12.4, D-113)", () => {
     expect(devs.links[0]!.outcome).toBe("fixed");
     const after = commentSchema.parse(await (await send(owner, "GET", `/api/comments/${made.number}`)).json());
     expect([after.status, after.claimed_by?.name, after.fix_commit]).toEqual(["fixed", "Dee Dev", "2".repeat(40)]);
-    expect(after.thread.map((e) => [e.type, e.by?.name])).toEqual([["created", "Olu Owner"], ["commit_mentioned", "Rita Rev"], ["claimed", "Dee Dev"], ["fix_linked", "Dee Dev"]]);
+    expect(after.thread.map((e) => [e.type, e.by?.name])).toEqual([["created", "Olu Owner"], ["cleared", "Olu Owner"], ["commit_mentioned", "Rita Rev"], ["claimed", "Dee Dev"], ["fix_linked", "Dee Dev"]]);
   });
 });
 

@@ -34,6 +34,8 @@ export function threadWords(e: ThreadLine, environment: ChosenComment["environme
       return e.text ? `${who} added a link` : `${who} added an image`;
     case "commit_mentioned":
       return `${who} mentioned it in commit ${commit}`;
+    case "cleared":
+      return `${who} cleared it for agents`;
     case "status":
       if (e.from_status === "in_progress" && e.to_status === "open") return `${who} let it go; it is open again`;
       // A move said as what the person did, the way it reads in the thread (D-179).
@@ -56,6 +58,9 @@ const siteOf = (address: string): string => {
   }
 };
 
+// The author's own comment is cleared for agents as it is made (D-220): a line with nothing to tell.
+const ownClearing = (e: ThreadLine, c: ChosenComment): boolean => e.type === "cleared" && e.by?.name === c.author.name;
+
 // The conversation (D-178), oldest first: each message with its writer's round mark, name and what
 // they did, the words in a card; each piece of activity one short quiet line.
 export function CommentThread({ comment, me }: { comment: ChosenComment; me: string }) {
@@ -69,7 +74,7 @@ export function CommentThread({ comment, me }: { comment: ChosenComment; me: str
         <span className="part-count">{messages === 1 ? "1 message" : `${messages} messages`}</span>
       </div>
       <ol className="thread">
-        {comment.thread.map((e, n) => {
+        {comment.thread.filter((e) => !ownClearing(e, comment)).map((e, n) => {
           const when = (
             <Hint text={exactTime(e.at)}>
               <span className="thread-when" tabIndex={0}>

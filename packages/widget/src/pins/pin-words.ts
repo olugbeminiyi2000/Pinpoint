@@ -52,6 +52,8 @@ export function threadWords(e: ThreadEvent): string {
       return `${who} tagged ${e.to?.name ?? "someone"}`;
     case "commit_mentioned":
       return `${who} mentioned it in commit ${commit}`;
+    case "cleared":
+      return `${who} cleared it for agents`;
     case "extra_added":
       return e.text ? `${who} added a link` : `${who} added an image`;
     case "status":

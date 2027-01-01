@@ -22,7 +22,7 @@ export default defineConfig({
 				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` } },
 			],
 			social: [{ icon: 'github', label: 'Pinpoint on GitHub', href: 'https://github.com/olugbeminiyi2000/Pinpoint' }],
-			description: "Pin a comment to the exact part of a running web app; the coding agent gets the file and line that drew it.",
+			description: "Pin a comment to the exact part of a running web app; the developer gets the file and line that drew it, to fix by hand or with a coding agent.",
 			customCss: [
 				'@fontsource/instrument-serif/400.css',
 				'@fontsource/instrument-serif/400-italic.css',

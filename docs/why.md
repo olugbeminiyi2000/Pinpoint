@@ -6,13 +6,13 @@ A team builds a web app. Every change goes out to a demo copy, and people who ar
 
 Their feedback reaches the developers as a screenshot in a chat, a general remark ("the numbers look off"), or notes from a meeting. Each loses the link between **what the reviewer saw** and **where it lives in the code**: which element, on which page, in which state, on which version of the app.
 
-Developers now work through coding agents. An agent is fast and precise when it is told exactly where to look. When it has to guess, it changes the wrong card, the wrong file or the wrong words, and a person catches it at the next look-over.
+Whether a developer makes the change by hand or with a coding agent, the work is fast and precise when they are told exactly where to look. When they have to guess, the wrong card, file or words get changed, and someone catches it at the next look-over.
 
 ## What Pinpoint does
 
 1. **The reviewer comments on the app itself.** They turn on comment mode, point at the part they mean (it is outlined and named in plain words), and type what they want. It takes seconds and needs no technical words.
 2. **The comment carries everything.** The page and its state, the part chosen, pictures of it, the app's version, the source file and line that drew it, the requests behind it, and who asked.
-3. **The developer's coding agent gets a brief.** What was asked, where it is in today's code, and what was on screen. It makes the change and marks the comment fixed, with the commit.
+3. **The developer they tag gets a brief.** What was asked, where it is in today's code, and what was on screen. They make the change by hand, or pass the brief to a coding agent, and mark the comment fixed.
 4. **The reviewer checks the fix.** They are told when it is live, open the exact spot with one click, and accept it or reopen it with a reply.
 
 Two sides make this work ([the two sides](running.md#the-two-sides)). A small part goes **inside your app**: it marks where each part of the page comes from when the app is built, and shows the comment button to reviewers who turn Pinpoint on. **Pinpoint's server** runs beside your app: it keeps the comments and their pictures, and serves the inbox where the team reads them.

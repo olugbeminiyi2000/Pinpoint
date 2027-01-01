@@ -2780,3 +2780,10 @@ Kinds:
 - **Files:** `site/public/video/pinpoint-walkthrough.mp4` and its cover `pinpoint-walkthrough.jpg`; it loads only when played (`preload="none"`).
 - **Affects:** site/src/pages/index.astro
 - **Decided by:** the user (the story, the team-first message, the voices, the blue look, the music)
+
+## D-217 (1 Jan 2027): The developer comes first in how Pinpoint is described
+
+- **What changed:** the home page's opening paragraph, the site's one-line description (search results and link previews), the README's opening and "Why Pinpoint" step 3 now say the developer the reviewer tags gets the comment and fixes it, by hand or with a coding agent. Before, they said the coding agent gets it.
+- **Why:** Pinpoint is for development teams working together; a coding agent is one way a developer may choose to make the fix, not the point of the tool. This matches the walkthrough video (D-216).
+- **Affects:** site/src/pages/index.astro, site/astro.config.mjs, README.md, docs/why.md
+- **Decided by:** the user

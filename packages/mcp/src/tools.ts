@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { briefWithToday, changeStatus, fixed, PinpointError, projectOf, reply, SKILL_FILE, type ApiClient, type Context } from "@pinpointjs/cli";
+import { briefWithToday, changeStatus, fixed, namedFiles, PinpointError, projectOf, reply, SKILL_FILE, type ApiClient, type Context } from "@pinpointjs/cli";
 import { runGit, type Git } from "@pinpointjs/line-map";
 import { commentKindSchema, commentStatusSchema, pictureKindSchema } from "@pinpointjs/shared";
 import { z } from "zod";
@@ -153,7 +153,7 @@ export function makeMcpServer({ codeDir, project, client, git = runGit }: McpOpt
       const { comment, uncommitted, outside } = await fixed(await ctx(), numberOf(number), note, commit ?? "HEAD");
       const warning =
         (uncommitted ? " Note: this folder has changes that are not committed, so they are not in that commit." : "") +
-        (outside.length ? ` The commit also changed files the comment is not on (${outside.join(", ")}); the fix note names them, so tell the developer why they changed.` : "");
+        (outside.length ? ` The commit also changed files the comment is not on (${namedFiles(outside)}); the fix note names them, so tell the developer why they changed.` : "");
       return said(`${comment.number} is fixed in ${comment.fix_commit?.slice(0, 7)}.${warning}`);
     },
   );

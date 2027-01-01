@@ -96,9 +96,13 @@ export function outsideFiles(changed: readonly string[], on: ReadonlySet<string>
 const OUTSIDE_NAMED = 10;
 // The line added to the fix note, so the developer and the reviewer see it too.
 export function outsideLine(outside: readonly string[]): string {
-  const named = outside.slice(0, OUTSIDE_NAMED).join(", ");
-  const more = outside.length > OUTSIDE_NAMED ? ` and ${outside.length - OUTSIDE_NAMED} more` : "";
-  return `Also changed, outside the comment's place: ${named}${more}.`;
+  return `Also changed, outside the comment's place: ${namedFiles(outside)}.`;
+}
+
+// Ten files by name, then how many more: for the fix note and for the agent (D-223).
+export function namedFiles(files: readonly string[]): string {
+  const named = files.slice(0, OUTSIDE_NAMED).join(", ");
+  return files.length > OUTSIDE_NAMED ? `${named} and ${files.length - OUTSIDE_NAMED} more` : named;
 }
 
 // Links the fixing commit. Says when the working copy has changes the commit does not hold, so
@@ -108,7 +112,8 @@ export async function fixed(ctx: Context, number: string, note: string, commit =
   const git = ctx.git ?? runGit;
   const full = await fullCommit(ctx.codeDir, commit, git);
   const status = await git(ctx.codeDir, ["status", "--porcelain", "--untracked-files=no", "--", "."]);
-  const changed = await git(ctx.codeDir, ["diff-tree", "--no-commit-id", "--name-only", "-r", "--root", "--relative", full]);
+  // Without --root, a repository's first commit lists nothing: it holds the whole code, not a fix (D-223).
+  const changed = await git(ctx.codeDir, ["diff-tree", "--no-commit-id", "--name-only", "-r", "--relative", full]);
   const files = (changed ?? "").split(/\r?\n/).map((f) => f.trim()).filter(Boolean);
   const outside = files.length ? outsideFiles(files, commentFiles(await ctx.client.comment(number))) : [];
   const sent = outside.length ? `${note.trim()}\n\n${outsideLine(outside)}`.slice(0, COMMENT_TEXT_CEILING) : note;

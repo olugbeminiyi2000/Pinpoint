@@ -2826,3 +2826,18 @@ Kinds:
 - **Limits, said in the docs:** a rule against `curl` stops `curl` typed as a command, not one inside a script; the sandbox closes that gap where it runs. The skill and settings are read by Claude Code; other agents get the brief's section and the MCP instructions.
 - **Affects:** packages/shared/src/brief/format-brief.ts, packages/cli (agent-safety.ts, main.ts), packages/mcp/src/tools.ts, docs/for-developers.md, docs/adding-to-your-app.md, docs/commands.md, docs/07-agents.md
 - **Decided by:** the user ("yes build all three"), after D-220
+
+## D-222 (1 Jan 2027): 0.2.0 of the server, the CLI and the MCP server
+
+- **What changed:** `@pinpointjs/server`, `@pinpointjs/cli` and `@pinpointjs/mcp` are raised to 0.2.0, and the CLI and MCP name server 0.2.0 (the MCP also names CLI 0.2.0). The build plugin stays 0.1.1 and the loader 0.1.0: neither changed.
+- **Why:** D-220 and D-221 change all three. The middle number goes up because developers have something to act on: comments wait for Clear for agents, and `npx pinpoint agent-safety` is new. They go out together: CLI and MCP 0.1.x read a comment's thread strictly and do not know the new "cleared" step, so they would refuse a thread from server 0.2.0.
+- **Affects:** packages/{server,cli,mcp}/package.json, package-lock.json, README.md (its status line)
+- **Decided by:** the user ("go ahead with 0.2.0")
+
+## D-223 (1 Jan 2027): A repository's first commit is not checked for files outside the comment, and the agent is told at most ten
+
+- **Was (D-220):** the check on a fix compared every file a commit changed with the comment's places, a repository's first commit included (`git diff-tree --root`). The browser tests fix a comment in a copy of the sample app with one commit, the whole app, so all its files were named; the MCP server told the agent every one of them, about 70, where the fix note names ten and says how many more.
+- **Now:** a commit with no parent, the one that starts a repository, is not checked: it holds the whole code, not a fix, so every file would be named for nothing. The MCP server names files as the fix note does: ten, then "and N more".
+- **Found by:** the browser tests in the round for D-222.
+- **Affects:** packages/cli/src/commands.ts, packages/mcp/src/tools.ts, their tests, design.md 14.7
+- **Decided by:** me, in the release round the user asked for

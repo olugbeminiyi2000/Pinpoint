@@ -213,6 +213,29 @@ describe("working on a comment", () => {
     expect(await agent.text("get_brief", { number: c.number })).toContain("Also changed, outside the comment's place: src/app/settings.ts.");
   });
 
+  // D-223: at most ten files named to the agent, as in the fix note; a first commit is not checked.
+  it("mark_fixed names ten outside files to the agent, then how many more", async () => {
+    const c = await comment(project);
+    const agent = await agentIn(project);
+    await agent.text("claim", { number: c.number });
+    fs.mkdirSync(path.join(agent.dir, "src/extra"), { recursive: true });
+    for (let i = 1; i <= 12; i++) fs.writeFileSync(path.join(agent.dir, `src/extra/f${String(i).padStart(2, "0")}.ts`), `export const x = ${i};\n`);
+    agent.git("add", "-A");
+    agent.git("commit", "-q", "-m", "Many");
+    const said = await agent.text("mark_fixed", { number: c.number, note: "Done." });
+    expect(said).toContain("src/extra/f10.ts and 2 more)");
+    expect(said).not.toContain("f11.ts");
+  });
+
+  it("mark_fixed does not check a repository's first commit, which holds the whole code", async () => {
+    const c = await comment(project);
+    const agent = await agentIn(project);
+    await agent.text("claim", { number: c.number });
+    const head = agent.git("rev-parse", "HEAD");
+    expect(agent.git("rev-list", "--count", "HEAD")).toBe("1");
+    expect(await agent.text("mark_fixed", { number: c.number, note: "Done." })).toBe(`${c.number} is fixed in ${head.slice(0, 7)}.`);
+  });
+
   it("unclaim lets a comment go when the agent cannot finish it", async () => {
     const c = await comment(project);
     const agent = await agentIn(project);

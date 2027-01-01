@@ -2787,3 +2787,10 @@ Kinds:
 - **Why:** Pinpoint is for development teams working together; a coding agent is one way a developer may choose to make the fix, not the point of the tool. This matches the walkthrough video (D-216).
 - **Affects:** site/src/pages/index.astro, site/astro.config.mjs, README.md, docs/why.md
 - **Decided by:** the user
+
+## D-218 (1 Jan 2027): The GitHub link and the colours button on phones; the video's label
+
+- **What changed:** below 50rem wide, Starlight hides the GitHub link and the colours button and repeats them at the foot of the page menu. The home page has no menu, so on a phone they were gone, and on other pages they sat at the bottom of a long list. They now stay in the header on every page; the colours button shows its icon alone there, and the menu no longer repeats them. Below 24rem (360px phones) the header's gaps are 0.5rem, so the DOCS tag is not cut off. The video's label on the home page reads "The walkthrough video" in place of "See it in two and a half minutes", which read as a promise about how long a fix takes.
+- **Checked:** the header at 360, 390, 820 and 1400px wide on the home page and a docs page; the colours button still switches; the menu's foot no longer shows the pair.
+- **Affects:** site/src/styles/pinpoint.css, site/src/components/ThemeSelect.astro, site/src/pages/index.astro
+- **Decided by:** the user (both found on the live site)

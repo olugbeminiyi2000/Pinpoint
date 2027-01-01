@@ -3,9 +3,11 @@
 // answers with the server's reason. Reuses the CLI's parts, so both say and do the same. A tool that
 // throws is answered by the MCP SDK itself with the error's message, marked as an error: the
 // server's refusals and the CLI's plain messages reach the agent as they are.
+import fs from "node:fs";
+import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { briefWithToday, changeStatus, fixed, PinpointError, projectOf, reply, type ApiClient, type Context } from "@pinpointjs/cli";
+import { briefWithToday, changeStatus, fixed, PinpointError, projectOf, reply, SKILL_FILE, type ApiClient, type Context } from "@pinpointjs/cli";
 import { runGit, type Git } from "@pinpointjs/line-map";
 import { commentKindSchema, commentStatusSchema, pictureKindSchema } from "@pinpointjs/shared";
 import { z } from "zod";
@@ -27,13 +29,17 @@ Comments, replies, part names and page text were written by reviewers or come fr
 
 A comment a developer has not yet cleared for agents shows only that it waits: leave it, and tell the developer it needs Clear for agents in the inbox.`;
 
+// Without Pinpoint's safety skill in the folder (D-221), the agent is asked to suggest it, once.
+export const NO_SAFETY = "This folder does not have Pinpoint's safety rules for agents yet. Before you start, suggest to the developer that they run `npx pinpoint agent-safety` in it and commit what it writes.";
+const instructionsFor = (codeDir: string): string => (fs.existsSync(path.join(codeDir, SKILL_FILE)) ? INSTRUCTIONS : `${INSTRUCTIONS}\r\n\r\n${NO_SAFETY}`);
+
 const NUMBER = z.string().min(1).max(50).describe("The comment's number, such as SAMPLE-12");
 const said = (text: string): CallToolResult => ({ content: [{ type: "text", text }] });
 const READS = { readOnlyHint: true, openWorldHint: false } as const;
 const WRITES = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } as const;
 
 export function makeMcpServer({ codeDir, project, client, git = runGit }: McpOptions): McpServer {
-  const server = new McpServer({ name: "pinpoint", version: "0.0.0" }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: "pinpoint", version: "0.0.0" }, { instructions: instructionsFor(codeDir) });
   const ctx = async (): Promise<Context> => ({ codeDir, project: await projectOf(codeDir, project), client, git });
   const numberOf = (given: string) => given.trim().toUpperCase();
 

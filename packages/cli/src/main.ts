@@ -8,6 +8,7 @@
 //   pinpoint fixed SAMPLE-12 "what was changed" [--commit HEAD]
 //   pinpoint wont-do SAMPLE-12 "why"
 //   pinpoint hook install | remove | run   (Fixes SAMPLE-12 in a commit message, 12.4)
+//   pinpoint agent-safety                  (Claude Code's safety skill and permission rules, D-221)
 //   pinpoint upload-build                  (a review build's manifest, 4.6)
 //   pinpoint deploy --env demo [--commit HEAD]   (what went out, and what is live now, 12.3)
 //
@@ -18,6 +19,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runGit } from "@pinpointjs/line-map";
 import { parseArgs } from "node:util";
+import { installAgentSafety } from "./agent-safety";
 import { ApiClient, DEFAULT_SERVER, PinpointError, type Fetch } from "./api-client";
 import { brief, changeStatus, fixed, projectOf, pull, pullOne, reply, type Context } from "./commands";
 import { FOLDER } from "./comments-folder";
@@ -42,6 +44,10 @@ const USAGE = `Pinpoint: work on review comments from the terminal.
   pinpoint hook install                     After each commit, a message with "Fixes SAMPLE-12" links
                                             that commit as the fix (other numbers are mentioned).
   pinpoint hook remove                      Takes that out again.
+  pinpoint agent-safety                     For Claude Code: writes Pinpoint's safety skill in
+                                            .claude/skills/ and adds rules to .claude/settings.json
+                                            that stop the agent reading .env files, fetching from
+                                            the internet or pushing without asking.
   pinpoint upload-build                     Sends the review build just made (pinpoint-build next build)
                                             to the server, so comments on it get their files and lines.
                                             CI runs it with a CI key.
@@ -172,6 +178,13 @@ export async function run(argv: string[], { env = process.env, cwd = process.cwd
       if (partial) done(`${at} this copy of the repository has only its newest commits, so fixes in older ones may be missed. Give the deploy the whole history (in GitHub Actions: fetch-depth: 0).`);
       for (const link of answer.links) done(`${at} ${link.words}`);
       done(answer.live.length === 0 ? `${at} no comments went live.` : `${at} live on ${environment} now: ${answer.live.join(", ")}.`);
+      return 0;
+    }
+    case "agent-safety": {
+      const { skill, settings, added } = await installAgentSafety(codeDir);
+      done(`Wrote Pinpoint's safety skill in ${path.relative(codeDir, skill).replace(/\\/g, "/")}.`);
+      done(added.length ? `Added ${added.length} rules to ${path.relative(codeDir, settings).replace(/\\/g, "/")}: ${added.join(", ")}.` : `${path.relative(codeDir, settings).replace(/\\/g, "/")} already has every rule.`);
+      done(`Commit both, so everyone's agent gets them. On macOS, Linux or WSL2, also turn on Claude Code's sandbox with /sandbox.`);
       return 0;
     }
     case "hook":

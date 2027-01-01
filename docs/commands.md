@@ -19,6 +19,7 @@ The `pinpoint` command works on review comments from the terminal. Install it in
 | `pinpoint wont-do NUMBER "why"` | Marks it as not going to be done, with the reason, which closes it |
 | `pinpoint hook install` | Adds a git hook: after each commit, a message with `Fixes SAMPLE-12` links that commit as the fix of SAMPLE-12, and other comment numbers in the message are mentioned in their threads |
 | `pinpoint hook remove` | Takes the hook out again |
+| `pinpoint agent-safety` | For Claude Code: writes Pinpoint's safety skill in `.claude/skills/pinpoint-safety/` and adds permission rules to `.claude/settings.json`, keeping what is there: no reading `.env` files, no `curl`, `wget` or web fetches, no editing these rules, and a question before `git push` ([Safety rules for your agent](for-developers.md#safety-rules-for-your-agent)) |
 | `pinpoint upload-build` | Sends the review build just made (`pinpoint-build next build`) to the server, so comments made on it get their files and lines. The build robot (CI) runs it, with a CI key |
 | `pinpoint deploy --env demo [--commit HEAD]` | Tells the server that commit is now on `demo` (or `production`): fixed comments whose fix went out become live, and `Fixes SAMPLE-12` in the commits that went out links those fixes. The build robot runs it after each deploy, with a CI key |
 

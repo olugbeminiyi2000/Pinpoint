@@ -1953,3 +1953,24 @@ Passing a round proves the engine behaves as the store needs. So a database with
 
 **Words:**
 - **Prompt injection:** words placed in data an AI reads, meant to be taken as instructions.
+
+## L-080: A rule the agent reads, and a rule the agent cannot break
+**Milestone:** M6 | **Used in:** packages/shared/src/brief/format-brief.ts, packages/cli/src/agent-safety.ts, packages/mcp/src/tools.ts | **Status:** new
+
+**In one line:** Instructions guide an agent; permission rules stop it. Pinpoint now gives both: Working safely in every brief, a safety skill, and Claude Code deny rules.
+
+**Start from what you know:** A sign on a door that says "staff only" next to a door that is locked: the sign tells honest people; the lock stops everyone.
+
+**Step by step:**
+1. **Where text comes from.** An agent trusts its own settings and the developer's instructions more than what a tool returns. A brief is a tool's answer, and the reviewer's words are in it too.
+2. **The sign.** Working safely sits at the top of every brief, so every agent reads the rules before the reviewer's words. A clever comment can still argue with it.
+3. **The sign from the owner.** The safety skill lives in the developer's own folder, so the agent takes it as the developer's instruction, not the reviewer's.
+4. **The lock.** A deny rule in `.claude/settings.json` is checked by Claude Code before each action, in every permission mode; no words change that.
+5. **The gaps.** Rules see commands as typed; the sandbox carries them into scripts, on macOS, Linux and WSL2.
+
+**Why we need it here:** anyone who comments on a review site writes part of what the agent reads; the lock is what holds when the words are hostile.
+
+**Try it (optional, 5 minutes):** run `npx pinpoint agent-safety` in a test folder, start Claude Code there, and ask it to read `.env`: it is refused before anything is read.
+
+**Words:**
+- **Deny rule:** a line in Claude Code's settings naming an action it must never take, such as `Read(./.env)`.

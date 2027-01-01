@@ -9,13 +9,13 @@ import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { ApiClient } from "@pinpointjs/cli";
+import { ApiClient, SKILL_FILE } from "@pinpointjs/cli";
 import { commentSchema, uploadTicketSchema, type Comment, type NewComment } from "@pinpointjs/shared";
 import { exampleAnchor, exampleNewComment } from "@pinpointjs/shared/testing";
 import { makeApp, seedProjects, type PinpointApp } from "@pinpointjs/server";
 import { freshPictures, freshStore, type PicturesUnderTest, type StoreUnderTest } from "@pinpointjs/server/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { makeMcpServer } from "../tools";
+import { makeMcpServer, NO_SAFETY } from "../tools";
 
 const SERVER = "http://localhost:3475";
 let db: StoreUnderTest;
@@ -57,7 +57,7 @@ async function comment(project: string, overrides: Partial<NewComment> = {}, scr
 
 // The app's code in a git folder, the example comment's places moved down two lines since; and an
 // MCP client connected to a Pinpoint MCP server started there.
-async function agentIn(project: string) {
+async function agentIn(project: string, { safety = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pinpoint-mcp-app-"));
   made.push(dir);
   const write = (file: string, lines: string[]) => {
@@ -68,6 +68,7 @@ async function agentIn(project: string) {
   write("src/components/figure-card.tsx", ["// moved", "// down", ...at(14, "      <p>{value}</p>")]);
   write("src/dashboard/components/sales-figures.tsx", ["// moved", "// down", ...at(22, '        <FigureCard label="Revenue" />')]);
   write(".pinpoint/build/settings.json", [JSON.stringify({ project })]);
+  if (safety) write(SKILL_FILE, ["---", "name: pinpoint-safety", "---"]);
   const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=Test", "-c", "user.email=test@localhost", "-c", "commit.gpgsign=false", ...args], { cwd: dir, encoding: "utf8" }).trim();
   git("init", "-q");
   git("add", "-A");
@@ -108,6 +109,9 @@ describe("what the agent is offered", () => {
     // A comment waiting to be cleared is left alone; the agent stays in the comment's files (D-220).
     expect(client.getInstructions()).toContain("needs Clear for agents in the inbox");
     expect(client.getInstructions()).toContain("Change only the files the comment is on");
+    // Without the safety skill in the folder, the agent is asked to suggest it (D-221); with it, not.
+    expect(client.getInstructions()).toContain(NO_SAFETY);
+    expect((await agentIn(project, { safety: true })).client.getInstructions()).not.toContain(NO_SAFETY);
   });
 });
 

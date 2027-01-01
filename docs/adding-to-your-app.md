@@ -171,6 +171,14 @@ Then add this to `my-app/.mcp.json`:
 
 It names the file with `node`, not `npx pinpoint-mcp`, because on Windows an agent cannot start `npx` directly.
 
+If your agent is Claude Code, give it Pinpoint's safety rules too. In `my-app`:
+
+```
+npx pinpoint agent-safety
+```
+
+It writes a safety skill and permission rules into `my-app/.claude/` that keep the agent to what a comment asks: no reading `.env` files, no fetching from the internet, and a question before `git push`. Commit what it writes. [Safety rules for your agent](for-developers.md#safety-rules-for-your-agent) says what each rule does.
+
 [Layer 7](07-agents.md) explains the brief, every command and every tool.
 
 ## If something goes wrong

@@ -2794,3 +2794,10 @@ Kinds:
 - **Checked:** the header at 360, 390, 820 and 1400px wide on the home page and a docs page; the colours button still switches; the menu's foot no longer shows the pair.
 - **Affects:** site/src/styles/pinpoint.css, site/src/components/ThemeSelect.astro, site/src/pages/index.astro
 - **Decided by:** the user (both found on the live site)
+
+## D-219 (1 Jan 2027): Ask to join the live demo, from the docs home page
+
+- **What changed:** under the walkthrough video, a card offers a try on the live demo as a reviewer. Its button opens a Google form (in a new tab) that asks for a name and an email, and optionally a role and a question. The owner then makes a Reviewer invitation on the demo (Manage, People, Invite someone) and emails its link; Pinpoint sends no email itself.
+- **Why:** the live demo runs in team mode, so a visitor cannot get in without an invitation, and the launch posts end on this offer. A form keeps people's emails private to the owner; a public issue or an email address on the page would not.
+- **Affects:** site/src/pages/index.astro
+- **Decided by:** the user (a form, made by them)

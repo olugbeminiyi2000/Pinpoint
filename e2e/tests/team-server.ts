@@ -1,7 +1,3 @@
-// A team server of the test's own, on a throwaway database and port, so the working server and its
-// data are never touched (M3 step 17). The sample app asks Pinpoint at SERVER (port 3475 unless a
-// round of its own says otherwise); `routeToTeam` has the browser hand everything it asks there to
-// this server instead.
 import { spawn, type ChildProcess } from "node:child_process";
 import crypto from "node:crypto";
 import path from "node:path";
@@ -14,17 +10,13 @@ import { APP, SERVER, appReady, widget } from "./pinpoint";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ADMIN_URL = process.env.PINPOINT_TEST_DATABASE_URL ?? "postgres://pinpoint:pinpoint@127.0.0.1:5434/pinpoint";
 
-// Where the sample app looks for Pinpoint; the team server is told it is reached there.
 export const ASKED = SERVER;
-// Every address that starts with ASKED.
 export const ASKED_PATTERN = new RegExp(`^${ASKED.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}/`);
 export const PASSWORD = "correct horse battery";
 export const OWNER = { name: "Ada Lovelace", email: "ada@example.com" };
 
 export type TeamServer = { url: string; stop: () => Promise<void> };
 
-// Starts the server in team mode on a new database and makes the first Owner (Ada) away from the
-// browser, so the browser starts signed out.
 export async function startTeamServer(port: number, more: Record<string, string> = {}): Promise<TeamServer> {
   const database = `pinpoint_e2e_${crypto.randomBytes(5).toString("hex")}`;
   const admin = postgres(ADMIN_URL, { max: 1, onnotice: () => {} });
@@ -55,7 +47,6 @@ export async function startTeamServer(port: number, more: Record<string, string>
   const made = await api.post(`${url}/api/auth/setup`, { data: { code, ...OWNER, password: PASSWORD } });
   expect(made.status(), await made.text()).toBe(201);
   await api.dispose();
-  // The sample app's own address, when a round of its own runs it at another port.
   const owner = await request.newContext({ baseURL: url });
   expect((await owner.post("/api/auth/sign-in", { data: { email: OWNER.email, password: PASSWORD } })).status()).toBe(200);
   await allowTheApp(owner);
@@ -71,13 +62,6 @@ export async function startTeamServer(port: number, more: Record<string, string>
   };
 }
 
-// Everything the browser asks of ASKED, the widget's sign-in window included, goes to the team server.
-// Playwright fetches each routed request again with the whole context's cookies, which a browser
-// would not send from the app's page: so the inbox and the app each get a context of their own.
-// Why the tests that send a picture through routeToTeam (or a route like it) are left out in WebKit:
-// its request interception drops a binary body, however the request is passed on, so the picture
-// arrives empty. Pictures in WebKit are checked without interception (comment.spec.ts), and the flow
-// from the app to the inbox too (m4-flow.spec.ts, agent-flow.spec.ts).
 export const PICTURES_NOT_ROUTED_IN_WEBKIT = "WebKit's request interception drops a picture's body; checked without it in comment.spec.ts";
 
 export async function routeToTeam(context: BrowserContext, team: TeamServer): Promise<void> {
@@ -87,8 +71,6 @@ export async function routeToTeam(context: BrowserContext, team: TeamServer): Pr
   });
 }
 
-// Ada signs the widget in on the sample app (or its review build, at another address) through its
-// sign-in window, as widget-sign-in.spec.ts checks step by step; after it, the bar is signed in as Ada.
 export async function signInWidget(page: Page, context: BrowserContext, app = APP): Promise<void> {
   await page.goto(`${app}/?pp=1`, { waitUntil: "domcontentloaded" });
   await appReady(page);

@@ -1,12 +1,9 @@
-// Comment on some words, and on a dragged area (design.md 6.3, 20).
 import { expect, test } from "@playwright/test";
 import { openWithPinpoint, saved, send, widget } from "./pinpoint";
 
 test("words highlighted outside comment mode get their own comment, without the whole screen", async ({ page }) => {
   await openWithPinpoint(page, "/");
-  await widget(page, ".toolbar .button.main").click(); // leave comment mode: text can be highlighted
-  // Earlier comments' pins may sit on the words (a press on a pin opens it): hidden, as a person
-  // does with the switch in the pins panel.
+  await widget(page, ".toolbar .button.main").click();
   const pins = widget(page, ".pins-button");
   if (await pins.isVisible()) {
     await pins.click();

@@ -1,8 +1,3 @@
-// A key, the whole way (M3 step 17; keys are step 4, D-105): on a team server Ada makes a key in the
-// inbox's Keys tab and copies it from the one time it is shown; she comments from the widget; her
-// agent, the real `pinpoint-mcp` program with the key in its environment, finds the comment, reads
-// it, claims it, replies and marks it fixed; the saved page and the thread show "Ada's agent"; the
-// Keys tab shows the key was used; Ada turns it off, and the agent is refused from then on.
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -28,7 +23,6 @@ test("a key made in the inbox lets an agent work as Ada's agent, until it is tur
   await routeToTeam(context, team);
   const errors = pageErrors(page);
 
-  // Ada signs in to the inbox and makes a key on the sample project.
   await page.goto(`${ASKED}/inbox/sign-in`);
   await page.getByLabel("Email", { exact: true }).fill(OWNER.email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
@@ -48,7 +42,6 @@ test("a key made in the inbox lets an agent work as Ada's agent, until it is tur
   const row = page.getByRole("row", { name: /Laptop agent/ });
   await expect(row).toContainText("Never");
 
-  // Ada comments from the widget on the sample app, in a browser context of its own (team-server.ts).
   const appContext = await browser.newContext();
   await routeToTeam(appContext, team);
   const app = await appContext.newPage();
@@ -61,7 +54,6 @@ test("a key made in the inbox lets an agent work as Ada's agent, until it is tur
   const text = `e2e key flow ${Date.now()}: say which shop.`;
   const number = await send(app, text, { wholeScreen: false });
 
-  // Her agent: the real MCP server with the key in its environment, as the key's lines say.
   const folder = agentFolder();
   const head = folder.head.slice(0, 7);
   const start = async (withKey: string) => {
@@ -94,7 +86,6 @@ test("a key made in the inbox lets an agent work as Ada's agent, until it is tur
     await client.close();
   }
 
-  // The saved page shows the work as Ada's agent's, not Ada's and not a bare "Agent".
   await page.goto(`${ASKED}/saved/sample/${number}`);
   await expect(page.locator(".tag.status")).toHaveText("Fixed");
   await expect(page.locator(".standing")).toContainText(`Fixed in ${head} by Ada's agent`);
@@ -106,7 +97,6 @@ test("a key made in the inbox lets an agent work as Ada's agent, until it is tur
   await expect(thread.nth(2)).toContainText("Naming the shop in the line under the heading.");
   await expect(thread.nth(3)).toContainText(`Ada's agent marked it fixed in ${head}:`);
 
-  // The Keys tab shows the key was used; Ada turns it off.
   await page.goto(`${ASKED}/inbox/projects/sample/keys`);
   await expect(row).not.toContainText("Never");
   await page.getByRole("button", { name: "Turn off Laptop agent" }).click();
@@ -114,7 +104,6 @@ test("a key made in the inbox lets an agent work as Ada's agent, until it is tur
   await page.getByRole("button", { name: "Turn off", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Turn off Laptop agent?" })).toHaveCount(0);
 
-  // From then on the agent is refused, and says why in plain words.
   const refused = await start(key);
   try {
     const result = (await refused.callTool({ name: "list_comments", arguments: { status: ["open"], limit: 5 } })) as CallToolResult;
@@ -127,6 +116,5 @@ test("a key made in the inbox lets an agent work as Ada's agent, until it is tur
 
   await appContext.close();
   expect(errors).toEqual([]);
-  // The widget's own signed-out answers, before it signed in, are the only failed requests.
   expect(appErrors.filter((e) => !/status of 401/.test(e))).toEqual([]);
 });

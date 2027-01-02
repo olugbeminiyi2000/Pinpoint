@@ -1,6 +1,3 @@
-// A part chosen before React has taken over the page still gets its chain (D-073). The app's
-// dialog and menu library is held back, so React cannot take the page over, while Pinpoint (which
-// does not need it) starts as usual; the library is let through only after the comment is sent.
 import { expect, test, type Route } from "@playwright/test";
 import { APP, choose, saved, send, widget } from "./pinpoint";
 
@@ -19,7 +16,6 @@ test("a part chosen before React takes over the page is saved with its chain", a
   expect(await reactIn(), "React took the page over already: the test proves nothing").toBe(false);
   await page.keyboard.press("Enter");
 
-  // Sent while React is still waiting; let through a moment later, inside the widget's wait.
   const sending = send(page, "e2e: chosen before React took over.");
   await expect(widget(page, ".notice")).toBeVisible();
   expect(await reactIn()).toBe(false);

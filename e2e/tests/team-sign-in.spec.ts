@@ -1,11 +1,3 @@
-// Signing in on a team server, in a real browser (design.md 21, M3 step 1; D-093): the first Owner
-// set up with the code from the server's log, signing out and in, a saved page sending a signed-out
-// person to sign in and back, and the cookie no script can read. The test starts its own server in
-// team mode on a throwaway database, so the working server and its data are not touched.
-//
-// It also fails on any error the browser reports, other than the refusals it asks for: the inbox's
-// pages run under a strict content policy, and anything the policy blocks (a font written into the
-// CSS, a style tag) shows up here.
 import { spawn, type ChildProcess } from "node:child_process";
 import crypto from "node:crypto";
 import path from "node:path";
@@ -35,7 +27,6 @@ test.beforeAll(async () => {
     env: { ...process.env, PINPOINT_MODE: "team", PINPOINT_PORT: String(PORT), PINPOINT_PUBLIC_URL: BASE, PINPOINT_DATABASE_URL: url.toString() },
     stdio: ["ignore", "pipe", "inherit"],
   });
-  // The setup code is printed in the server's log once it listens.
   code = await new Promise<string>((resolve, reject) => {
     let log = "";
     const timer = setTimeout(() => reject(new Error(`The team server did not print a setup code:\n${log}`)), 60_000);
@@ -60,19 +51,14 @@ test.afterAll(async () => {
 
 test("the first Owner sets up, signs out and in, and a saved page asks to sign in first", async ({ page, context }) => {
   const problems: string[] = [];
-  // WebKit words a read cut short by leaving the page as "access control checks", and reports it as a
-  // page error though the inbox catches it; on the inbox's own address no such check can apply, so
-  // only that is let pass.
   const leftBehind = (text: string) => text.includes(`localhost:${PORT}/`) && text.endsWith("due to access control checks.");
   page.on("pageerror", (error) => {
     if (!leftBehind(error.message)) problems.push(error.message);
   });
   page.on("console", (message) => {
-    // The two refusals this test asks for are the only failed requests allowed.
     if (message.type() === "error" && !/status of (400|401)/.test(message.text()) && !leftBehind(message.text())) problems.push(message.text());
   });
 
-  // A fresh server shows setup, whatever address is opened.
   await page.goto(`${BASE}/inbox`);
   await expect(page.getByRole("heading", { name: "Set up Pinpoint" })).toBeVisible();
   await expect(page).toHaveURL(`${BASE}/inbox/setup`);
@@ -91,14 +77,11 @@ test("the first Owner sets up, signs out and in, and a saved page asks to sign i
   await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Fernleaf Goods (sample app)" })).toBeVisible();
 
-  // The session cookie is kept from every script on the page.
   const cookie = (await context.cookies()).find((c) => c.name === "pinpoint_session");
   expect(cookie).toMatchObject({ httpOnly: true });
-  // SameSite from the server's own header: WebKit on Windows lists every cookie as SameSite=None.
   expect(sessionHeader).toMatch(/pinpoint_session=[^;]+;.*SameSite=Lax/i);
   expect(await page.evaluate(() => document.cookie)).not.toContain("pinpoint_session");
 
-  // Out, then a wrong password, then in.
   await page.getByRole("button", { name: "Ada Lovelace: account menu" }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Sign in to Pinpoint" })).toBeVisible();
@@ -107,7 +90,6 @@ test("the first Owner sets up, signs out and in, and a saved page asks to sign i
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert")).toHaveText("The email or password is not right.");
 
-  // A saved page sends a signed-out person to sign in, and back to it after.
   await page.goto(`${BASE}/saved/sample`);
   await expect(page).toHaveURL(`${BASE}/inbox/sign-in?next=%2Fsaved%2Fsample`);
   await page.getByLabel("Email", { exact: true }).fill("ada@example.com");
@@ -116,7 +98,6 @@ test("the first Owner sets up, signs out and in, and a saved page asks to sign i
   await expect(page).toHaveURL(`${BASE}/saved/sample`);
   await expect(page.getByRole("heading", { name: "Saved comments" })).toBeVisible();
 
-  // Setup is gone once someone is set up.
   await page.goto(`${BASE}/inbox/setup`);
   await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
 

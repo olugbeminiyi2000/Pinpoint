@@ -1,6 +1,3 @@
-// The sample project allows the sample app at port 3461 (the server's seed). A round of its own runs
-// the app at another port (playwright.config.ts), so that address is added to the project's app
-// addresses, as an Admin does in Settings, before the app asks anything of the server.
 import { expect, type APIRequestContext } from "@playwright/test";
 import { APP } from "../playwright.config";
 

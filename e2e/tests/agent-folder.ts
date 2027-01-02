@@ -1,6 +1,3 @@
-// The sample app's code in a new folder with one commit, and its Pinpoint settings: where a test's
-// agent works. A fix must name a commit the app's repository has, and this way the real repository
-// is never touched (the user commits).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -26,5 +23,4 @@ export function agentFolder(): AgentFolder {
   return { dir, head: git("rev-parse", "HEAD"), git, remove: () => fs.rmSync(dir, { recursive: true, force: true }) };
 }
 
-// The path of the agent's MCP server program, started the way an agent starts it.
 export const MCP_PROGRAM = path.join(ROOT, "packages", "mcp", "bin", "pinpoint-mcp.mjs");

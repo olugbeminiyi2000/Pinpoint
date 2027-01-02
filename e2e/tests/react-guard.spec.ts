@@ -1,7 +1,3 @@
-// The React guard (design.md 20): Pinpoint reads React's own tree through `__reactFiber$`, which
-// is not an official React API. The sample app runs on the React and Next.js versions Pinpoint is checked against;
-// when an update to either changes what Pinpoint reads, these tests fail loudly, before a
-// reviewer finds comments that no longer say where they were made.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -9,8 +5,6 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { APP, choose, openWithPinpoint, saved, send } from "./pinpoint";
 
-// The versions Pinpoint is checked against. To check against your own app instead, set
-// PINPOINT_TEST_HOST_APP to its folder: its package.json is only read, never changed.
 const CHECKED = { next: "16.3.6", react: "19.2.8", "react-dom": "19.2.8" };
 const PACKAGES = Object.keys(CHECKED) as (keyof typeof CHECKED)[];
 
@@ -37,7 +31,6 @@ test("the sample app runs on the React and Next.js Pinpoint is checked against",
 });
 
 test("React still keeps its tree on the page's parts where Pinpoint reads it", async ({ page }) => {
-  // Opened without the ready wait of openWithPinpoint, which would hide this check's own message.
   await page.goto(`${APP}/?pp=1`, { waitUntil: "domcontentloaded" });
   const count = () =>
     page.evaluate(() => {
@@ -46,8 +39,6 @@ test("React still keeps its tree on the page's parts where Pinpoint reads it", a
       return { stamped: stamped.length, withoutFiber: stamped.length - withFiber.length };
     });
   expect((await count()).stamped, "no part of the page is stamped: start the sample with npm run dev:pinpoint").toBeGreaterThan(50);
-  // React links its tree to the server-made page part by part as it takes the page over; once it
-  // is done, every stamped part must carry the link.
   await expect
     .poll(async () => (await count()).withoutFiber, {
       timeout: 20_000,

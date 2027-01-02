@@ -2850,3 +2850,11 @@ Kinds:
 - **Cost, said plainly:** reading the code on GitHub shows no explanations; they are in `.rapid-docs/`, plain JSON, readable best through the extension.
 - **Affects:** .gitignore, .rapid-docs/, packages/cli/src/agent-safety.ts (first), design.md 18, CLAUDE.md, docs/improving.md, README.md
 - **Decided by:** the user ("move everything", one pilot file first, the MCP server; "tell them to install the extension and the MCP server")
+
+## D-225 (2 Jan 2027): An empty catch block is allowed
+
+- **What changed:** lint's `no-empty` rule now allows an empty `catch` block (`allowEmptyCatch: true`). Every other empty block is still refused.
+- **How:** one rule in eslint.config.js. The reason a catch is left empty is said in the Rapid Docs note of the code around it (D-224).
+- **Why:** with comments moved out of the code (D-224), a catch that ignores an error on purpose held nothing but its comment. The loader has ten, because it must never throw into the app (rule 1), and filling them would add code to every page under the 3 KB limit (design.md 5.1) and reshape its request and error wrappers.
+- **Affects:** eslint.config.js, packages/loader/src
+- **Decided by:** the user ("allow empty catch blocks in lint")

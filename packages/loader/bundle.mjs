@@ -1,6 +1,3 @@
-// Bundles the loader for host apps: one small ES module, minified, with no dependency left to
-// resolve. Its compressed size is checked by the tests (design.md 5.1: under 3 KB).
-// PINPOINT_OUT_DIR puts it elsewhere (tools/pack-for-host.mjs), leaving dist/ as it is.
 import process from "node:process";
 import { build } from "esbuild";
 

@@ -1,9 +1,3 @@
-// Records the page's last requests (design.md 5.3): method, address, status, time taken and
-// declared size. Never a body (rule 5).
-//
-// fetch and XMLHttpRequest are wrapped, not replaced: the wrapper calls the browser's own function
-// and hands back exactly what it gave, the same promise or the same object, so the app sees no
-// difference. The record is filled in when the answer arrives.
 import type { RequestRecord } from "@pinpointjs/shared";
 import type { RingBuffer } from "./ring-buffer";
 
@@ -45,7 +39,6 @@ export function recordRequests(win: Window & typeof globalThis, buffer: RingBuff
           );
         }
       } catch {
-        // Recording never gets in the app's way.
       }
       return answer;
     } as typeof fetch;
@@ -60,7 +53,6 @@ export function recordRequests(win: Window & typeof globalThis, buffer: RingBuff
       try {
         opened.set(this, [method, new URL(String(url), win.location.href).href]);
       } catch {
-        // as above
       }
       // eslint-disable-next-line prefer-rest-params
       return open.apply(this, arguments as unknown as Parameters<typeof open>);
@@ -81,7 +73,6 @@ export function recordRequests(win: Window & typeof globalThis, buffer: RingBuff
           });
         }
       } catch {
-        // as above
       }
       // eslint-disable-next-line prefer-rest-params
       return send.apply(this, arguments as unknown as Parameters<typeof send>);

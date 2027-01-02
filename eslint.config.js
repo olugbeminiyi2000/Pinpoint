@@ -5,6 +5,7 @@ export default tseslint.config(
   { ignores: ["**/node_modules/**", "**/dist/**", "**/.next/**", "**/.next-*/**", "**/.pinpoint/**", "spikes/**", "site/.astro/**", "site/src/content/**", "site/public/md/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  { rules: { "no-empty": ["error", { allowEmptyCatch: true }] } },
   // Pinpoint's own tooltip, never the browser's title box (D-067): no `title` on a tag Pinpoint draws.
   // The widget's own timers, called bare, never as `win.setTimeout`: the freezer wraps the page's
   // (D-186, src/real-timers.ts).

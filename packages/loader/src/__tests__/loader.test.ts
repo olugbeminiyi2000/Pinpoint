@@ -87,7 +87,7 @@ describe("awake", () => {
     expect(window.__pinpoint?.asked).toBe(false);
     expect(window.__pinpoint?.server).toBe(SERVER);
     expect(window.__pinpoint?.build).toMatchObject({ mode: "dev" });
-    expect(startPinpoint({ project: "sample", server: SERVER })).toBe(false); // only once per page
+    expect(startPinpoint({ project: "sample", server: SERVER })).toBe(false);
   });
 
   it("shows its own button only when the widget cannot be fetched, and a click tries again, asking to pick (D-059)", async () => {
@@ -102,7 +102,6 @@ describe("awake", () => {
     expect(launcherButton()?.hasAttribute("data-failed")).toBe(false);
     expect(widgetScripts()).toHaveLength(1);
     expect(window.__pinpoint?.asked).toBe(true);
-    // A second failure reuses the same button.
     widgetScripts()[0]!.dispatchEvent(new Event("error"));
     await settle();
     expect(document.querySelectorAll("pinpoint-launcher")).toHaveLength(1);
@@ -205,7 +204,7 @@ describe("awake", () => {
       throw new Error("blocked");
     });
     expect(() => startPinpoint({ project: "sample", server: SERVER })).not.toThrow();
-    expect(window.__pinpoint).toBeDefined(); // ?pp=1 still counts
+    expect(window.__pinpoint).toBeDefined();
     vi.restoreAllMocks();
   });
 });

@@ -1,12 +1,8 @@
-// Runs inside the page being checked, bundled by run.ts with the widget's own picture code and the
-// same library patch as the widget (media-patch.mjs), so the check runs exactly what reviewers run.
 import { captureScreen, screenDensity } from "../../../packages/widget/src/picture/capture-screen";
 import { copyWhileStill, visibleArea } from "../../../packages/widget/src/picture/take-pictures";
 
 type Box = { x: number; y: number; w: number; h: number };
-// rects: each element's part on the screen, in CSS pixels of the part the screen shows; cssWidth: that part's width.
 export type InPageResult = { picture: string; cssWidth: number; rects: Record<string, Box | null>; ms: number };
-// still: nothing changes; once: a figure changes during the first copy only; always: it keeps changing.
 export type ChangeMode = "still" | "once" | "always";
 export type ChangeResult = { mode: ChangeMode; mixed: boolean; tries: number; changes: number };
 
@@ -17,7 +13,6 @@ declare global {
   }
 }
 
-// The part of an element the screen shows, in CSS pixels from the shown part's top left, or null.
 function onScreen(selector: string, seen: { x: number; y: number; width: number; height: number }): Box | null {
   const el = document.querySelector(selector);
   if (!el) return null;
@@ -35,7 +30,6 @@ window.pictureCheck = async (targets) => {
   const start = performance.now();
   const copy = await captureScreen(document, () => false);
   const ms = performance.now() - start;
-  // What the widget saves as the screen picture: the part the screen shows (take-pictures.ts).
   const dpr = screenDensity(window);
   const shown = document.createElement("canvas");
   shown.width = Math.round(seen.width * dpr);
@@ -44,11 +38,6 @@ window.pictureCheck = async (targets) => {
   return { picture: shown.toDataURL("image/png"), cssWidth: seen.width, rects, ms };
 };
 
-// A figure on the screen that updates while the widget copies the page (D-063). The library copies
-// the page in one run of promise steps, so a timer never fires inside it; what can change the page
-// inside it is the page's own reaction to the DOM, as many apps have. The figure here reacts to the
-// library adding its helper frame, which it does while copying: on the first copy only ("once"), or
-// on every copy ("always").
 window.changeCheck = async (mode) => {
   const figure = document.createElement("p");
   figure.textContent = "Orders today: 100";

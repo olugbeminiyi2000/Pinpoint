@@ -1,7 +1,3 @@
-// npm run pack:host (M5, D-185): the copies of the build plugin and the loader made for apps outside
-// the repo install on their own: nothing of Pinpoint's own packages left to find, every file they
-// name is in them, no folder of this computer is written in them, and the repo's dist/ is left
-// as it was.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -21,7 +17,6 @@ type Manifest = { name: string; version: string; private?: boolean; exports: Rec
 
 function unpacked(tarball: string): string {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), "pinpoint-unpacked-"));
-  // Relative paths only: Git's tar takes the "C:" of a Windows path for another computer.
   const ran = spawnSync("tar", ["-xzf", path.relative(into, tarball).replaceAll("\\", "/")], { cwd: into, encoding: "utf8" });
   if (ran.status !== 0) throw new Error(ran.stderr);
   return path.join(into, "package");
@@ -76,7 +71,6 @@ describe("the copies made for host apps", () => {
 
   it("give a loader that runs as the app imports it", () => {
     const dir = unpacked(made[1]!);
-    // In a Node of its own: the test runner loads nothing from outside the repo.
     const url = pathToFileURL(path.join(dir, "dist/loader.js")).href;
     const ran = spawnSync(process.execPath, ["--input-type=module", "-e", `const m = await import(${JSON.stringify(url)}); console.log(Object.keys(m).join(","), typeof m.startPinpoint);`], { encoding: "utf8" });
     expect(ran.stderr).toBe("");

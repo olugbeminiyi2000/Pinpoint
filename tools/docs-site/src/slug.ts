@@ -1,7 +1,3 @@
-// Heading anchors that match the ones GitHub makes, so a link written in the markdown
-// (such as learning-log.md#l-002-what-a-build-does-to-code-minifying) also works on the page.
-
-// The text a reader sees in a heading: markdown marks and link targets removed.
 export function plainHeading(markdown: string): string {
   return markdown
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
@@ -9,8 +5,6 @@ export function plainHeading(markdown: string): string {
     .trim();
 }
 
-// GitHub's rule: lower case, drop everything but letters, digits, spaces, hyphens and
-// underscores, then turn each space into a hyphen.
 export function slug(text: string): string {
   return plainHeading(text)
     .toLowerCase()
@@ -18,7 +12,6 @@ export function slug(text: string): string {
     .replace(/\s/g, "-");
 }
 
-// One per document: a repeated heading gets -1, -2 ... as on GitHub.
 export function makeSlugger(): (text: string) => string {
   const seen = new Map<string, number>();
   return (text) => {

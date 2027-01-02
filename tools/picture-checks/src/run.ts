@@ -1,19 +1,3 @@
-// The three M1 picture checks (D-031, D-063), run with `npm run check:pictures` from the repo root.
-//
-// The widget's own picture code is run on the pictures spike's test page (every way a page draws
-// things: canvas, SVG and WebGL charts, dialogs, pop-ups, sticky and scrolled parts, frames) in
-// Chromium, Firefox and WebKit, at desktop, tablet and phone sizes. Each picture is compared with
-// that browser's own screenshot of the same moment, element by element: an element passes when at
-// most 5% of its pixels differ. Everything is saved in the out folder, one folder per browser and
-// size, with reference.png (the browser's screenshot), picture.png (ours) and diff.png (differing
-// pixels in red).
-//
-// The phone size uses the test page made for phones (the viewport line every Next.js app sends, one
-// column). The size "phone-wide" shows the page made for wide screens on a phone, which zooms it out
-// to about a quarter: thin lines then land about a pixel off, a known difference (design.md 7.4). In
-// browsers that zoom out it is run and reported, not scored.
-//
-// Usage: npm run check:pictures [-- <out folder>] [--only=chromium,firefox,webkit] [--sizes=desktop,tablet,phone,phone-wide]
 import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -32,17 +16,14 @@ const flag = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.spl
 const outDir = args.find((a) => !a.startsWith("--")) ?? path.join(os.tmpdir(), "pinpoint-picture-checks");
 
 export const PASS_SHARE = 0.05;
-// What no web page may read is shown as a labelled box by design (design.md 7.4): recorded, not scored.
 const NOT_SCORED = new Set(["#iframe-other", "#images"]);
 
 const ENGINES: Record<string, BrowserType> = { chromium, firefox, webkit };
-// Each browser smooths the edges of text in grey on its own screen, as the picture does (COMPARE).
 const LAUNCH: Record<string, Parameters<BrowserType["launch"]>[0]> = {
   chromium: { args: ["--disable-lcd-text"] },
   firefox: {},
   webkit: {},
 };
-// phonePage: shows the page made for phones; known: a known difference where the browser zooms out.
 type Size = { name: string; width: number; height: number; scale: number; mobile: boolean; phonePage?: boolean; known?: boolean };
 const SIZES: Size[] = [
   { name: "desktop", width: 1440, height: 900, scale: 1, mobile: false },
@@ -54,10 +35,8 @@ const SIZES: Size[] = [
 type Step = { fill: [string, string] } | { click: string } | { select: [string, string] } | { scroll: [string, number] };
 type Case = { name: string; path: string; steps?: Step[]; targets: string[]; scale?: number; keepWebGL?: boolean; survey?: boolean; inspect?: string };
 const spec = JSON.parse(fs.readFileSync(path.join(root, "spikes/pictures/test-cases.json"), "utf8")) as { base: string; cases: Case[] };
-// The sizes below cover sharp screens, and the loader always keeps WebGL drawings (keep-webgl.ts).
 const cases = spec.cases.filter((c) => !c.survey && !c.inspect && !c.scale && c.keepWebGL !== false);
 
-// The widget's picture code, bundled for the page with the same patch as the widget.
 async function inPageScript(): Promise<string> {
   const patch = visibleMediaPatch();
   const out = await build({
@@ -73,7 +52,6 @@ async function inPageScript(): Promise<string> {
   return out.outputFiles[0]!.text;
 }
 
-// What the loader does in review builds, before the app starts (keep-webgl.ts).
 const KEEP_WEBGL = `(() => {
   const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type, options) {
@@ -82,12 +60,6 @@ const KEEP_WEBGL = `(() => {
   };
 })();`;
 
-// Runs in a blank Chromium page: compares two pictures pixel by pixel. A pixel differs when a
-// colour channel differs by more than 40 of 255. Both sides smooth the edges of text in grey (see
-// LAUNCH): a picture drawn in the page cannot use the coloured smoothing a browser may use on
-// screen, and counting that would fail small elements full of text with nothing wrong in them.
-// The picture is drawn at the screenshot's size first: on a phone showing a wider page zoomed out,
-// the picture is sharper than the screen, which is not a difference.
 const COMPARE = String.raw`async ({ ref, pic, rects, cssWidth }) => {
   const load = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
   const [a, b] = await Promise.all([load(ref), load(pic)]);
@@ -133,9 +105,8 @@ async function runStep(page: Page, step: Step) {
   await page.waitForTimeout(300);
 }
 
-export type Row = { engine: string; size: string; shot: string; target: string; differs: number | null; scored: boolean; pass: boolean; known?: boolean; ms: number; rect?: unknown; dpr?: number }; // dpr: screenshot pixels per CSS pixel
+export type Row = { engine: string; size: string; shot: string; target: string; differs: number | null; scored: boolean; pass: boolean; known?: boolean; ms: number; rect?: unknown; dpr?: number };
 
-// One picture of the page as it is now, compared with the browser's own screenshot.
 async function check(page: Page, compare: Page, dir: string, engine: string, size: string, shot: string, targets: string[]): Promise<Row[]> {
   const reference = await page.screenshot({ type: "png" });
   const result = (await page.evaluate((t) => window.pictureCheck(t), targets)) as InPageResult;
@@ -163,7 +134,6 @@ async function runEngine(name: string, type: BrowserType, sizes: Size[], script:
     return [{ engine: name, size: "-", shot: "-", target: "browser starts", differs: null, scored: true, pass: false, ms: 0 }];
   }
   for (const size of sizes) {
-    // Firefox has no phone mode; it gets the size and sharpness only.
     const context = await browser.newContext({
       viewport: { width: size.width, height: size.height },
       deviceScaleFactor: size.scale,
@@ -173,9 +143,6 @@ async function runEngine(name: string, type: BrowserType, sizes: Size[], script:
     const dir = path.join(outDir, name, size.name);
     const address = (p: string) => spec.base + (size.phonePage ? p.replace(/^\//, "/phone.html") : p);
     const before = rows.length;
-    // Opens a case's page. On this computer WebKit sometimes never finishes loading a page whose
-    // files the test server has all sent (D-074): the server is asked directly how fast it answers,
-    // and the page is opened once more in a new tab. Either way the run says so; nothing is hidden.
     const open = async (url: string, shot: string): Promise<Page> => {
       const tryOpen = async () => {
         const page = await context.newPage();
@@ -209,8 +176,6 @@ async function runEngine(name: string, type: BrowserType, sizes: Size[], script:
         for (const step of c.steps ?? []) await runStep(page, step);
         await page.addScriptTag({ content: script });
         rows.push(...(await check(page, compare, dir, name, size.name, c.name, c.targets)));
-        // The same page with each element brought onto the screen in turn: on a small screen most
-        // of them start below it.
         if (c.name === "page") {
           for (const target of c.targets) {
             await page.evaluate((t) => document.querySelector(t)?.scrollIntoView({ block: "center", inline: "center" }), target);
@@ -223,8 +188,6 @@ async function runEngine(name: string, type: BrowserType, sizes: Size[], script:
       }
       await page?.close();
     }
-    // A page that changes while it is copied (D-063): taken again after one change, and marked
-    // possibly mixed when it keeps changing.
     const page = await context.newPage();
     try {
       await page.goto(address("/"), { waitUntil: "load" });
@@ -241,8 +204,6 @@ async function runEngine(name: string, type: BrowserType, sizes: Size[], script:
     }
     await page.close();
     await context.close();
-    // A known difference is reported, not failed; only an element's share of pixels can be one.
-    // Firefox has no phone mode here, so it does not zoom out and is scored as usual.
     if (size.known && name !== "firefox") {
       for (const r of rows.slice(before)) if (!r.pass && r.rect) Object.assign(r, { pass: true, known: true });
     }
@@ -261,8 +222,6 @@ async function main() {
     const comparer = await chromium.launch();
     const compare = await comparer.newPage();
     const rows: Row[] = [];
-    // Browsers run side by side where there is memory for it (about 2 GB each, free now): each is its
-    // own program, so they do not affect one another's pictures. A full computer gets one at a time.
     const atOnce = Math.max(1, Math.min(engines.length, Math.floor(os.freemem() / 2e9)));
     const waiting = [...engines];
     const work = async () => {

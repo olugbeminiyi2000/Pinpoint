@@ -1,23 +1,3 @@
-// `npm run pack:host [folder]` (M5, D-185): makes installable copies of the two packages a host app
-// adds (design.md 16.2), the build plugin and the loader, as npm tarballs in packed/ (or the folder
-// given), for an app outside this repo such as a private copy of the real app:
-//
-//   npm install -D ../pinpoint/packed/pinpointjs-build-plugin-0.0.0-dev.abc1234.tgz
-//
-// In the repo they point at their TypeScript source and at Pinpoint's own shared package, which no
-// other app has. Each copy here has only what runs: the bundle (shared code inside it), the
-// command, plain type declarations written for host apps (host-types/, checked against the source
-// by each package's host-types test), and the outside packages it needs. The repo's own dist/
-// folders are left as they are. The version carries the commit, and the time when what goes in
-// has changes not yet committed, so each copy is told apart.
-//
-// `node tools/pack-for-host.mjs --release [folder]` (M6, D-206) makes the copies published on npm:
-// the same two and the command, the MCP server and the server, each with its own version and no
-// "-dev" part, its README, the licence, and what npm shows on its page. The command, the MCP server
-// and the server are TypeScript run by tsx in the repo; their copies are one plain JavaScript file
-// each, Pinpoint's own packages inside it and the outside ones as dependencies, so nothing needs tsx.
-// The server's also holds its migrations and the built widget and inbox, built first (it refuses
-// without them). tools/pack-release.mjs runs this in Docker from the last commit.
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -38,7 +18,6 @@ const PACKAGES = [
     manifest: (source) => ({
       exports: { "./next": { types: "./types/next.d.ts", default: "./dist/next.cjs" }, "./loader": "./dist/loader.cjs", "./package.json": "./package.json" },
       bin: source.bin,
-      // Babel stays outside the bundle; Pinpoint's own packages are inside it.
       dependencies: Object.fromEntries(Object.entries(source.dependencies ?? {}).filter(([name]) => !name.startsWith("@pinpointjs/"))),
     }),
   },
@@ -54,9 +33,6 @@ const PACKAGES = [
   },
 ];
 
-// A command written in TypeScript, as one plain ES module in dist/: Pinpoint's own packages inside
-// it, every outside package left to npm. The outside packages it uses are its dependencies, at the
-// versions the repo's packages ask for.
 function commandPackage(dir, { entry, outfile, bin, define = {} }) {
   return {
     dir,
@@ -82,7 +58,6 @@ function commandPackage(dir, { entry, outfile, bin, define = {} }) {
   };
 }
 
-// Every import of a package not Pinpoint's own stays an import; Pinpoint's own are bundled in.
 const outsidePackages = {
   name: "outside-packages",
   setup(b) {
@@ -109,8 +84,6 @@ const RELEASE_ONLY = [
   commandPackage("packages/cli", { entry: "src/main.ts", outfile: "dist/main.js", bin: { "bin/pinpoint.mjs": 'const { main } = await import("../dist/main.js");\nawait main();' } }),
   commandPackage("packages/mcp", { entry: "src/main.ts", outfile: "dist/main.js", bin: { "bin/pinpoint-mcp.mjs": 'const { main } = await import("../dist/main.js");\nawait main();' } }),
   {
-    // Two folders deep, as src/config/config.ts is: the server finds its package (and in it the
-    // migrations) two folders up from its own file.
     ...commandPackage("packages/server", {
       entry: "src/main.ts",
       outfile: "dist/server/main.js",
@@ -125,8 +98,6 @@ const RELEASE_ONLY = [
   },
 ];
 
-// The commit; with changes not yet committed in what goes into the copies, also the time, so a
-// copy made after a change never shares a version with one made before it.
 const PACKED_FROM = ["packages/build-plugin", "packages/loader", "packages/shared"];
 
 function versionTag() {
@@ -139,9 +110,6 @@ function versionTag() {
   }
 }
 
-// A source map names each source file by its path from the map, which from the staging folder
-// climbs through this computer's folders. Each is named as from the package's own dist/ instead
-// (such as ../src/start.ts), as in the repo, so no folder of this computer is in the copy.
 function relativeMaps(staged, home) {
   for (const file of fs.readdirSync(staged, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".map"))) {
     const at = path.join(staged, file);
@@ -151,8 +119,6 @@ function relativeMaps(staged, home) {
   }
 }
 
-// What npm shows on a published package's page, and who may install it: everyone (a scoped
-// package is otherwise published as private).
 const releaseFields = (source) => ({
   keywords: source.keywords,
   license: source.license,
@@ -214,8 +180,6 @@ export async function packForHost(out = path.join(root, "packed"), { release = f
   return made;
 }
 
-// What the command says: where the copies are, and the line that installs them in the host app, as
-// dev packages, since only the build and the dev server use them (design.md 16.2, D-191).
 export function packedMessage(made) {
   return `Packed:\n${made.map((m) => `  ${m}`).join("\n")}\nIn the host app's folder, as dev packages:\n  npm install -D ${made.map((m) => `"${m}"`).join(" ")}\n`;
 }

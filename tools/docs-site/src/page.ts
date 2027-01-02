@@ -1,10 +1,6 @@
 import type { Layer } from "./layers";
 import { escapeHtml, type Heading } from "./render";
 
-// The web page around the rendered markdown (D-022): the layer stack as the picture at the
-// top, a list of sections, then every document. Self-contained: its own CSS and script,
-// fonts from Google Fonts, no other files.
-
 export type Section = { id: string; label: string; html: string; headings: Heading[] };
 
 export type PageInput = {
@@ -14,7 +10,7 @@ export type PageInput = {
   layers: Layer[];
   sections: Section[];
   pageIdOf: (file: string) => string | undefined;
-  stackId: string; // the anchor links to "the layers" land on
+  stackId: string;
 };
 
 const PIN = `<svg class="pin" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1C6 1 1.5 5.6 1.5 11.4 1.5 19 12 31 12 31s10.5-12 10.5-19.6C22.5 5.6 18 1 12 1z"/><circle cx="12" cy="11.5" r="4.2"/></svg>`;

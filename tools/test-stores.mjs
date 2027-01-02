@@ -1,7 +1,3 @@
-// `npm run test:stores` (M3 step 10, D-124): runs the store suite, the server's, the command line's
-// and the MCP server's tests, once for every store kind the tests know, one after another (8 GB of
-// memory: never two at once). Names each store as it starts and which failed at the end. Extra
-// arguments go to vitest, such as a file to run.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";

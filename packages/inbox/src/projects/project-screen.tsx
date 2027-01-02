@@ -6,7 +6,7 @@ import { appLink, navigate } from "../lib/router";
 import { SPACE_WARNING_SHARE } from "@pinpointjs/shared/limits";
 import { Alert } from "../ui/alert";
 import { Button, ButtonLink } from "../ui/button";
-import { OpenAppButton } from "../home/open-app";
+import { StartReview } from "../home/open-app";
 import { EmptyState } from "../ui/empty-state";
 import { PageHead } from "../ui/page-head";
 import { Skeleton } from "../ui/skeleton";
@@ -98,7 +98,7 @@ export function ProjectScreen({ projectKey, tab, local, owner }: { projectKey: s
       }
       actions={
         <>
-          <OpenAppButton address={project.app_address} name={project.name} />
+          <StartReview project={project} />
           <ButtonLink {...appLink(commentsPath(project.key))} look="primary" iconAfter={<ArrowRight size={16} aria-hidden="true" />}>
             Open comments
           </ButtonLink>

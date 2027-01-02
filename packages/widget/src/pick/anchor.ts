@@ -34,6 +34,7 @@ export function roleOf(element: Element): string | null {
 }
 
 export function cssPath(element: Element): string {
+  if (element === element.ownerDocument.body) return "body";
   const parts: string[] = [];
   for (let node: Element | null = element; node && node.tagName !== "BODY" && node.tagName !== "HTML"; node = node.parentElement) {
     const tag = node.tagName.toLowerCase();
@@ -53,15 +54,15 @@ export function pageRect(element: Element, win: Window): Rect {
 
 export type PickExtras = { words: Words | null; area: Rect | null };
 
-export function anchorOf(element: Element, win: Window, extras: PickExtras = { words: null, area: null }): Anchor {
-  const chain = readChain(element);
-  const owners = readOwners(element);
+export function anchorOf(element: Element, win: Window, extras: PickExtras = { words: null, area: null }, standalone = false): Anchor {
+  const chain = standalone ? { usedAt: [], fiberFound: false } : readChain(element);
+  const owners = standalone ? undefined : readOwners(element);
   const text = textOf(element);
   return {
-    pp_id: idOf(element),
+    pp_id: standalone ? null : idOf(element) || null,
     usage_chain: chain.usedAt.slice(0, 200),
     fiber_found: chain.fiberFound,
-    index: indexAmongSame(element),
+    index: standalone ? 0 : indexAmongSame(element),
     text: text ? cutText(text, 200) : null,
     role: roleOf(element),
     accessible_name: (() => {
@@ -93,6 +94,7 @@ export async function anchorWhenReady(
   element: Element,
   wait: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms)),
 ): Promise<Anchor> {
+  if (!anchor.pp_id) return anchor;
   let now = withChainNow(anchor, element);
   if (now.fiber_found || !element.closest("[data-pp]")) return now;
   for (let waited = 0; waited < CHAIN_WAIT_MS && !now.fiber_found && element.isConnected; waited += CHAIN_LOOK_MS) {

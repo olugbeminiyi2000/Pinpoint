@@ -68,7 +68,7 @@ const HELP: { title: string; rows: Row[] }[] = [
       { press: ["key:Alt", "key:C"], does: "Open Pinpoint, or turn comment mode on and off" },
       { press: ["pick"], does: "Comment button: turn comment mode on and off" },
       { press: ["key:Alt", "key:C"], does: "Use the page as normal, for example to open a menu or a tab. Press once to pause comment mode, and again to come back. Open menus stay open." },
-      { press: ["power"], does: "Turn off: hide Pinpoint in this browser" },
+      { press: ["power"], does: "End Review closes Pinpoint and reloads the page" },
     ],
   },
   {

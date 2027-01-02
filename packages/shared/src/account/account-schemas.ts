@@ -314,6 +314,12 @@ export const WIDGET_TOKEN_PATTERN = /^ppw_[A-Za-z0-9_-]{43}$/;
 export const WIDGET_TOKEN_DAYS = 30;
 export const WIDGET_TOKEN_MESSAGE = "pinpoint:widget-token";
 
+export const reviewLaunchSchema = z.strictObject({
+  origin: appAddressSchema,
+  code: z.nullable(z.string().check(z.regex(/^[A-Za-z0-9_-]{43}$/))),
+});
+export type ReviewLaunch = z.infer<typeof reviewLaunchSchema>;
+
 export const widgetTokenInputSchema = z.strictObject({
   project: z.string().check(z.minLength(1)),
   origin: z.string().check(z.minLength(1)),

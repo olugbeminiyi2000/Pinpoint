@@ -68,6 +68,8 @@ These words are for the design, the code and the developer docs. **What a review
 
 ## 2. The whole system at a glance
 
+**Standalone website installation (D-226):** register the website as a project in the self-hosted inbox, then add its generated `<script defer src="https://pinpoint.example.com/widget/install.js" data-site="shop"></script>` to the website's shared layout. The browser loader discovers the server from the script address. Reviewers sign in to the inbox and press **Start Review**. This works without source instrumentation: comments carry DOM/text anchors, page context and pictures, with a null source id and no inferred commit. `data-environment` is `demo` by default, with `local` and `production` also available. The build integration below is optional and adds exact source locations. Registering a URL alone never changes the website.
+
 ```
                  BUILD TIME (in CI, or the dev server)
   host app source ──► build plugin ──► built app, every element stamped data-pp="k3x9..."
@@ -348,14 +350,7 @@ When a "Later" technique is taken up, it is measured on the sample app and, wher
 
 ### 5.2 When it wakes up
 
-It wakes when **either**:
-
-- the address contains `pp` (for example `?pp=1` or `?pp_open=APP-42`), or
-- this browser holds a Pinpoint reviewer token for this project (`localStorage["pp:real app:token"]`).
-
-Until sign-in exists (M3), the browser remembers `?pp=1` itself (`localStorage["pp:<project>:on"]`), and `?pp=0` turns it off and forgets (D-045).
-
-As built (D-109, D-111): the browser remembers `?pp=1` as `localStorage["pp:<project>:on"]`, and signing in on the widget sets it too; Turn off (`?pp=0`) forgets it but keeps the sign-in. To turn Pinpoint on again, the inbox has **Open the app** on each project (its page, its home card, its icon in the compact grid and the list): the project's first app address with `?pp=1`, in a new tab. Waking is not the lock: it only shows the bar, and anyone may add `?pp=1`; sending needs a sign-in the server checks. The link goes only to an address an Admin set for the project, and the inbox checks it is an http or https origin before linking. No keyboard shortcut wakes a sleeping page, because that would need a listener on every visitor's page (5.1).
+**Start Review** opens the project's first registered address in a new tab (D-227). The browser removes the launch information before feedback is collected. A review stays active in that tab across page loads. **End Review** clears the session and reloads the current page. Existing manual links still use the pp switch and remember it in local storage. Ordinary visitors load only the installer.
 
 ### 5.3 What it does once awake
 
@@ -412,7 +407,7 @@ Pinpoint stays over anything the page draws, a bar the page fixes at its own bot
 
 **The notification** (D-056) says how the last comment's sending went, and any other news Pinpoint has for the reviewer. It is one card at the bottom-right, above the bar or the small button, the same whether picking is on or off; the bar has no sending line. "Sending…" stays, with a turning ring, until it is done; "Sent as SAMPLE-3" stays five seconds, with a tick; a problem stays, in red, until it changes or the reviewer closes it. Help opens over it.
 
-The bar has Comment (no icon), a few short lines, Freeze (while picking, D-186), Shrink, Help and Turn off; the rest come with their milestones (D-048, D-049, D-050). The lines are: what is happening ("Point at any part of the page, then click it", "You chose: Heading: Dashboard"); and tips for what can be done now (following the mouse, or with a selection), each with its key or icon, including `Alt+C` to use the page, with a "Hide tips" link.
+The bar has Comment (no icon), a few short lines, Freeze (while picking, D-186), Shrink, Help and End Review; the rest come with their milestones (D-048, D-049, D-050). The lines are: what is happening ("Point at any part of the page, then click it", "You chose: Heading: Dashboard"); and tips for what can be done now (following the mouse, or with a selection), each with its key or icon, including `Alt+C` to use the page, with a "Hide tips" link.
 
 | Control | What it does |
 |---|---|
@@ -841,7 +836,9 @@ With the default roles an agent never accepts a fix or closes a comment: only pe
 
 ### 11.2 Signing in on the host app
 
-The widget runs on the host app's address (another "origin", meaning another site as far as the browser is concerned), so it cannot use the inbox's sign-in cookie. The flow:
+With **Start Review**, a signed-in reviewer gets a one-minute code in a URL fragment. The server verifies project, origin, membership and expiry, then replaces its stored hash with the hash of a fresh eight-hour widget token. A second exchange fails even if the requests arrive together. End Review revokes the token.
+
+For manual sign-in, the widget runs on the host app's address (another "origin", meaning another site as far as the browser is concerned), so it cannot use the inbox's sign-in cookie. The flow:
 
 1. The reviewer clicks "Sign in" in the widget. A small window opens on the Pinpoint server.
 2. They sign in there (or are already signed in).

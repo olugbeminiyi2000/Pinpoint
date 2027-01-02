@@ -8,7 +8,7 @@ import { ButtonLink } from "../ui/button";
 import { EmptyState } from "../ui/empty-state";
 import { Hint } from "../ui/hint";
 import { Pager } from "../ui/pager";
-import { OpenAppButton, OpenAppIcon } from "./open-app";
+import { StartReview } from "./open-app";
 import { commentsWord, matches } from "./project-facts";
 import { LastComment, ProjectLabels, ProjectTile, StandingBar, StandingKey } from "./project-parts";
 import { RecentWaiting } from "./recent-waiting";
@@ -48,8 +48,8 @@ function DoorIcon({ project, local }: { project: ProjectCard; local: boolean }) 
 
 const STEPS = [
   { title: "Add the project to this server", words: "An Owner adds it, with the web addresses the app runs on." },
-  { title: "Put Pinpoint's loader in the app", words: "One line in the app's start file wakes Pinpoint on its pages." },
-  { title: "Open the app and leave a comment", words: "Point at any part of a page. The comment shows up here at once." },
+  { title: "Add the script to the website", words: "A developer adds the project's script to the shared layout once." },
+  { title: "Start a review and leave a comment", words: "Point at any part of a page. The comment shows up here at once." },
 ];
 
 export function ProjectWelcome({ owner }: { owner: boolean }) {
@@ -111,7 +111,7 @@ export function FeatureCards({ projects, showRole, local }: ViewProps) {
                   Keys
                 </ButtonLink>
               ) : null}
-              <OpenAppButton address={project.app_address} name={project.name} />
+              <StartReview project={project} />
               <ButtonLink {...opened(project)} look="primary" iconAfter={<ArrowRight size={16} aria-hidden="true" />}>
                 Open comments
               </ButtonLink>
@@ -121,7 +121,7 @@ export function FeatureCards({ projects, showRole, local }: ViewProps) {
                 <MessageSquareDashed size={20} aria-hidden="true" />
                 <span>
                   <b>No comments yet</b>
-                  <span className="soft">Press Open the app, then point at any part of a page to leave the first one.</span>
+                  <span className="soft">Press Start Review to leave the first comment.</span>
                 </span>
               </div>
             ) : (
@@ -192,7 +192,7 @@ export function CompactGrid({ projects, showRole, local }: ViewProps) {
             {project.comments > 0 ? <LastComment project={project} plain /> : null}
           </a>
           <span className="card-doors">
-            <OpenAppIcon address={project.app_address} name={project.name} />
+            <StartReview project={project} compact />
             <DoorIcon project={project} local={local} />
           </span>
         </li>
@@ -283,7 +283,7 @@ export function ProjectList({ projects, showRole, local }: ViewProps) {
                     <LastComment project={project} />
                   </td>
                   <td className="list-go">
-                    <OpenAppIcon address={project.app_address} name={project.name} />
+                    <StartReview project={project} compact />
                     <DoorIcon project={project} local={local} />
                     <a {...opened(project)} className="list-go-link" aria-label={`${project.name}: open comments`}>
                       <ChevronRight size={16} aria-hidden="true" />

@@ -84,7 +84,7 @@ export const chosenCommentSchema = z.object({
     viewport: z.object({ width: z.number(), height: z.number(), dpr: z.number(), visible: z.optional(z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() })) }),
   }),
   app_context: z.record(z.string(), z.unknown()),
-  anchor: z.object({ rect, scroll: z.object({ x: z.number(), y: z.number() }), area: z.nullable(rect), words: z.nullable(z.object({ exact: z.string(), prefix: z.string(), suffix: z.string() })) }),
+  anchor: z.object({ pp_id: z.optional(z.nullable(z.string())), rect, scroll: z.object({ x: z.number(), y: z.number() }), area: z.nullable(rect), words: z.nullable(z.object({ exact: z.string(), prefix: z.string(), suffix: z.string() })) }),
   plain_name: z.string(),
   code_location: z.object({ source: z.enum(["readable", "manifest", "none"]), drawn_at: z.nullable(location), used_at: z.array(location), leading: z.nullable(location), fiber_found: z.boolean() }),
   requests: z.array(z.object({ method: z.string(), url: z.string(), status: z.nullable(z.number()), ms: z.nullable(z.number()), at: z.string() })),

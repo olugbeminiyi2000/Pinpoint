@@ -9,6 +9,7 @@ export type PieceLookup = (code: string) => Pick<Piece, "file" | "elements"> | n
 export function anchorFileCodes(anchor: Anchor): string[] {
   const codes = new Set<string>();
   for (const id of [anchor.pp_id, ...anchor.usage_chain]) {
+    if (!id) continue;
     const parsed = parseOpaqueId(id);
     if (parsed) codes.add(parsed.code);
   }
@@ -25,7 +26,7 @@ function place(id: string, lookup: PieceLookup, sharedFolders: readonly string[]
 }
 
 export function manifestLocations(anchor: Anchor, lookup: PieceLookup, sharedFolders: readonly string[]): CodeLocation | null {
-  const drawnAt = place(anchor.pp_id, lookup, sharedFolders);
+  const drawnAt = anchor.pp_id ? place(anchor.pp_id, lookup, sharedFolders) : null;
   const usedAt: Location[] = [];
   for (const id of anchor.usage_chain) {
     if (id === anchor.pp_id) continue;

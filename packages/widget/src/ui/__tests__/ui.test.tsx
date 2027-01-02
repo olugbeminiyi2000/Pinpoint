@@ -439,7 +439,7 @@ describe("Pinpoint's own tooltip, never the browser's title box (D-067)", () => 
     expect(says(".button.main")).toBe("Exit comment modeAlt+C");
     expect(says('[aria-label="Shrink to the corner"]')).toBe("Shrink to the cornerComment mode stays on");
     expect(says('[aria-label="How to use Pinpoint"]')).toBe("How to use Pinpoint");
-    expect(says(".button.quiet")).toBe("Turn Pinpoint off in this browser. To turn it on again, press Open the app in your Pinpoint inbox.");
+    expect(says(".button.quiet")).toBe("Close Pinpoint and reload the page. You can start another review from your inbox.");
     expect(says(".bar-tips .link")).toBe("The tips come back from Help");
     render(<HelpPanel bottom={60} showTips onShowTips={vi.fn()} onClose={vi.fn()} />, root);
     expect(says('.help-head [aria-label="Close"]')).toBe("CloseEsc");

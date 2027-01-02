@@ -16,6 +16,7 @@ const accountFiles = ["neon.md", "tidb.md", "atlas.md", "neon-storage.md"];
 const docs = new Map<string, string>([
   ["README.md", "overview"],
   ["adding-to-your-app.md", "start"],
+  ["standalone.md", "standalone"],
   ...layerFiles.map((name): [string, string] => [name, `layer-${Number(name.slice(0, 2))}`]),
   ["running.md", "running"],
   ...accountFiles.map((name): [string, string] => [`accounts/${name}`, `account-${name.replace(/\.md$/, "")}`]),
@@ -34,6 +35,8 @@ const isPicture = (token: Token): boolean =>
   token.raw === drawing.raw || token.raw === table.raw || (token.type === "heading" && token.text === "The layers");
 
 const sections: Section[] = [];
+const standalone = renderDoc(read(path.join(docsDir, "standalone.md")), "standalone", docs);
+sections.push({ id: "standalone", label: "Any website: one script", ...standalone });
 const overview = renderDoc(readme, "overview", docs, isPicture);
 sections.push({ id: "overview", label: "Overview", ...overview });
 

@@ -111,6 +111,13 @@ Claude writes here while building, so learning never holds up the work. The user
 | L-073 | Freezing a page: holding its timers and its mouse | M5 | | |
 | L-074 | A match that must agree: when an id can lie | M5 | | |
 | L-075 | A brief that keeps only what is near | M5 | | |
+| L-076 | A value set to nothing is not a value left out | M6 | | |
+| L-077 | Passwords kept by the host, not in the settings | M6 | | |
+| L-078 | One browser passing is not every browser passing | M6 | | |
+| L-079 | Words in a comment can act as orders to an agent | M6 | | |
+| L-080 | A rule the agent reads, and a rule the agent cannot break | M6 | | |
+| L-081 | A script that knows which site it belongs to | Standalone installation | | |
+| L-082 | Starting a review in another tab | Standalone installation | | |
 
 Cards L-002 onwards are written when the work reaches them.
 
@@ -1974,3 +1981,36 @@ Passing a round proves the engine behaves as the store needs. So a database with
 
 **Words:**
 - **Deny rule:** a line in Claude Code's settings naming an action it must never take, such as `Read(./.env)`.
+
+## L-081: A script that knows which site it belongs to
+
+**Milestone:** Standalone installation | **Used in:** packages/loader/src/install.ts | **Status:** new
+
+**In one line:** a website can load the same Pinpoint script as every other website and identify its project through an HTML attribute.
+
+1. A browser downloads the JavaScript named in a script tag's src attribute and runs it in that page. The customer application does not have to import the script's source code.
+2. A classic script can read its own tag through document.currentScript. Our installer reads data-site to find the registered project and its own src to find the company's Pinpoint server.
+3. The project key is public: it tells the server which project is meant, but it does not prove who the reviewer is. Team sign-in and the registered page origin supply the access checks.
+4. Without a build plugin, the browser knows the rendered DOM, not the original source files. We save text, a DOM path and screenshots, leaving the source id and commit unknown.
+5. The same browser script can run alongside different frameworks because they all render DOM. The script reads new elements as the app renders them, without adding source markers or rewriting the app.
+6. Self-hosting changes the script's address, not how it works. The installer, widget, API, inbox and stored feedback all belong to that company's Pinpoint instance.
+
+**My questions:**
+
+-
+
+## L-082: Starting a review in another tab
+
+**Milestone:** Standalone installation | **Used in:** packages/server/src/api/widget-routes.ts, packages/widget/src/send/sign-in.ts | **Status:** new
+
+**In one line:** A one-time code lets the inbox open a separate site with a short-lived review session.
+
+1. The browser keeps the inbox's sign-in cookie on the Pinpoint server. The site being reviewed may have a completely different address.
+2. **Start Review** asks the server for a code tied to the reviewer, project and site. It expires in one minute.
+3. The inbox puts the code after the hash sign in the new tab's address. Browsers leave this fragment out of HTTP requests to the site. Scripts on that page can read it, so only register sites you trust.
+4. Pinpoint removes the code from the address and sends it to the Pinpoint server. The server checks access again and replaces the stored code hash in one database update. If two requests arrive together, only one can replace it.
+5. The widget keeps the new sign-in in tab storage so a reload keeps the review going. **End Review** revokes that sign-in. The inbox stays signed in.
+
+**My questions:**
+
+-

@@ -2858,3 +2858,19 @@ Kinds:
 - **Why:** with comments moved out of the code (D-224), a catch that ignores an error on purpose held nothing but its comment. The loader has ten, because it must never throw into the app (rule 1), and filling them would add code to every page under the 3 KB limit (design.md 5.1) and reshape its request and error wrappers.
 - **Affects:** eslint.config.js, packages/loader/src
 - **Decided by:** the user ("allow empty catch blocks in lint")
+
+## D-226 (2 Jan 2027) Register any website and install one script
+
+The self-hosted inbox generates a script tag for each project. The developer adds it to the shared layout and deploys once. The installer uses its own address to find the Pinpoint server. The public `data-site` value identifies the project. The server checks team membership, permissions and registered addresses. The optional `data-environment` value defaults to `demo` and also accepts `local` and `production`.
+
+The widget lets reviewers select visible parts of a page, including content rendered after the page loads. It saves text, a DOM path, page context and available screenshots. Source identifiers and commits stay empty. The optional Next.js integration still adds source locations. Registration leaves the application and its deployment process unchanged.
+
+Chromium saved both screenshots in testing. The tested macOS WebKit version could not encode WebP, so the widget saved the comment and indicated that the pictures were missing. The packaging test now checks for absolute checkout and home paths. The repository name alone also occurs in public package text.
+
+## D-227 (2 Jan 2027) Start and end a review from the inbox
+
+The reviewer presses **Start Review** on a project. The inbox opens the first registered web address in a new tab. On team servers a signed-in person with project access receives a single-use code for that address, valid for one minute. Only the hash is stored. Pinpoint removes the code from the URL fragment and exchanges it for an eight-hour widget session. The database replaces the hash atomically so concurrent attempts can succeed only once. The session belongs to that browser tab. **End Review** revokes the widget session, clears the activation and reloads the page. Local servers keep their existing sign-in-free flow. Existing manual links and popup sign-in remain available.
+
+The user asked for a review experience that needs no URL editing or second sign-in. The code lifetime and session duration are implementation choices. This updates D-111.
+
+The browser tests cover project setup, starting a review, sending feedback, reloading, ordinary visits and ending a review in Chromium and WebKit. SQLite and PostgreSQL tests cover permissions, a competing exchange, expiry and revocation. The Next.js sample also passed the build and rebuild checks.

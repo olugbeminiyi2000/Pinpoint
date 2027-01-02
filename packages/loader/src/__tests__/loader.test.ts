@@ -4,6 +4,7 @@ import { shortName } from "../record-steps";
 import { ringBuffer } from "../ring-buffer";
 import { startPinpoint } from "../start";
 import { onKey, shouldWake } from "../wake";
+import { installFrom } from "../install";
 
 const SERVER = "http://localhost:3475";
 const original = {
@@ -20,6 +21,7 @@ function goTo(search: string) {
 
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   goTo("");
 });
 
@@ -39,28 +41,52 @@ const launcherButton = () => document.querySelector("pinpoint-launcher")?.shadow
 
 describe("waking up (design.md 5.2)", () => {
   it("stays asleep without pp in the address or a remembered switch", () => {
-    expect(shouldWake("", localStorage, "sample")).toBe(false);
-    expect(shouldWake("?page=2&q=apples", localStorage, "sample")).toBe(false);
+    expect(shouldWake("", window, "sample")).toBe(false);
+    expect(shouldWake("?page=2&q=apples", window, "sample")).toBe(false);
     expect(localStorage.length).toBe(0);
   });
 
   it("wakes with ?pp=1, remembers it for the project, and forgets with ?pp=0", () => {
-    expect(shouldWake("?pp=1", localStorage, "sample")).toBe(true);
+    expect(shouldWake("?pp=1", window, "sample")).toBe(true);
     expect(localStorage.getItem(onKey("sample"))).toBe("1");
-    expect(shouldWake("", localStorage, "sample")).toBe(true);
-    expect(shouldWake("", localStorage, "other")).toBe(false);
-    expect(shouldWake("?pp=0", localStorage, "sample")).toBe(false);
-    expect(shouldWake("", localStorage, "sample")).toBe(false);
+    expect(shouldWake("", window, "sample")).toBe(true);
+    expect(shouldWake("", window, "other")).toBe(false);
+    expect(shouldWake("?pp=0", window, "sample")).toBe(false);
+    expect(shouldWake("", window, "sample")).toBe(false);
+  });
+
+  it("keeps review activation in the current tab and stops waking at expiry", () => {
+    expect(shouldWake("?pp=review", window, "sample")).toBe(true);
+    expect(localStorage.length).toBe(0);
+    expect(shouldWake("", window, "sample")).toBe(false);
+    sessionStorage.setItem(onKey("sample"), String(Date.now() + 60_000));
+    expect(shouldWake("", window, "sample")).toBe(true);
+    expect(shouldWake("", window, "other")).toBe(false);
+    sessionStorage.setItem(onKey("sample"), String(Date.now()));
+    expect(shouldWake("", window, "sample")).toBe(false);
+  });
+
+  it("removes the launch code before the standalone widget downloads", () => {
+    goTo("?page=2&pp=review#pp_review=example");
+    const script = document.createElement("script");
+    script.src = SERVER + "/widget/install.js";
+    script.dataset.site = "sample";
+    expect(installFrom(script)).toBe(true);
+    expect(window.location.search).toBe("?page=2");
+    expect(window.location.hash).toBe("");
+    expect(window.__pinpoint?.reviewCode).toBe("example");
+    expect(localStorage.length).toBe(0);
   });
 
   it("is not fooled by a parameter that only contains pp", () => {
-    expect(shouldWake("?app=1&ppx=2", localStorage, "sample")).toBe(false);
+    expect(shouldWake("?app=1&ppx=2", window, "sample")).toBe(false);
   });
 
   it("still follows the address when the browser refuses storage", () => {
     const refusing = { getItem: () => { throw new Error("denied"); }, setItem: () => { throw new Error("denied"); }, removeItem: () => { throw new Error("denied"); } };
-    expect(shouldWake("?pp=1", refusing, "sample")).toBe(true);
-    expect(shouldWake("", refusing, "sample")).toBe(false);
+    const blocked = { localStorage: refusing } as unknown as Window;
+    expect(shouldWake("?pp=1", blocked, "sample")).toBe(true);
+    expect(shouldWake("", blocked, "sample")).toBe(false);
   });
 });
 
@@ -78,6 +104,18 @@ describe("asleep: the host app pays nothing (rule 2)", () => {
 
 describe("awake", () => {
   beforeEach(() => goTo("?pp=1"));
+
+  it("starts standalone capture with honest build facts and does not replace a running instance", () => {
+    const script = document.createElement("script");
+    script.src = SERVER + "/widget/install.js";
+    script.dataset.site = "sample";
+    expect(installFrom(script)).toBe(true);
+    expect(window.__pinpoint?.standalone).toEqual({ environment: "demo" });
+    expect(window.__pinpoint?.build).toBeNull();
+    script.dataset.environment = "production";
+    expect(installFrom(script)).toBe(false);
+    expect(window.__pinpoint?.standalone?.environment).toBe("demo");
+  });
 
   it("fetches the widget at once, shows no button of its own, and opens the hub with the build's facts (D-059)", () => {
     const build = JSON.stringify({ project: "sample", mode: "dev", environment: "local", commit: null, changed: true });

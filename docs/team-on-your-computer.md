@@ -51,7 +51,7 @@ NEXT_PUBLIC_PINPOINT_SERVER=http://localhost:3476 npm run dev:pinpoint
 
 Your own app finds its server the same way: the `server` address in its `instrumentation-client.ts` ([Quickstart](adding-to-your-app.md), step 7).
 
-**5. Sign in and comment.** Open `http://localhost:3461/?pp=1`, press **Sign in**, sign in in the window that opens, and send a comment: it is made under your name. In the private window, sign in as the second person and see it from their side: pass comments on, tag each other with `@`, claim and mark fixed.
+**5. Sign in and comment.** Press **Start Review** on the sample project and send a comment under your name. In the private window, sign in as the second person and start a review there. Try tagging each other, passing on a comment, claiming it and marking it fixed.
 
 **6. Give an agent a key.** On a team server the `pinpoint` command needs a key. In the inbox, press **Manage** on the project, open **Keys**, press **Make a key**, give it a name and press **Make the key**. Copy the key now: it is shown only once. Then, in `pinpoint/apps/sample`, give it and the server's address. In PowerShell:
 

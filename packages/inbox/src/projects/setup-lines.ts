@@ -1,3 +1,8 @@
+export function embedLines(key: string, server: string): string {
+  const attribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return `<script defer src="${attribute(server.replace(/\/+$/, ""))}/widget/install.js" data-site="${attribute(key)}"></script>`;
+}
+
 export function configLines(key: string, sharedFolders: readonly string[]): string {
   const folders = sharedFolders.length ? `\n  sharedFolders: [${sharedFolders.map((f) => JSON.stringify(f)).join(", ")}],` : "";
   return `import { withPinpoint } from "@pinpointjs/build-plugin/next";

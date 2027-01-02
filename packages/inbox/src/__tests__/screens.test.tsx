@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ResetScreen } from "../account/reset-screen";
 import { SetupScreen } from "../account/setup-screen";
 import { SignInScreen } from "../account/sign-in-screen";
+import { openInApp } from "../home/open-app";
 import { HomeScreen } from "../home/home-screen";
-import { withPinpoint } from "../home/open-app";
 import { layoutFor, timeAgo } from "../home/project-facts";
 import { waitWords } from "../lib/use-failure";
 import { initials } from "../home/app-shell";
@@ -185,8 +185,8 @@ describe("the home screen", () => {
     expect(await screen.findByRole("heading", { name: "No projects yet" })).toBeTruthy();
     expect(screen.getAllByRole("listitem").map((item) => item.querySelector("b")?.textContent)).toEqual([
       "Add the project to this server",
-      "Put Pinpoint's loader in the app",
-      "Open the app and leave a comment",
+      "Add the script to the website",
+      "Start a review and leave a comment",
     ]);
   });
 
@@ -247,10 +247,8 @@ describe("the home screen's layouts (D-099): the fewer projects, the bigger each
     expect(empty.textContent).toContain("No comments yet");
     expect(empty.querySelector(".standing-key")).toBeNull();
     expect(server.calls.some((call) => call.path.startsWith("/api/projects/shop/comments"))).toBe(false);
-    const app = within(card).getByRole("link", { name: "Open Fernleaf Goods with Pinpoint on" });
-    expect(app.getAttribute("href")).toBe("http://localhost:3461/?pp=1");
-    expect(app.getAttribute("target")).toBe("_blank");
-    expect(app.getAttribute("rel")).toBe("noopener noreferrer");
+    const app = within(card).getByRole("button", { name: "Start Review for Fernleaf Goods" });
+    expect(app.textContent).toBe("Start Review");
   });
 
   it("says on each card how many wait on the person, and a big card links straight to them (D-175)", async () => {
@@ -292,8 +290,7 @@ describe("the home screen's layouts (D-099): the fewer projects, the bigger each
     expect(links).toHaveLength(6);
     expect(links[0]!.getAttribute("href")).toBe("/inbox/projects/app01/comments");
     expect(links[0]!.className).toBe("compact-card");
-    const app = screen.getByRole("link", { name: "Open App 01 with Pinpoint on" });
-    expect(app.getAttribute("href")).toBe("http://localhost:3461/?pp=1");
+    const app = screen.getByRole("button", { name: "Start Review for App 01" });
     expect(app.closest(".compact-card")).toBeNull();
     expect(app.nextElementSibling?.getAttribute("aria-label")).toBe("Manage App 01");
     expect(screen.queryAllByRole("heading", { level: 2 })).toHaveLength(0);
@@ -305,7 +302,7 @@ describe("the home screen's layouts (D-099): the fewer projects, the bigger each
     const table = await screen.findByRole("table");
     const names = () => [...table.querySelectorAll("tbody .compact-name")].map((cell) => cell.textContent);
     expect(names()).toHaveLength(10);
-    expect(table.querySelector("tbody tr .list-go a")?.getAttribute("href")).toBe("http://localhost:3461/?pp=1");
+    expect(within(table).getByRole("button", { name: "Start Review for App 01" })).toBeTruthy();
     expect(screen.getByText(/of 25 projects/).textContent).toContain("1–10");
     await userEvent.click(screen.getByRole("button", { name: "Page after" }));
     expect(names()[0]).toBe("App 11");
@@ -319,13 +316,27 @@ describe("the home screen's layouts (D-099): the fewer projects, the bigger each
     expect(await screen.findByRole("heading", { name: "No project matches" })).toBeTruthy();
   });
 
-  it("opens only an app address with Pinpoint on (D-111)", () => {
-    expect(withPinpoint("http://localhost:3461")).toBe("http://localhost:3461/?pp=1");
-    expect(withPinpoint("https://app.example.com")).toBe("https://app.example.com/?pp=1");
-    expect(withPinpoint("javascript:alert(1)")).toBeNull();
-    expect(withPinpoint("ws://localhost:3461")).toBeNull();
-    expect(withPinpoint("http://localhost:3461/page")).toBeNull();
-    expect(withPinpoint("")).toBeNull();
+  it("explains how to allow a blocked tab without requesting a code", async () => {
+    const project = projectCard("shop", "Corner Shop", {});
+    const server = fakeServer({ "GET /api/projects": { body: { sole_owner: false, items: [project] } } });
+    vi.stubGlobal("open", vi.fn().mockReturnValue(null));
+    show(<HomeScreen local={false} owner />);
+    await userEvent.click(await screen.findByRole("button", { name: "Start Review for Corner Shop" }));
+    expect((await screen.findByRole("dialog")).textContent).toContain("Allow Pinpoint to open a new tab");
+    expect(server.calls.some((call) => call.path.endsWith("/reviews"))).toBe(false);
+  });
+
+  it("keeps comment links on a registered origin even for a path with two leading slashes", () => {
+    const link = openInApp("https://shop.example//other.example/item", ["https://shop.example"], "SHOP-1");
+    expect(new URL(link!).origin).toBe("https://shop.example");
+  });
+
+  it("hides review actions for invalid app addresses", async () => {
+    const project = { ...projectCard("shop", "Corner Shop", {}), app_address: "javascript:alert(1)" };
+    fakeServer({ "GET /api/projects": { body: { sole_owner: false, items: [project] } } });
+    show(<HomeScreen local={false} owner />);
+    await screen.findByRole("heading", { name: "Corner Shop" });
+    expect(screen.queryByRole("button", { name: /Start Review/ })).toBeNull();
   });
 
   it("picks the layout by count at its edges", () => {

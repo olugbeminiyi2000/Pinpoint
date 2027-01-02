@@ -20,6 +20,7 @@ type Props = {
   onComment: () => void;
   onHideTips: () => void;
   onHelp: () => void;
+  ending?: boolean;
   onTurnOff: () => void;
   onHeight: (height: number) => void;
   pins?: { count: number | null; open: boolean; onToggle: () => void };
@@ -36,7 +37,7 @@ export function Toolbar(props: Props) {
   const helpHint = useHint({ text: "How to use Pinpoint" });
   const freezeHint = useHint(frozen ? { text: "Unfreeze the page", keys: "F" } : { text: "Freeze the page", quiet: "Keeps tooltips and messages from going", keys: "F" });
   const pinsHint = useHint({ text: pins?.open ? "Hide this page's comments" : "This page's comments", quiet: pins?.count === 1 ? "1 comment" : `${pins?.count ?? 0} comments` });
-  const turnOffHint = useHint({ text: "Turn Pinpoint off in this browser. To turn it on again, press Open the app in your Pinpoint inbox.", describes: true });
+  const turnOffHint = useHint({ text: "Close Pinpoint and reload the page. You can start another review from your inbox.", describes: true });
 
   useLayoutEffect(() => {
     const element = bar.current;
@@ -52,9 +53,20 @@ export function Toolbar(props: Props) {
     };
   }, [unfolded, onHeight]);
 
+  const endButton = (
+    <>
+      <button type="button" class="button quiet" disabled={props.ending} onClick={onTurnOff} {...turnOffHint.props}>
+        <Icon name="power" />
+        End Review
+      </button>
+      {turnOffHint.card}
+    </>
+  );
+
   if (!unfolded) {
     return (
       <div ref={bar} class={shrunk ? "folded on" : "folded"}>
+        {!shrunk && endButton}
         {pins && pins.count !== null && !shrunk ? (
           <>
             <button type="button" class="pins-button" aria-expanded={pins.open} aria-label={`This page's comments: ${pins.count}`} {...pinsHint.props} onClick={pins.onToggle}>
@@ -148,11 +160,7 @@ export function Toolbar(props: Props) {
         <Icon name="question" />
       </button>
       {helpHint.card}
-      <button type="button" class="button quiet" onClick={onTurnOff} {...turnOffHint.props}>
-        <Icon name="power" />
-        Turn off
-      </button>
-      {turnOffHint.card}
+      {endButton}
     </div>
   );
 }

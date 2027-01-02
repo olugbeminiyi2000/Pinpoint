@@ -1,4 +1,4 @@
-import type { AppContext, BuildInfo, ErrorRecord, RequestRecord, StepRecord } from "@pinpointjs/shared";
+import type { AppContext, BuildInfo, EnvironmentName, ErrorRecord, RequestRecord, StepRecord } from "@pinpointjs/shared";
 
 export const HUB_VERSION = 1;
 
@@ -7,6 +7,8 @@ export type PinpointHub = {
   project: string;
   server: string;
   build: BuildInfo | null;
+  standalone?: { environment: EnvironmentName };
+  reviewCode?: string;
   requests(): RequestRecord[];
   errors(): ErrorRecord[];
   steps(): StepRecord[];

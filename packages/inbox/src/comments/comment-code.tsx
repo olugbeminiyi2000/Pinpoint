@@ -34,7 +34,7 @@ export function CommentCode({ comment }: { comment: ChosenComment }) {
   const commit = comment.commit?.slice(0, 7) ?? null;
   return (
     <div className="code">
-      <p className="code-source">{SOURCES[loc.source]}</p>
+      <p className="code-source">{comment.anchor.pp_id === null ? "This website uses the script installation. Source file and line information was not recorded." : SOURCES[loc.source]}</p>
       <dl className="chosen-facts">
         <div>
           <dt>Start here</dt>

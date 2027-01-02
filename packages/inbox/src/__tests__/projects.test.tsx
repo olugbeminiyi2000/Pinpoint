@@ -6,7 +6,7 @@ import { App, wantedPath } from "../app/app";
 import { pageOf } from "../lib/pages";
 import { dayText } from "../projects/keys-tab";
 import { changeWords } from "../projects/record-tab";
-import { configLines, keyFrom, loaderLines, scriptLines } from "../projects/setup-lines";
+import { configLines, embedLines, keyFrom, loaderLines, scriptLines } from "../projects/setup-lines";
 import { HintProvider } from "../ui/hint";
 import { ADA, ROLE_PERMISSIONS, cards, fakeServer, openAt, projectCard, refusal, type Reply } from "./fake-server";
 
@@ -110,10 +110,10 @@ describe("adding a project (D-100)", () => {
     expect(await screen.findByRole("heading", { name: "Corner Shop is added" })).toBeTruthy();
     expect(server.calls.find((c) => c.method === "POST")?.body).toEqual({ name: "Corner Shop!", key: "corner-shop", allowed_origins: ["http://localhost:3000"], shared_folders: ["src/components"] });
     const code = [...document.querySelectorAll(".copy-text")].map((pre) => pre.textContent);
-    expect(code).toEqual([configLines("corner-shop", ["src/components"]), loaderLines("corner-shop", window.location.origin), scriptLines()]);
+    expect(code).toEqual([embedLines("corner-shop", window.location.origin)]);
     expect(scriptLines()).toContain('"dev:pinpoint": "pinpoint-build --dev next dev"');
     expect(loaderLines("corner-shop", "http://x")).toContain("build: process.env.PINPOINT_BUILD_INFO,");
-    expect(screen.getByText("npm run dev:pinpoint").closest("p")?.textContent).toContain("open it with ?pp=1 at the end of its address");
+    expect(screen.getByRole("button", { name: "Start Review for Corner Shop" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Invite people" }).getAttribute("href")).toBe("/inbox/projects/corner-shop/people");
   });
 
@@ -201,7 +201,7 @@ describe("a project's page (D-103)", () => {
     expect(window.location.pathname).toBe("/inbox/projects/sample/people");
     expect(within(screen.getByRole("tablist", { name: "Fernleaf Goods: parts" })).getAllByRole("tab").map((t) => t.textContent)).toEqual(["People", "Roles", "Keys", "Settings", "Record"]);
     expect(screen.getByRole("link", { name: "Open comments" }).getAttribute("href")).toBe("/inbox/projects/sample/comments");
-    expect(screen.getByRole("link", { name: "Open Fernleaf Goods with Pinpoint on" }).getAttribute("href")).toBe("http://localhost:3461/?pp=1");
+    expect(screen.getByRole("button", { name: "Start Review for Fernleaf Goods" })).toBeTruthy();
     expect(screen.getByText("The server's Owners can do everything on every project, even when they are not listed here.")).toBeTruthy();
   });
 
@@ -521,8 +521,11 @@ describe("a project's settings (11.6)", () => {
     await userEvent.keyboard("{ArrowDown}{ArrowDown}");
     expect(document.activeElement).toBe(items[2]);
     expect(screen.getByRole("heading", { name: "Code for the app" })).toBeTruthy();
+    expect(document.querySelector(".copy-text")?.textContent).toBe(embedLines("sample", window.location.origin));
+    await userEvent.click(screen.getByText("Optional: source file and line for Next.js"));
     await userEvent.click(screen.getByRole("tab", { name: "Scripts" }));
-    expect(document.querySelector(".copy-text")?.textContent).toBe(scriptLines());
+    expect([...document.querySelectorAll(".copy-text")].map((el) => el.textContent)).toContain(scriptLines());
+    items[2]!.focus();
     await userEvent.keyboard("{Home}");
     expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Fernleaf Goods 2");
   });

@@ -926,12 +926,13 @@ export class SqlStore implements Store {
       .selectFrom("widget_token")
       .innerJoin("project", "project.id", "widget_token.project_id")
       .innerJoin("person", "person.id", "widget_token.person_id")
-      .select([...accountColumns, "widget_token.id as token_id", "project.key as project_key", "project.allowed_origins", "widget_token.expires_at", "widget_token.ended_at"])
+      .select([...accountColumns, "widget_token.id as token_id", "widget_token.origin", "project.key as project_key", "project.allowed_origins", "widget_token.expires_at", "widget_token.ended_at"])
       .where("widget_token.token_hash", "=", tokenHash)
       .executeTakeFirst();
     if (!row) return null;
     return {
       id: row.token_id,
+      origin: row.origin,
       projectKey: row.project_key,
       allowedOrigins: row.allowed_origins,
       person: accountOut(row),
@@ -939,6 +940,16 @@ export class SqlStore implements Store {
       ended: row.ended_at !== null,
       member: await this.memberAccess(row.id, row.project_key),
     };
+  }
+
+  async exchangeReviewCode(codeHash: string, tokenHash: string, now: Date, expiresAt: Date): Promise<boolean> {
+    const result = await this.db.updateTable("widget_token")
+      .set({ token_hash: tokenHash, expires_at: expiresAt })
+      .where("token_hash", "=", codeHash)
+      .where("ended_at", "is", null)
+      .where("expires_at", ">", now)
+      .executeTakeFirstOrThrow();
+    return changed(result) === 1;
   }
 
   async widgetTokenUsed(id: string): Promise<void> {

@@ -3,7 +3,7 @@ import { addFonts } from "./isolation/fonts";
 import { makeHost } from "./isolation/host";
 import { apiClient } from "./send/api-client";
 import { makeOutbox } from "./send/outbox";
-import { readSignIn } from "./send/sign-in";
+import { endReview, readSignIn } from "./send/sign-in";
 import { App } from "./ui/app";
 
 declare global {
@@ -21,11 +21,7 @@ export function mountWidget(win: Window & typeof globalThis): boolean {
   hub.isOurs = ours;
   hub.launcher.hide();
   const api = apiClient(hub.server, hub.project, () => readSignIn(win, hub.project)?.token ?? null);
-  const turnOff = () => {
-    const url = new URL(win.location.href);
-    url.searchParams.set("pp", "0");
-    win.location.assign(url.toString());
-  };
+  const turnOff = () => endReview(win, hub.project);
   render(h(App, { hub, win, api, outbox: makeOutbox(api), ours, onTurnOff: turnOff, box: host.mount }), host.mount);
   win.__pinpointWidget = {
     destroy: () => {

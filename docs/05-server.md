@@ -6,6 +6,10 @@ Last updated: 26 Dec 2026, M3 step 17 (whole-flow tests for an invite, a key, a 
 
 The server keeps the comments. It gives each one a number ("SAMPLE-12"), works out which place in the code it is about, stores its pictures, and answers the widget. Later it also answers the inbox, the command line, CI and coding agents.
 
+### Starting a review (D-227)
+
+The inbox sends the registered origin to `POST /api/projects/:key/reviews`. A team server checks the inbox session and project access, then stores a hash of a one-minute code in the widget token table. The widget posts the code to `/api/reviews/exchange?project=shop` without sending cookies. The server verifies the browser origin, project and current access. One conditional database update exchanges the code hash for an eight-hour token hash. **End Review** revokes that token through the existing widget sign-out route. See [L-082](../learning-log.md#l-082-starting-a-review-in-another-tab).
+
 ## 2. Why it exists
 
 A comment has to outlive the reviewer's browser tab, be numbered so people and agents can talk about it, and reach a developer's machine. Something shared has to hold it, and check everything it is sent, because it will be sent things by several programs.

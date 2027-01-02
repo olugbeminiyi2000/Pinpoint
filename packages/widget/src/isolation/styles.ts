@@ -31,8 +31,6 @@ export const WIDGET_CSS = `
 .pp {
   ${plain}
   --pp-radius: 10px; --pp-shadow: 0 8px 28px var(--pp-shade);
-  /* Marks drawn on the app's own page keep one look whatever the theme: Pinpoint cannot know the
-     page's colours, and brand blue with a white edge reads on light and dark pages alike. */
   --pp-mark: #2f5bd3; --pp-mark-ink: #ffffff; --pp-mark-soft: rgba(47, 91, 211, 0.1); --pp-halo: #ffffff;
   font: 14px/1.45 "${TEXT_FAMILY}", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-feature-settings: "cv05", "zero"; color: var(--pp-ink); color-scheme: light dark;
@@ -46,17 +44,14 @@ export const WIDGET_CSS = `
 .pp .icon { flex: none; display: block; }
 .pp .mono { font-family: "${MONO_FAMILY}", ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; }
 
-/* The outline while picking: it never catches the mouse, so the page under it still responds. */
 .outline { position: fixed; pointer-events: none; border: 2px solid var(--pp-mark); border-radius: 3px;
   background: var(--pp-mark-soft); }
 .outline.area { border-style: dashed; }
-/* Selected: thicker and stronger, and it no longer follows the mouse. */
 .outline.locked { border-width: 3px; background: rgba(47, 91, 211, 0.16); box-shadow: 0 0 0 2px var(--pp-halo); }
 .label { position: fixed; pointer-events: none; max-width: min(360px, calc(100vw - 8px)); padding: 3px 8px; border-radius: 6px;
   background: var(--pp-mark); color: var(--pp-mark-ink); font-size: 12px; line-height: 16px; }
 .label .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Tips: what to press (icons and keys), then what it does, spaced apart (D-050). */
 .key { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px;
   border: 1px solid var(--pp-line); border-bottom-width: 2px; border-radius: 4px; background: var(--pp-raised); color: var(--pp-ink);
   font-size: 11px; font-weight: 600; line-height: 1; }
@@ -64,7 +59,6 @@ export const WIDGET_CSS = `
 .tip { display: inline-flex; align-items: center; gap: 5px; }
 .press { display: inline-flex; align-items: center; gap: 3px; }
 
-/* The right-click menu on a selection: the four kinds, each with its icon and letter. */
 .menu { position: fixed; width: 232px; padding: 6px; background: var(--pp-panel); border: 1px solid var(--pp-line);
   border-radius: var(--pp-radius); box-shadow: var(--pp-shadow); }
 .menu-head { display: flex; flex-direction: column; padding: 4px 8px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--pp-line); }
@@ -78,14 +72,13 @@ export const WIDGET_CSS = `
 .menu-item:hover .icon, .menu-item:focus-visible .icon { color: var(--pp-accent); }
 .menu-item[data-kind="bug"] .icon { color: var(--pp-danger); }
 
-/* Folded: one small round button in the corner, while not picking (design.md 6.2, D-055). */
 .folded { position: fixed; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; }
 .fold-button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 50%;
   background: var(--pp-accent); color: var(--pp-accent-ink); box-shadow: var(--pp-shadow); }
 .fold-button { transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; }
 .fold-button:hover { background: var(--pp-accent-strong); }
-/* Pinpoint's mark: on hover or keyboard focus the pointer presses in and the click marks burst out, once (D-060). */
 .pp-mark { overflow: visible; }
+.folded .button.quiet { background: var(--pp-panel); box-shadow: var(--pp-shadow); border-radius: 999px; }
 .folded:hover .fold-button, .fold-button:focus-visible { transform: translateY(-2px); box-shadow: 0 6px 16px var(--pp-shade); }
 .folded:hover .pp-mark-arrow, .fold-button:focus-visible .pp-mark-arrow { animation: pp-tap 1.4s ease both; transform-box: fill-box; transform-origin: 0 0; }
 .folded:hover .pp-mark-rays, .fold-button:focus-visible .pp-mark-rays { animation: pp-burst 1.4s ease-out both; transform-box: fill-box; transform-origin: 100% 100%; }
@@ -93,8 +86,6 @@ export const WIDGET_CSS = `
 @keyframes pp-burst { 0%, 38% { opacity: 0; transform: scale(0.3); } 55% { opacity: 1; transform: scale(1.25); } 75%, 100% { opacity: 1; transform: scale(1); } }
 .fold-button:focus-visible { outline: 2px solid var(--pp-ink); outline-offset: 2px; }
 .folded.on .fold-button, .folded.on:hover .fold-button { box-shadow: 0 0 0 3px var(--pp-halo), 0 0 0 5px var(--pp-accent), var(--pp-shadow); }
-/* Pinpoint's own tooltip, for every control (hint.tsx, D-067): never the browser's title box. Placed by
-   code, so it stays on screen; it fades in once placed. */
 .hint { position: fixed; max-width: calc(100vw - 16px); white-space: nowrap; display: flex; align-items: center; gap: 6px;
   padding: 6px 10px; border: 1px solid var(--pp-line); border-radius: 8px; background: var(--pp-panel); color: var(--pp-ink);
   font-size: 12px; font-weight: 500; line-height: 16px; box-shadow: var(--pp-shadow); pointer-events: none;
@@ -102,7 +93,6 @@ export const WIDGET_CSS = `
 .hint.shown { opacity: 1; transform: none; }
 .hint-quiet { color: var(--pp-soft); }
 
-/* The bar: the whole width of the screen, fixed at its bottom, while picking (D-055). */
 .toolbar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 8px 16px;
   background: var(--pp-panel); border-top: 1px solid var(--pp-line); box-shadow: 0 -4px 16px var(--pp-shade-s); }
 .button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 7px;
@@ -122,7 +112,6 @@ export const WIDGET_CSS = `
   border-radius: 7px; background: transparent; color: var(--pp-ink); }
 .icon-button:hover, .icon-button[aria-expanded="true"], .icon-button[aria-pressed="true"] { background: var(--pp-accent-soft); color: var(--pp-accent); }
 .icon-button:focus-visible { outline: 2px solid var(--pp-ink); outline-offset: 2px; }
-/* The notification: how a sending went, above the bar or the small button (D-056). */
 .notice { position: fixed; right: 16px; max-width: min(380px, calc(100vw - 32px)); display: flex; align-items: center; gap: 10px;
   padding: 10px 12px; background: var(--pp-panel); color: var(--pp-ink); font-size: 12px; font-weight: 600; line-height: 18px;
   border: 1px solid var(--pp-line); border-left: 3px solid var(--pp-accent); border-radius: var(--pp-radius); box-shadow: var(--pp-shadow); }
@@ -144,7 +133,6 @@ export const WIDGET_CSS = `
 @keyframes pp-turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } .hint, .fold-button { transition: none; } .pp-mark-arrow, .pp-mark-rays { animation: none !important; } .folded:hover .fold-button, .fold-button:focus-visible { transform: none; } }
 
-/* The comment form, next to the picked element (design.md 6.5). */
 .form { position: fixed; width: 372px; max-width: calc(100vw - 24px); padding: 14px; display: flex; flex-direction: column; gap: 10px;
   background: var(--pp-panel); border: 1px solid var(--pp-line); border-radius: var(--pp-radius); box-shadow: var(--pp-shadow); }
 .form h2 { margin: 0; font-size: 14px; font-weight: 600; }
@@ -168,9 +156,7 @@ export const WIDGET_CSS = `
 .left-tag.warn { background: var(--pp-warn-soft); color: var(--pp-warn); }
 .left-tag.danger { background: var(--pp-danger-soft); color: var(--pp-danger); }
 .problem-text { margin: 0; font-size: 12px; color: var(--pp-danger); }
-/* Taller than the room left, the form scrolls rather than leaving the screen (D-169). */
 .form { max-height: calc(100vh - 24px); overflow: auto; }
-/* Tagging (D-169): the people an @ fits, under the words; who it is for. */
 .tag-offer { margin: -6px 0 0; padding: 4px; list-style: none; background: var(--pp-raised); border: 1px solid var(--pp-line); border-radius: 8px; box-shadow: 0 4px 12px var(--pp-shade-s); }
 .tag-person { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; font-size: 12px; cursor: pointer; }
 .tag-person.active { background: var(--pp-accent-soft); color: var(--pp-ink); }
@@ -178,7 +164,6 @@ export const WIDGET_CSS = `
 .for-line { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--pp-soft); }
 .for-line select { flex: 1; min-width: 0; font: inherit; font-weight: 400; color: var(--pp-ink); background: var(--pp-field); border: 1px solid var(--pp-line); border-radius: 7px; padding: 5px 8px; }
 .for-line select:focus { outline: 2px solid var(--pp-accent); outline-offset: -1px; border-color: transparent; }
-/* Links and images added in the box (D-169). */
 .extras { display: flex; flex-direction: column; gap: 6px; }
 .extras-buttons, .link-add-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
 .link-add-buttons { justify-content: flex-end; }
@@ -195,7 +180,6 @@ export const WIDGET_CSS = `
 .link-add input[aria-invalid="true"] { border-color: var(--pp-danger); }
 .extras-full { margin: 0; font-size: 12px; color: var(--pp-soft); }
 
-/* Help: everything there is to do, above the toolbar (D-050). */
 .help { position: fixed; right: 16px; bottom: 76px; /* set above the bar by its height */ width: 380px; max-width: calc(100vw - 32px); max-height: calc(100vh - 100px);
   overflow: auto; padding: 14px 16px; background: var(--pp-panel); border: 1px solid var(--pp-line); border-radius: var(--pp-radius);
   box-shadow: var(--pp-shadow); outline: none; }
@@ -210,13 +194,9 @@ export const WIDGET_CSS = `
 .help-switch { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--pp-line); }
 .help-account { margin: 8px 0 4px; padding-bottom: 12px; border-bottom: 1px solid var(--pp-line); }
 
-/* The chip shown over selected words (design.md 6.3). */
 .chip { position: fixed; }
 
-/* The pins (design.md 6.6, D-157): one per comment at its part of the page, coloured by where it stands. */
 .pp { --pp-waiting: #b54708; --pp-working: #2f5bd3; --pp-fixed: #067647; --pp-done: #667085; }
-/* A small dot at the part's corner (D-179), its number shown on hover, focus or while open; dots that
-   would touch are one round count. The part pointed at is outlined. */
 .pin { position: fixed; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; min-width: 14px; height: 14px;
   padding: 0; border: 2px solid var(--pp-halo); border-radius: 999px; background: var(--pin, var(--pp-working)); color: #fff; font-size: 12px; font-weight: 700;
   line-height: 1; font-variant-numeric: tabular-nums; box-shadow: 0 1px 4px rgba(16, 24, 40, 0.35); transition: min-width 0.15s ease, height 0.15s ease, opacity 0.15s ease; }
@@ -226,7 +206,6 @@ export const WIDGET_CSS = `
 .pin:hover .pin-n, .pin:focus-visible .pin-n, .pin.chosen .pin-n { display: inline; }
 .pin:focus-visible { outline: 2px solid var(--pp-ink); outline-offset: 2px; }
 .pin.chosen { box-shadow: 0 0 0 3px var(--pp-halo), 0 0 0 5px var(--pin, var(--pp-working)), 0 2px 6px rgba(16, 24, 40, 0.3); }
-/* Not sure it is the right part: dashed, the colour in its ring (8.2). */
 .pin.unsure { background: var(--pp-halo); color: var(--pin, var(--pp-working)); border: 2px dashed var(--pin, var(--pp-working)); }
 .pin-group { background: var(--pp-panel); color: var(--pp-ink); border-color: var(--pin); }
 .pin-part { position: fixed; pointer-events: none; border: 2px dashed var(--pp-mark); border-radius: 6px; background: var(--pp-mark-soft); }
@@ -238,11 +217,9 @@ export const WIDGET_CSS = `
 .pins-button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--pp-line); border-radius: 999px;
   background: var(--pp-panel); color: var(--pp-ink); font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: var(--pp-shadow); }
 .pins-button .icon { color: var(--pp-accent); }
-/* Solid, so the count stays readable over any page (the soft accent is see-through). */
 .pins-button:hover, .pins-button[aria-expanded="true"] { background: color-mix(in srgb, var(--pp-accent) 16%, var(--pp-panel)); }
 .pins-button:focus-visible { outline: 2px solid var(--pp-ink); outline-offset: 2px; }
 
-/* Their panel: this page's comments, or one of them with its thread. */
 .pins-panel { position: fixed; z-index: 2; right: 16px; width: 380px; max-height: var(--pp-room, calc(100vh - 32px)); max-width: calc(100vw - 32px); display: flex; flex-direction: column;
   background: var(--pp-panel); border: 1px solid var(--pp-line); border-radius: var(--pp-radius); box-shadow: var(--pp-shadow); overflow: hidden; }
 .pins-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--pp-line); }
@@ -317,23 +294,16 @@ export const WIDGET_CSS = `
 .pins-inbox { flex: none; display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-top: 1px solid var(--pp-line); color: var(--pp-accent);
   font-size: 12px; font-weight: 600; text-decoration: none; }
 .pins-inbox:hover { text-decoration: underline; }
-/* On a phone the panel takes the screen's width and under half its height, so the middle, where a
-   part opened from Open in app is scrolled to, stays in view (D-158). */
 @media (max-width: 480px) { .pins-panel { left: 8px; right: 8px; width: auto; max-width: none; max-height: min(45vh, var(--pp-room, 45vh)); } }
 @media (prefers-reduced-motion: reduce) { .pin, .pins-switches input, .pins-switches input::after { transition: none; } }
-/* Open in app (13.3, D-158): the comment's part flashes twice, a steady outline when motion is reduced. */
 .flash { position: fixed; pointer-events: none; border: 3px solid var(--pp-mark); border-radius: 6px; opacity: 0;
   animation: pp-flash 0.7s ease-in-out 2; }
 @keyframes pp-flash { 0%, 100% { opacity: 0; box-shadow: 0 0 0 0 rgba(47, 91, 211, 0); } 50% { opacity: 1; box-shadow: 0 0 0 6px rgba(47, 91, 211, 0.25); } }
 @media (prefers-reduced-motion: reduce) { .flash { animation: none; opacity: 1; } }
 .pins-steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
-/* The colour choice in Help (D-159). */
 .help-theme { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--pp-line); display: flex; flex-direction: column; gap: 6px; }
 .help-theme h3 { margin: 0; }
 
-/* High contrast (D-159): the computer picks every colour and drops shadows. The marks on the app's
-   page and the standing colours keep their own, since their colour is what they say; focus, and
-   what is chosen or on, get an outline in the computer's Highlight colour. */
 @media (forced-colors: active) {
   .outline, .label, .flash, .pin, .pin-dot, .pins-status { forced-color-adjust: none; }
   .pins-switches input { border: 1px solid CanvasText; } .pins-switches input:checked { background: Highlight; } .pins-switches input::after { background: CanvasText; }

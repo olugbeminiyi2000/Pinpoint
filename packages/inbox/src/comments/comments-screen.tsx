@@ -2,7 +2,7 @@ import { projectAccessSchema, type ProjectAccess } from "@pinpointjs/shared/acco
 import { commentCountsSchema, commentLinesSchema, ENVIRONMENTS } from "@pinpointjs/shared/inbox";
 import { ArrowLeft, FolderX, Inbox, Keyboard, Lock, MessageSquarePlus, RefreshCw, ServerCrash, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { OpenAppButton } from "../home/open-app";
+import { StartReview } from "../home/open-app";
 import { projectPath } from "../lib/pages";
 import { appLink, navigate, useSearch } from "../lib/router";
 import { useRead } from "../projects/use-read";
@@ -123,10 +123,10 @@ function CommentsArea({ access, me }: { access: ProjectAccess; me: string }) {
   if (allEmpty) {
     return (
       <div className="comments-page">
-        <PageHead trail={trail} here="Comments" title="Comments" actions={<OpenAppButton address={project.app_address} name={project.name} />} />
+        <PageHead trail={trail} here="Comments" title="Comments" />
         <div className="comments-welcome">
-          <EmptyState icon={<MessageSquarePlus size={20} />} title="No comments yet" action={<OpenAppButton address={project.app_address} name={project.name} />}>
-            Comments are made on the app itself: open it, press Pinpoint's button in the corner, then choose the part of the page the comment is about. Each one shows here as soon as it is sent.
+          <EmptyState icon={<MessageSquarePlus size={20} />} title="No comments yet" action={<StartReview project={project} />}>
+            Press Start Review to open the app. Press Pinpoint's button in the corner and choose the part you want to discuss. Your comment appears here as soon as you send it.
           </EmptyState>
         </div>
       </div>
@@ -158,7 +158,7 @@ function CommentsArea({ access, me }: { access: ProjectAccess; me: string }) {
               Filters{set > 0 ? <span className="filters-button-count">{set}</span> : null}
             </Button>
             {keysButton}
-            <OpenAppButton address={project.app_address} name={project.name} />
+            <StartReview project={project} />
           </>
         }
       />

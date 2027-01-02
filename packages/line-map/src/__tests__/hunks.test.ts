@@ -1,4 +1,3 @@
-// Moving an old line through a diff's change blocks (design.md 14.4).
 import { describe, expect, it } from "vitest";
 import { mapLine, parseHunks } from "../hunks";
 import { nearestTag } from "../find-tag";
@@ -20,7 +19,6 @@ describe("reading change blocks", () => {
 });
 
 describe("moving a line", () => {
-  // Old line 3 became two lines; four lines were added after old 10; old 20-21 were removed.
   const hunks = parseHunks("@@ -3 +3,2 @@\n@@ -10,0 +12,4 @@\n@@ -20,2 +25,0 @@");
 
   it("above every change, it stays", () => {
@@ -28,10 +26,10 @@ describe("moving a line", () => {
   });
 
   it("below changes, it moves by what was added and removed above it", () => {
-    expect(mapLine(hunks, 5)).toEqual({ line: 6, inChange: false }); // +1
-    expect(mapLine(hunks, 10)).toEqual({ line: 11, inChange: false }); // lines added after 10 do not move 10
-    expect(mapLine(hunks, 11)).toEqual({ line: 16, inChange: false }); // +1 +4
-    expect(mapLine(hunks, 30)).toEqual({ line: 33, inChange: false }); // +1 +4 -2
+    expect(mapLine(hunks, 5)).toEqual({ line: 6, inChange: false });
+    expect(mapLine(hunks, 10)).toEqual({ line: 11, inChange: false });
+    expect(mapLine(hunks, 11)).toEqual({ line: 16, inChange: false });
+    expect(mapLine(hunks, 30)).toEqual({ line: 33, inChange: false });
   });
 
   it("an edited line is a change, at the same place in its block", () => {
@@ -59,7 +57,6 @@ describe("finding the tag", () => {
   });
 
   it("the nearest either way, preferring above on a tie", () => {
-    // <p> on lines 7 and 9, looking from 8: both one line away.
     expect(nearestTag([...lines.slice(0, 8), "<p>y</p>"], "p", 8)).toBe(7);
     expect(nearestTag([...lines.slice(0, 8), "<p>y</p>"], "p", 9)).toBe(9);
   });

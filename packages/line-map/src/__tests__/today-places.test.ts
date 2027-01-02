@@ -1,5 +1,3 @@
-// Where a comment's places are in today's code, against a real git repository made for each test
-// (design.md 14.4, D-082).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -14,7 +12,6 @@ afterEach(() => {
   made = [];
 });
 
-// A repository whose app lives in apps/shop, as the sample app sits inside Pinpoint's.
 function repo() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pinpoint-line-map-"));
   made.push(root);
@@ -89,9 +86,6 @@ describe("today's line", () => {
     expect(today(p(5))).toEqual({ kind: "gone" });
   });
 
-  // A local comment's line is the working copy's when it was made (design.md 15): here two lines
-  // were already added, not committed, when the comment said line 7. The diff from the commit
-  // would move it by those two again; the tag check finds it where it is.
   it("a local comment made on changes not yet committed: the tag check corrects the diff", async () => {
     const r = repo();
     r.write("src/card.tsx", CARD);

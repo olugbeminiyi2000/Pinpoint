@@ -52,7 +52,7 @@ ${a.area ? html`<dt>Area</dt><dd>${Math.round(a.area.w)} by ${Math.round(a.area.
 ${a.text ? html`<dt>Its words</dt><dd>${a.text}</dd>` : null}
 ${a.accessible_name ? html`<dt>Accessible name</dt><dd>${a.accessible_name}</dd>` : null}
 ${a.role ? html`<dt>Role</dt><dd>${a.role}</dd>` : null}
-<dt>Id</dt><dd><code>${a.pp_id}</code>${a.index > 0 ? html` <span class="soft">number ${a.index + 1} with this id on the page</span>` : null}</dd>
+<dt>Id</dt><dd>${a.pp_id ? html`<code>${a.pp_id}</code>` : "No source id: script installation"}${a.index > 0 ? html` <span class="soft">number ${a.index + 1} with this id on the page</span>` : null}</dd>
 <dt>Way in the page</dt><dd><code>${a.css_path}</code></dd>
 </dl></div>`;
 }
@@ -61,7 +61,7 @@ function code(c: Comment): Safe {
   const loc = c.code_location;
   return html`<div class="card"><h2>Where it is in the code</h2>
 <dl class="facts">
-<dt>How it was found</dt><dd>${SOURCES[loc.source]}</dd>
+<dt>How it was found</dt><dd>${c.anchor.pp_id === null ? "This website uses the script installation. Source file and line information was not recorded." : SOURCES[loc.source]}</dd>
 <dt></dt><dd class="soft">Each place is a file, and the line and column where the element's tag starts in it.</dd>
 ${place("Start here", loc.leading)}
 ${place("Drawn at", loc.drawn_at)}

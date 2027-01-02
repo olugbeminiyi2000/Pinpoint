@@ -55,8 +55,9 @@ export function App({ hub, win, api, outbox, ours, onTurnOff, box }: Props) {
   const [menu, setMenu] = useState<Point | null>(null);
   const [words, setWords] = useState<PickedWords | null>(null);
   const [open, setOpen] = useState<Open | null>(null);
+  const canPick = !!(hub.build || hub.standalone);
   const [status, setStatus] = useState<Status>(
-    hub.build ? null : { text: "Pinpoint can't be used on this page yet.", tone: "problem" },
+    canPick ? null : { text: "Pinpoint can't be used on this page yet.", tone: "problem" },
   );
   const [settings, setSettings] = useState<ProjectSettings | null>(null);
   const [showTips, setShowTips] = useState(() => readShowTips(win));
@@ -69,7 +70,7 @@ export function App({ hub, win, api, outbox, ours, onTurnOff, box }: Props) {
     applyTheme(box, theme);
     applyColours(box, colours);
   }, [box, theme, colours]);
-  const [reasonShown, setReasonShown] = useState(!hub.build);
+  const [reasonShown, setReasonShown] = useState(!canPick);
   const [barHeight, setBarHeightShown] = useState(0);
   const [pinsOpen, setPinsOpen] = useState(false);
   const [pinCount, setPinCount] = useState<number | null>(null);
@@ -91,13 +92,13 @@ export function App({ hub, win, api, outbox, ours, onTurnOff, box }: Props) {
           setOpen({ picked, kind: kindChosen.current, pictures, clientId: win.crypto.randomUUID() });
           kindChosen.current = "change";
         },
-      }),
-    [win, ours],
+      }, !!hub.standalone),
+    [win, ours, hub.standalone],
   );
 
   useEffect(() => {
     hub.intercept = (event) => picker.intercept(event);
-    if (hub.build && hub.asked) picker.start();
+    if (canPick && hub.asked) picker.start();
     return () => {
       hub.intercept = null;
       picker.destroy();
@@ -161,6 +162,27 @@ export function App({ hub, win, api, outbox, ours, onTurnOff, box }: Props) {
     win.addEventListener("message", heard);
     return () => win.removeEventListener("message", heard);
   }, [win, hub, readProject]);
+  const [ending, setEnding] = useState(false);
+  const finish = async () => {
+    if (outbox.waiting()) {
+      setStatus({ text: "Wait for your feedback to finish sending, then end the review.", tone: "problem" });
+      return;
+    }
+    setEnding(true);
+    if (account) {
+      try {
+        await api.signOut();
+      } catch (error) {
+        if (!(error instanceof SendError && error.signedOut)) {
+          setEnding(false);
+          setStatus({ text: "Couldn’t end the review. Check your connection and try again.", tone: "problem" });
+          return;
+        }
+      }
+      forgetSignIn(win, hub.project);
+    }
+    onTurnOff();
+  };
   const signOut = () => {
     setHelpOpen(false);
     void api
@@ -177,7 +199,7 @@ export function App({ hub, win, api, outbox, ours, onTurnOff, box }: Props) {
     setShrunkShown(next);
     saveShrunk(win, next);
   };
-  const unfolded = (picking && !shrunk) || (!hub.build && reasonShown);
+  const unfolded = (picking && !shrunk) || (!canPick && reasonShown);
   useEffect(() => {
     if (!unfolded) setHelpOpen(false);
   }, [unfolded]);
@@ -207,6 +229,7 @@ export function App({ hub, win, api, outbox, ours, onTurnOff, box }: Props) {
       {
         comment,
         pictures: pictures.then(({ closeUp, screen }) => [closeUp, result.includeScreen ? screen : null].filter((p): p is Picture => p !== null)),
+        expectedPictures: result.includeScreen ? 2 : 1,
         extras: result.extras,
       },
       (sending) => {
@@ -238,15 +261,15 @@ export function App({ hub, win, api, outbox, ours, onTurnOff, box }: Props) {
 
   return (
     <>
-      {hub.build && (
+      {canPick && (
         <PinsArea
           api={api}
           win={win}
           ours={ours}
           project={hub.project}
           server={hub.server}
-          environment={hub.build.environment}
-          buildCommit={hub.build.commit}
+          environment={hub.build?.environment ?? hub.standalone?.environment ?? "local"}
+          buildCommit={hub.build?.commit ?? null}
           picking={picking}
           open={pinsOpen}
           fresh={sentCount + signIns}
@@ -291,7 +314,7 @@ export function App({ hub, win, api, outbox, ours, onTurnOff, box }: Props) {
         picking={picking}
         frozen={frozen}
         onFreeze={() => picker.freeze(!frozen)}
-        canPick={!!hub.build}
+        canPick={canPick}
         now={now}
         selected={!!outline?.locked}
         showTips={showTips}
@@ -302,14 +325,15 @@ export function App({ hub, win, api, outbox, ours, onTurnOff, box }: Props) {
         onShowBar={() => setShrunk(false)}
         onHeight={onBarHeight}
         onComment={() => {
-          if (!hub.build) return setReasonShown(!reasonShown);
+          if (!canPick) return setReasonShown(!reasonShown);
           if (signedOut) return openSignIn();
           if (open) close(false);
           if (picker.picking()) picker.stop();
           else picker.start();
         }}
-        onTurnOff={onTurnOff}
-        pins={hub.build ? { count: pinCount, open: pinsOpen, onToggle: () => setPinsOpen(!pinsOpen) } : undefined}
+        ending={ending}
+        onTurnOff={() => void finish()}
+        pins={canPick ? { count: pinCount, open: pinsOpen, onToggle: () => setPinsOpen(!pinsOpen) } : undefined}
       />
     </>
   );

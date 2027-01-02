@@ -3,6 +3,7 @@ import { ArrowLeft, Lock, Plus, Settings, UserPlus } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import * as z from "zod/mini";
 import { FailureAlert } from "../account/failure-alert";
+import { StartReview } from "../home/open-app";
 import { request } from "../lib/api";
 import { projectPath } from "../lib/pages";
 import { appLink } from "../lib/router";
@@ -15,7 +16,7 @@ import { EmptyState } from "../ui/empty-state";
 import { ListField } from "../ui/list-field";
 import { PageHead } from "../ui/page-head";
 import { TextField } from "../ui/text-field";
-import { configLines, keyFrom, loaderLines, scriptLines } from "./setup-lines";
+import { embedLines, keyFrom } from "./setup-lines";
 import "./project-pages.css";
 
 const nameAndKey = z.object({ name: projectNameSchema, key: newProjectKeySchema });
@@ -23,17 +24,17 @@ const HOME = [{ to: "/", label: "Projects" }];
 
 const NEXT_STEPS = [
   { title: "You become its Admin", words: "You can invite people, give them roles and change its settings." },
-  { title: "Put Pinpoint in the app", words: "The next page shows three pieces of code, filled in for this project." },
+  { title: "Put Pinpoint in the app", words: "The next page gives you one script to add to your website." },
   { title: "Invite your team", words: "Each person gets a link to join, valid for 7 days." },
 ];
 
 const NEXT_STEPS_LOCAL = [
-  { title: "Put Pinpoint in the app", words: "The next page shows three pieces of code, filled in for this project." },
-  { title: "Comment on the app", words: "Open the app with ?pp=1 at the end of its address, and Pinpoint's button appears." },
+  { title: "Put Pinpoint in the app", words: "The next page gives you one script to add to your website." },
+  { title: "Comment on the app", words: "Press Start Review to open the app in a new tab." },
   { title: "Comments arrive here", words: "Read them here, or hand them to a coding agent with the pinpoint command." },
 ];
 
-type Made = { key: string; name: string; folders: string[] };
+type Made = { key: string; name: string; app_address: string };
 
 export function NewProjectScreen({ owner, local }: { owner: boolean; local: boolean }) {
   const [made, setMade] = useState<Made | null>(null);
@@ -80,7 +81,7 @@ function NewProjectForm({ onMade, local }: { onMade: (made: Made) => void; local
     failure.clear();
     try {
       const made = await request("POST", "/api/projects", projectMadeSchema, "Adding the project", { name: data.name, key: data.key, allowed_origins: origins, shared_folders: shared });
-      onMade({ ...made, folders: shared });
+      onMade({ ...made, app_address: origins[0]! });
     } catch (error) {
       failure.show(error);
       setBusy(false);
@@ -124,7 +125,7 @@ function NewProjectForm({ onMade, local }: { onMade: (made: Made) => void; local
             list={addresses}
             ref={box("addresses")}
             label="Where the app runs"
-            hint="Each web address this app is opened at, such as http://localhost:3000 and its test site. Pinpoint works only on these. A different app, even one on the same computer, needs its own project, or their comments would mix and point at the wrong code."
+            hint="Start Review opens the first address. Add any other addresses for this app below it. Use a separate project for each app."
             placeholder="http://localhost:3000"
             max={ADDRESSES_MAX}
             error={noAddress && addresses.items.length === 0 ? "Add the address the app runs at." : null}
@@ -134,7 +135,7 @@ function NewProjectForm({ onMade, local }: { onMade: (made: Made) => void; local
             list={folders}
             ref={box("folders")}
             label="Shared folders (if any)"
-            hint="Folders of parts used on many pages, such as src/components. Comments then point to the page's own file first."
+            hint="Only needed for the optional Next.js source integration. Leave empty for the script installation."
             placeholder="src/components"
             max={FOLDERS_MAX}
             addLabel="Add this folder"
@@ -188,14 +189,11 @@ function ProjectMade({ made, local }: { made: Made; local: boolean }) {
             Put Pinpoint in the app
           </h2>
           <p className="soft">
-            Add the dev packages <code>@pinpointjs/build-plugin</code> and <code>@pinpointjs/loader</code> to the app, then these three pieces of code. None of them changes anything until Pinpoint is turned on. They stay in the project's Settings, to copy again at any time.
+            Add this script once to your website's shared layout or HTML entry point, then deploy the website. It works without a special build or framework package. The snippet stays in the project's Settings.
           </p>
-          <CopyBox label="Wrap the app's config" file="next.config.ts" text={configLines(made.key, made.folders)} />
-          <CopyBox label="Start the loader" file="src/instrumentation-client.ts" text={loaderLines(made.key, server)} />
-          <CopyBox label="Add two scripts" file="package.json, in scripts" text={scriptLines()} />
-          <p className="soft">
-            Then start the app with <code>npm run dev:pinpoint</code> and open it with <code>?pp=1</code> at the end of its address: Pinpoint's button appears in the corner. Add <code>.pinpoint/</code> to the app's <code>.gitignore</code>, as Pinpoint keeps its working files there.
-          </p>
+          <CopyBox label="Add this script to your website" file="Shared layout or HTML entry point" text={embedLines(made.key, server)} />
+          <StartReview project={made} />
+          <p className="soft">Comments include pictures and page details. Automatic source file and line information is available separately through the optional Next.js integration in Settings.</p>
         </section>
         <aside className="panel made-next" aria-labelledby="made-next-title">
           <h2 id="made-next-title" className="panel-title">

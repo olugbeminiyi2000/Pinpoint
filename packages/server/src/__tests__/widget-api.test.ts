@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
-import { WIDGET_TOKEN_PATTERN, apiErrorSchema, changesSchema, commentSchema, uploadTicketSchema, widgetTokenSchema, type Comment } from "@pinpointjs/shared";
+import { WIDGET_TOKEN_PATTERN, apiErrorSchema, changesSchema, commentSchema, reviewLaunchSchema, uploadTicketSchema, widgetTokenSchema, type Comment } from "@pinpointjs/shared";
 import { exampleNewComment } from "@pinpointjs/shared/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { makeApp, type PinpointApp } from "../api/app";
@@ -132,7 +132,77 @@ describe("signing the widget in", () => {
   });
 });
 
+describe("starting a review from the inbox", () => {
+  const path = "/api/projects/sample/reviews";
+  async function start(who: Someone) {
+    const response = await send(who, "POST", path, APP);
+    expect(response.status, await response.clone().text()).toBe(201);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    const launch = reviewLaunchSchema.parse(await response.json());
+    expect(launch.origin).toBe(APP);
+    expect(launch.code).toBeTruthy();
+    return launch.code!;
+  }
+  function redeem(code: string, origin = APP, project = "sample") {
+    return app.request("/api/reviews/exchange?project=" + project, {
+      method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify(code),
+    });
+  }
+
+  it("only lets a signed-in project member launch a registered address from the inbox", async () => {
+    expect((await app.request(path, { method: "POST" })).status).toBe(401);
+    expect((await send(await someone("Uninvited"), "POST", path, APP)).status).toBe(404);
+    expect((await send(owner, "POST", path, "https://unknown.example")).status).toBe(403);
+    expect((await fromPage((await signIn(owner)).token, "POST", path, APP)).status).toBe(403);
+  });
+
+  it("exchanges a code once for its project and address, with eight hours of review access", async () => {
+    const code = await start(await withRole("Review Rita", "Reviewer"));
+    expect((await redeem(code, "http://127.0.0.1:3461")).status).toBe(401);
+    expect((await redeem(code, APP, "other")).status).toBe(401);
+    const attempts = await Promise.all([redeem(code), redeem(code)]);
+    expect(attempts.map((result) => result.status).sort()).toEqual([201, 401]);
+    const success = attempts.find((response) => response.ok)!;
+    expect(success.headers.get("Cache-Control")).toBe("no-store");
+    const result = await success.json() as { token: string; name: string; expires_at: string };
+    expect(result.name).toBe("Review Rita");
+    expect(result.token).toMatch(WIDGET_TOKEN_PATTERN);
+    expect(Date.parse(result.expires_at)).toBe(clock + DAY_MS / 3);
+    expect((await fromPage(result.token, "GET", "/api/projects/sample")).status).toBe(200);
+    clock += DAY_MS / 3;
+    expect((await fromPage(result.token, "GET", "/api/projects/sample")).status).toBe(401);
+  });
+
+  it("rejects expired links and rechecks access at redemption", async () => {
+    const left = await withRole("Former reviewer", "Reviewer");
+    const disabled = await withRole("Disabled reviewer", "Reviewer");
+    const first = await start(left);
+    const second = await start(disabled);
+    await db.arrange.dropMembership(left.person.id);
+    await db.arrange.turnOffPerson(disabled.person.id);
+    expect((await redeem(first)).status).toBe(401);
+    expect((await redeem(second)).status).toBe(401);
+    const expired = await start(owner);
+    clock += 60_000;
+    expect((await redeem(expired)).status).toBe(401);
+  });
+});
+
 describe("the widget signed in", () => {
+  it("saves standalone feedback without a source id and still enforces the registered origin", async () => {
+    const dev = await withRole("Standalone Sam", "Reviewer");
+    const { token } = await signIn(dev);
+    const data = exampleNewComment({ client_id: crypto.randomUUID(), environment: "demo", commit: null });
+    data.anchor = { ...data.anchor, pp_id: null, usage_chain: [], fiber_found: false };
+    const made = await fromPage(token, "POST", "/api/projects/sample/comments", data);
+    expect(made.status, await made.clone().text()).toBe(201);
+    const comment = commentSchema.parse(await made.json());
+    expect(comment.anchor.pp_id).toBeNull();
+    expect(comment.code_location.source).toBe("none");
+    expect(comment.author.name).toBe("Standalone Sam");
+    expect((await fromPage(token, "POST", "/api/projects/sample/comments", data, "https://unregistered.example")).status).toBe(401);
+    expect((await app.request("/api/projects/sample/comments", { method: "POST", headers: { Origin: APP, "Content-Type": "application/json" }, body: JSON.stringify(data) })).status).toBe(401);
+  });
   it("reads the project and sends comments as its person, not as an agent", async () => {
     const dev = await withRole("Cora Comments", "Developer");
     const { token } = await signIn(dev);

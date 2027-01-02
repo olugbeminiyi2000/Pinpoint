@@ -4,7 +4,7 @@ import { anchorOf } from "./anchor";
 import { makeFreezer } from "./freeze";
 import { holdStill } from "./hold-still";
 import { plainName } from "./plain-name";
-import { seeThroughStamped, stampedAt, stampedAtFrozen, stampedBigger, stampedHolding, stampedNeighbour, stampedSmaller } from "./stamped";
+import { targetsFor } from "./targets";
 import { wordsFromSelection, type PickedWords } from "./words";
 import type { Picked } from "../send/new-comment";
 import type { ScreenBox } from "../picture/take-pictures";
@@ -60,8 +60,9 @@ export type Picker = {
   destroy(): void;
 };
 
-export function makePicker(win: Window, ours: (node: EventTarget | null) => boolean, events: PickerEvents): Picker {
+export function makePicker(win: Window, ours: (node: EventTarget | null) => boolean, events: PickerEvents, standalone = false): Picker {
   const doc = win.document;
+  const targets = targetsFor(standalone, ours);
   let picking = false;
   let paused = false;
   let current: Element | null = null;
@@ -77,12 +78,12 @@ export function makePicker(win: Window, ours: (node: EventTarget | null) => bool
   let drawnAt: ScreenBox | null = null;
   const freezer = makeFreezer(win, ours);
   let seeThrough: Element[] = [];
-  const at = (x: number, y: number) => (freezer.frozen() ? stampedAtFrozen(doc, x, y, ours, seeThrough) : stampedAt(doc, x, y, ours));
+  const at = (x: number, y: number) => (freezer.frozen() ? targets.frozenAt(doc, x, y, seeThrough) : targets.at(doc, x, y));
   const freeze = (on: boolean) => {
     if (on === freezer.frozen() || (on && !picking)) return;
     if (on) freezer.freeze();
     else freezer.release();
-    seeThrough = on ? seeThroughStamped(doc, ours) : [];
+    seeThrough = on ? targets.seeThrough(doc) : [];
     events.onFrozenChange(on);
   };
 
@@ -141,7 +142,7 @@ export function makePicker(win: Window, ours: (node: EventTarget | null) => bool
   function comment() {
     if (!current) return;
     menu(null);
-    const anchor = anchorOf(current, win, { words: null, area: part });
+    const anchor = anchorOf(current, win, { words: null, area: part }, standalone);
     paused = true;
     locked = true;
     draw();
@@ -168,14 +169,14 @@ export function makePicker(win: Window, ours: (node: EventTarget | null) => bool
   };
   const onSelectionEnd = (event: Event) => {
     if (picking || ours(event.target)) return;
-    setTimeout(() => events.onWords(wordsFromSelection(win.getSelection())), 0);
+    setTimeout(() => events.onWords(wordsFromSelection(win.getSelection(), targets.from)), 0);
   };
   win.addEventListener("pointermove", onMove, { capture: true, passive: true });
   doc.addEventListener("mouseup", onSelectionEnd);
   doc.addEventListener("keyup", onSelectionEnd);
 
   const selectArea = (box: ScreenBox, release: Point) => {
-    const element = stampedHolding(doc, box, ours);
+    const element = targets.holding(doc, box);
     if (!element) return show(null, false);
     const r = element.getBoundingClientRect();
     current = element;
@@ -203,17 +204,17 @@ export function makePicker(win: Window, ours: (node: EventTarget | null) => bool
     } else if (key === "Enter" && current) comment();
     else if ((key === "f" || key === "F") && !event.altKey && !event.ctrlKey && !event.metaKey && !typingOnPage(event)) freeze(!freezer.frozen());
     else if (key === "ArrowUp" && current) {
-      const parent = stampedBigger(current);
+      const parent = targets.bigger(current);
       if (parent) {
         const from = current;
         show(parent, true, true);
         trail.push(from);
       }
     } else if (key === "ArrowDown" && current) {
-      const child = trail.pop() ?? stampedSmaller(current);
+      const child = trail.pop() ?? targets.smaller(current);
       if (child) show(child, true, true);
     } else if ((key === "ArrowLeft" || key === "ArrowRight") && current) {
-      const next = stampedNeighbour(current, key === "ArrowLeft" ? -1 : 1);
+      const next = targets.neighbour(current, key === "ArrowLeft" ? -1 : 1);
       if (next) show(next, true);
     } else return false;
     if (menuOpen && key !== "Escape") menu(null);
@@ -280,7 +281,7 @@ export function makePicker(win: Window, ours: (node: EventTarget | null) => bool
       current = picked.element;
       part = { x: round(picked.box.left - r.left), y: round(picked.box.top - r.top), w: round(picked.box.width), h: round(picked.box.height) };
       locked = true;
-      const anchor = anchorOf(current, win, { words: picked.words, area: null });
+      const anchor = anchorOf(current, win, { words: picked.words, area: null }, standalone);
       paused = true;
       draw();
       events.onComment({ element: current, name: plainName(current), anchor, box: boxWithin(current, part), part });

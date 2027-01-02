@@ -2,19 +2,25 @@
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Built with Claude Code](https://img.shields.io/badge/built_with-Claude_Code-D97757?style=flat)](#built-with-claude)
 
-**Comment on the running app. It lands on the line of code.**
+**Comment on the running app. Give your developers the context to fix it.**
 
 The docs: **<https://olugbeminiyi2000.github.io/Pinpoint/>**
 
-Pinpoint lets the people who review a web app, such as a project manager or the app's owner, point at any part of the running app and say what should change. Each comment carries what a developer, or their coding agent, needs to act on it: the page and its state, pictures, the app's version, and the source file and line that drew the part. The developer they tag reads it as a brief and makes the change, by hand or with a coding agent, and marks it fixed. The reviewer is told when the fix is live and checks it in one click.
+Pinpoint lets the people who review a web app, such as a project manager or the app's owner, point at any part of the running app and say what should change. Each comment carries page details, an anchor to the part and available pictures. The optional build integration adds the app's version and the source file and line that drew the part. The developer they tag reads it as a brief and makes the change, by hand or with a coding agent, and marks it fixed. With deployment reporting configured, the reviewer sees when the fix is live and checks it in one click.
 
-It works on Next.js 16 apps (App Router, Turbopack).
+Register any website and add one script for comments, screenshots and page context. Exact source file and line information is an optional integration for Next.js 16 apps (App Router, Turbopack).
+
+## Review any website with one script
+
+Run Pinpoint inside your company, register the application in the inbox and add the generated script to its shared layout once. Invited reviewers sign in to Pinpoint, choose the project and press **Start Review**. The app opens in a new tab ready for feedback. **End Review** closes Pinpoint on that page and keeps the reviewer signed in to the inbox.
+
+See [the standalone website quickstart](docs/standalone.md) for self-hosting, frontend installation and the test command. Registration alone leaves your application unchanged. Its developer deploys the snippet once.
 
 ## The two sides
 
 | Side | What it is | Where it runs |
 |---|---|---|
-| **In your app** | Two dev packages: a build plugin that writes down where each part of the page comes from as the app is built, and a loader that brings in the comment button for reviewers who turn Pinpoint on | Inside your app, wherever it runs |
+| **In your app** | One script loads the widget for reviews. The optional Next.js integration also records source locations. | Inside your app, wherever it runs |
 | **Pinpoint's server** | One program: it keeps comments in a database and pictures in a folder or a bucket, hands the comment button to your app, and serves the inbox where the team reads comments | On your computer, or on a hosting service for a team |
 
 Developers and their agents read comments from the server with the `pinpoint` command or Pinpoint's MCP tools.
@@ -49,11 +55,11 @@ Then the sample shop, which has Pinpoint's side in it, in `pinpoint/apps/sample`
 npm run dev:pinpoint
 ```
 
-Open `http://localhost:3461/?pp=1`, press the blue button, choose a part of the page and send a comment. Read it in the inbox at `http://localhost:3475/inbox/`. [Try it on the sample shop](docs/try-the-sample.md) walks through every step.
+Open the [local inbox](http://localhost:3475/inbox/), choose the sample shop and press **Start Review**. Press the round Pinpoint button, choose part of the page and send a comment. Read it in the inbox. [Try it on the sample shop](docs/try-the-sample.md) walks through every step.
 
 ## Put it in your own app
 
-Pinpoint is on npm, so your own app needs no clone. The server installs into a folder of its own:
+For the one-script installation and **Start Review**, [run the server from this branch](docs/standalone.md). The published npm packages support the separate Next.js integration. Install its server in a folder of its own.
 
 ```
 npm install @pinpointjs/server

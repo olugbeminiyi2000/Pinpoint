@@ -1,12 +1,14 @@
 # Commenting on the app
 
-> **For:** reviewers, and anyone who leaves comments. **Where:** on the app itself, in the browser, wherever it runs: on your computer or on the team's demo site. **You need:** Pinpoint set up for the app (the [Quickstart](adding-to-your-app.md), or your team's setup), and on a team server, an account from an invitation.
+> **For:** reviewers, and anyone who leaves comments. **Where:** on the app itself, in the browser, wherever it runs: on your computer or on the team's demo site. **You need:** Pinpoint set up for the app (the [Quickstart](standalone.md), or your team's setup), and on a team server, an account from an invitation.
 
-## Turn Pinpoint on
+## Start a review
 
-Open the app with `?pp=1` at the end of its address, such as `https://demo.example.com/?pp=1`. A blue round button appears in the bottom right corner. Pinpoint stays on in this browser, on later visits too, until you press **Turn off** in its bar. People who never turn it on never load it: the app is exactly as without it.
+Sign in to your team's Pinpoint inbox, choose your project and press **Start Review**. The application opens in a new tab with a round Pinpoint button in the bottom right corner. Pinpoint already knows who you are. The application may still ask you to sign in to its own account.
 
-On a team server the widget first says "Sign in to leave comments on this app." Press **Sign in** and sign in in the window that opens; after that it knows you on this app.
+Keep using that tab as you move through the site. Press **End Review** to reload the page without Pinpoint. Your inbox stays open. After eight hours, start a fresh review from the inbox.
+
+If the tab fails to open, allow new tabs from Pinpoint. If the review link expires, press **Start Review** again.
 
 ## Choose what you mean
 

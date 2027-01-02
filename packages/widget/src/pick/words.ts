@@ -4,13 +4,13 @@ import { stampedFrom } from "./stamped";
 
 export type PickedWords = { element: Element; words: Words; box: DOMRect };
 
-export function wordsFromSelection(selection: Selection | null): PickedWords | null {
+export function wordsFromSelection(selection: Selection | null, from: (element: Element | null) => Element | null = stampedFrom): PickedWords | null {
   if (!selection || selection.isCollapsed || selection.rangeCount === 0) return null;
   const range = selection.getRangeAt(0);
   const exact = range.toString();
   if (!exact.trim()) return null;
   const common = range.commonAncestorContainer;
-  const element = stampedFrom(common instanceof Element ? common : common.parentElement);
+  const element = from(common instanceof Element ? common : common.parentElement);
   if (!element) return null;
   const before = element.ownerDocument.createRange();
   before.selectNodeContents(element);

@@ -2,7 +2,7 @@ import type { AppContext, BuildInfo, ErrorRecord, RequestRecord, StepRecord } fr
 import { MAX_CONTEXT_KEYS, MAX_ERRORS, MAX_REQUESTS, MAX_STEPS } from "@pinpointjs/shared/limits";
 import { HUB_VERSION, SHIELDED_EVENTS, type PinpointHub } from "./hub";
 import { keepWebGLDrawings } from "./keep-webgl";
-import { loadWidget, makeLauncher } from "./launcher";
+import { loadWidget, makeLauncher, type Launcher } from "./launcher";
 import { recordErrors } from "./record-errors";
 import { recordRequests } from "./record-requests";
 import { recordSteps } from "./record-steps";
@@ -28,13 +28,7 @@ function readBuild(text: string | undefined): BuildInfo | null {
 export function startPinpoint(options: LoaderOptions): boolean {
   try {
     if (typeof window === "undefined" || window.__pinpoint) return false;
-    let storage: Storage | null = null;
-    try {
-      storage = window.localStorage;
-    } catch {
-      storage = null;
-    }
-    if (!shouldWake(window.location.search, storage, options.project)) return false;
+    if (!shouldWake(window.location.search, window, options.project)) return false;
     wake(window, options);
     return true;
   } catch {
@@ -69,14 +63,12 @@ function wake(win: Window & typeof globalThis, options: LoaderOptions): void {
   recordErrors(win, errors);
 
   let loading = false;
-  let button: HTMLButtonElement | null = null;
+  let fallback: Launcher | undefined;
   const launcher = {
-    hide: () => {},
+    hide: () => fallback?.hide(),
     show: () => {
-      const made = makeLauncher(win.document, ask);
-      launcher.hide = made.hide;
-      launcher.show = made.show;
-      button = made.button;
+      fallback ??= makeLauncher(win.document, ask);
+      fallback.show();
     },
   };
   const hub: PinpointHub = {
@@ -109,6 +101,7 @@ function wake(win: Window & typeof globalThis, options: LoaderOptions): void {
   const open = () => {
     if (loading) return;
     loading = true;
+    const button = fallback?.button;
     if (button) {
       button.textContent = "Opening…";
       button.removeAttribute("data-failed");
@@ -120,8 +113,8 @@ function wake(win: Window & typeof globalThis, options: LoaderOptions): void {
       () => {
         loading = false;
         launcher.show();
-        button!.textContent = "Pinpoint can't connect right now. Try again";
-        button!.setAttribute("data-failed", "");
+        fallback!.button.textContent = "Pinpoint can't connect right now. Try again";
+        fallback!.button.setAttribute("data-failed", "");
       },
     );
   };

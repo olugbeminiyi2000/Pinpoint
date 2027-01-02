@@ -264,7 +264,7 @@ export function formatBrief(c: Comment, options: BriefOptions = {}): string {
   if (places.length) out.push(...places);
   else if (loc.source === "none") {
     const hints = [a.text, a.accessible_name, c.page.title].filter((hint): hint is string => Boolean(hint && hint.trim()));
-    out.push("The places in the code are not known for this version. Search the code for:");
+    out.push(a.pp_id === null ? "The website script saved no source location. Use these clues to search the code." : "The places in the code are not known for this version. Search the code for:");
     out.push(...(hints.length ? hints.map((hint) => `- ${code(hint)}`) : ["- nothing to search for was recorded"]));
   } else out.push("No place in the code was recorded.");
   if (!a.fiber_found && loc.used_at.length === 0 && loc.source !== "none") {

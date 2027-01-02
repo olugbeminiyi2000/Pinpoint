@@ -12,7 +12,7 @@ export function newComment(hub: PinpointHub, win: Window, picked: Picked, kind: 
     kind,
     title: title?.trim().slice(0, COMMENT_TITLE_MAX) || null,
     text: text.trim(),
-    environment: build?.environment ?? "local",
+    environment: build?.environment ?? hub.standalone?.environment ?? "local",
     commit: build?.commit ?? null,
     changed: build?.changed ?? false,
     page: {
@@ -27,7 +27,7 @@ export function newComment(hub: PinpointHub, win: Window, picked: Picked, kind: 
     tag: picked.element.tagName.toLowerCase().slice(0, 100),
     requests: hub.requests(),
     errors: hub.errors(),
-    steps: hub.steps(),
+    steps: hub.standalone ? [] : hub.steps(),
     ...(tagging.forPerson ? { for_person: tagging.forPerson } : {}),
     ...(tagging.tagged.length ? { tagged: tagging.tagged } : {}),
   };

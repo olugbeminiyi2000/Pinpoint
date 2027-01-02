@@ -1,5 +1,7 @@
 # Adding Pinpoint to your app
 
+For comments and screenshots on any website, start with [the one-script installation](standalone.md). The guide below is the optional Next.js integration for automatic source file and line information. Use one installation method per page.
+
 Last updated: 31 Dec 2026, Pinpoint on npm (D-207). This page takes you from nothing to your first comment on your own Next.js app, on your own computer, in about fifteen minutes. Every step says which folder it runs in. It was followed from the top on a brand-new Next.js app, and each snag met on the way was fixed in Pinpoint or is written here.
 
 You need:
@@ -59,7 +61,7 @@ Leave this terminal open: the server runs as long as it does. Its comments and p
 - **Key:** short and lowercase, such as `shop`. It starts every comment's number (`SHOP-1`) and cannot change later.
 - **Where the app runs:** the address you open the app at, such as `http://localhost:3000`, then press **Add**. Pinpoint works only on these addresses.
 
-Press **Add the project**. The next page shows three pieces of code filled in for this project, which steps 6 to 8 use. They stay in the project's **Settings**, under **Code for the app**.
+Press **Add the project**. For the Next.js integration in this guide, go to **Settings → Code for the app → Optional: source file and line for Next.js**. Copy the three pieces of code in steps 6 to 8. Skip the standalone snippet.
 
 ## Part 2: put Pinpoint's other side in your app
 
@@ -133,7 +135,7 @@ The `?.` makes it do nothing when Pinpoint is off. Up to 20 short plain values (
 npm run dev:pinpoint
 ```
 
-**12. Turn Pinpoint on.** Open the app with `?pp=1` at the end of its address: `http://localhost:3000/?pp=1`. A blue round button appears in the bottom right corner, with the number of comments on the page beside it. Pinpoint stays on in this browser, on later visits too, until you press **Turn off** in its bar.
+**12. Start a review.** From this branch's inbox, choose the project and press **Start Review**. The app opens with a round button in the bottom right corner. Press **End Review** when finished. For an older installation you can still open `http://localhost:3000/?pp=1` and sign in from the widget.
 
 **13. Comment.** Press the blue button: the bar opens and comment mode is on. Move over the page; the part under the pointer is outlined. Click it to choose it, then right-click and choose what the comment is: Change, Bug, Question or Note. Write it and press **Send**. Pinpoint says `Sent as SHOP-1`.
 

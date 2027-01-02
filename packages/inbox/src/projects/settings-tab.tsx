@@ -17,7 +17,7 @@ import { TabBar } from "../ui/tab-bar";
 import { TextField } from "../ui/text-field";
 import type { AreaProps } from "./project-screen";
 import { LimitsPanel } from "./limits-panel";
-import { configLines, loaderLines, scriptLines } from "./setup-lines";
+import { configLines, embedLines, loaderLines, scriptLines } from "./setup-lines";
 import { useRead } from "./use-read";
 
 const nameOnly = z.object({ name: projectNameSchema });
@@ -116,8 +116,14 @@ export function SettingsTab({ projectKey, owner, onRenamed }: AreaProps & { onRe
             <h2 id="code-title" className="panel-title">
               Code for the app
             </h2>
-            <p className="soft">These three pieces put Pinpoint in the app. Change the folders here and in the config together.</p>
-            <CodeSwitch settings={settings} />
+            <p className="soft">Add this script once to your website's shared layout or HTML entry point, then deploy. Press Start Review above to open the website in a new tab.</p>
+            <CopyBox label="Add this script to your website" file="Shared layout or HTML entry point" text={embedLines(settings.key, window.location.origin)} />
+            <p className="soft">The public site key identifies this project. The script uses the demo environment by default. To change it, add <code>data-environment="local"</code> or <code>data-environment="production"</code>.</p>
+            <details>
+              <summary>Optional: source file and line for Next.js</summary>
+              <p className="soft">Use this integration instead of the standalone script for source locations. Install <code>@pinpointjs/build-plugin</code> and <code>@pinpointjs/loader</code>, then add these pieces. Change the folders here and in the config together.</p>
+              <CodeSwitch settings={settings} />
+            </details>
           </section>
         </div>
       </div>
@@ -246,7 +252,7 @@ function SettingsForm({ settings, path, saved, onEditing, onSaved, deleting }: {
         list={addresses}
         ref={box("addresses")}
         label="Where the app runs"
-        hint="Each web address this app is opened at. Pinpoint works only on these. A different app, even one on the same computer, needs its own project, or their comments would mix and point at the wrong code."
+        hint="Start Review opens the first address. Add any other addresses for this app below it. Use a separate project for each app."
         placeholder="http://localhost:3000"
         max={ADDRESSES_MAX}
         error={noAddress && addresses.items.length === 0 ? "Add the address the app runs at." : null}

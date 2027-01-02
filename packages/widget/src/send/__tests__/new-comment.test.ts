@@ -8,6 +8,12 @@ const picked = { element: document.createElement("button"), name: "Button: Refun
 const make = (tagging?: { forPerson: string | null; tagged: string[] }) => newComment(hub, window, picked, "change", null, "  Move it  ", "id-1", tagging);
 
 describe("a new comment's tagging", () => {
+  it("ignores host attributes that resemble recorded steps on a standalone site", () => {
+    const standalone = { ...hub, build: null, standalone: { environment: "production" as const }, steps: () => { throw new Error("no source markers"); } };
+    const saved = newComment(standalone, window, picked, "change", null, "Move it", "id-1");
+    expect(saved).toMatchObject({ environment: "production", steps: [], commit: null });
+  });
+
   it("carries who it is for and who it tags", () => {
     expect(make({ forPerson: "p-dana", tagged: ["p-dele", "p-rita"] })).toMatchObject({ text: "Move it", for_person: "p-dana", tagged: ["p-dele", "p-rita"] });
   });

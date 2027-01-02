@@ -2,6 +2,8 @@
 
 These pages explain Pinpoint one layer at a time, in the order work flows through it. They are for anyone who wants to understand the tool, use it on their own app, improve it, or swap a part for their own.
 
+Use [the one-script installation](standalone.md) to review any website. Self-host Pinpoint, register the application, add its generated snippet and press **Start Review**. The build-plugin layers below are optional and add source file and line information.
+
 Each page is written or updated at the end of the spike or milestone that built that layer, so the pages grow with the tool. A page says plainly what exists today and what is still planned.
 
 To put Pinpoint in your own Next.js app and make your first comment, start with [adding-to-your-app.md](adding-to-your-app.md): every step, in order, with the folder each runs in.

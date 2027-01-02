@@ -18,6 +18,17 @@ await build({
 });
 if (!mediaPatch.applied()) throw new Error("the visible-media patch was not applied: the picture library was not found");
 
+await build({
+  entryPoints: ["../loader/src/browser.ts"],
+  outfile: "dist/install.js",
+  bundle: true,
+  format: "iife",
+  platform: "browser",
+  target: "es2020",
+  minify: true,
+  legalComments: "none",
+});
+
 fs.mkdirSync("dist/fonts", { recursive: true });
 const fonts = [
   ["inter-ui/variable/InterVariable.woff2", "inter.woff2"],

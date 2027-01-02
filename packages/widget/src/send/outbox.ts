@@ -10,7 +10,7 @@ export type Sending =
   | { state: "sent"; number: string; missingPictures: number; screenLeftOut: boolean; missingExtras: number }
   | { state: "refused"; problem: string };
 
-export type OutboxItem = { comment: NewComment | Promise<NewComment>; pictures: Promise<Picture[]>; extras?: NewExtra[] };
+export type OutboxItem = { comment: NewComment | Promise<NewComment>; pictures: Promise<Picture[]>; expectedPictures?: number; extras?: NewExtra[] };
 
 export type Outbox = {
   send(item: OutboxItem, onChange: (status: Sending) => void): void;
@@ -51,6 +51,7 @@ export function makeOutbox(api: Pick<ApiClient, "createComment" | "uploadPicture
     let missing = 0;
     let screenLeftOut = false;
     const pictures = await item.pictures.catch(() => [] as Picture[]);
+    missing += Math.max(0, (item.expectedPictures ?? pictures.length) - pictures.length);
     for (const picture of pictures) {
       try {
         await tryUntilDone(() => api.uploadPicture(comment.number, picture), () => {}, PICTURE_TRIES);

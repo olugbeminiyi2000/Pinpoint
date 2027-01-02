@@ -94,6 +94,7 @@ const JSON_LIMIT = 1024 * 1024;
 const UPLOAD_LIMIT = 5 * 1024 * 1024;
 
 const WIDGET_FILES: Record<string, string> = {
+  "install.js": "text/javascript; charset=utf-8",
   "widget.js": "text/javascript; charset=utf-8",
   "fonts/inter.woff2": "font/woff2",
   "fonts/mono.woff2": "font/woff2",
@@ -228,7 +229,7 @@ export function makeApp(deps: AppDeps): PinpointApp {
   app.use("*", auth.sameSiteOnly);
   auth.routes(app, route);
   app.use("/api/*", async (c, next) => {
-    if (c.req.path.startsWith("/api/auth/") || c.req.path.startsWith("/api/invites/") || (c.req.method === "PUT" && c.req.path.startsWith("/api/uploads/"))) return next();
+    if (c.req.path === "/api/reviews/exchange" || c.req.path.startsWith("/api/auth/") || c.req.path.startsWith("/api/invites/") || (c.req.method === "PUT" && c.req.path.startsWith("/api/uploads/"))) return next();
     const text = mode === "team" ? keyOf(c.req.header("Authorization")) : null;
     if (text !== null && isWidgetToken(text)) {
       const read = await readWidgetToken(store, text, (deps.now ?? Date.now)(), c.req.header("Origin"));

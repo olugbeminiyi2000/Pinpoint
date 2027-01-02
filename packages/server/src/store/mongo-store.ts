@@ -933,6 +933,7 @@ export class MongoStore implements Store {
     if (!project || !person) return null;
     return {
       id: token._id,
+      origin: token.origin,
       projectKey: project.key,
       allowedOrigins: project.allowed_origins,
       person: accountOut(person),
@@ -940,6 +941,14 @@ export class MongoStore implements Store {
       ended: token.ended_at !== null,
       member: await this.memberAccess(person._id, project.key),
     };
+  }
+
+  async exchangeReviewCode(codeHash: string, tokenHash: string, now: Date, expiresAt: Date): Promise<boolean> {
+    const result = await this.c.widget_token.updateOne(
+      { token_hash: codeHash, ended_at: null, expires_at: { $gt: now } },
+      { $set: { token_hash: tokenHash, expires_at: expiresAt } },
+    );
+    return result.modifiedCount === 1;
   }
 
   async widgetTokenUsed(id: string): Promise<void> {

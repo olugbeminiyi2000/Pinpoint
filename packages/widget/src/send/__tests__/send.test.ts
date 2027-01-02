@@ -243,6 +243,17 @@ const run = (api: ApiClient, pictures: Picture[] = [], extras: NewExtra[] = []) 
   });
 
 describe("the outbox (design.md 6.5)", () => {
+  it("reports pictures that could not be captured while keeping the comment", async () => {
+    const api = { createComment: async () => made, uploadPicture: vi.fn(), addExtra: vi.fn() };
+    const final = await new Promise<Sending>((resolve) => {
+      makeOutbox(api, noWait, null).send({ comment: exampleNewComment(), pictures: Promise.resolve([]), expectedPictures: 2 }, (status) => {
+        if (status.state !== "sending") resolve(status);
+      });
+    });
+    expect(final).toMatchObject({ state: "sent", number: "SAMPLE-7", missingPictures: 2 });
+    expect(api.uploadPicture).not.toHaveBeenCalled();
+  });
+
   it("waits for a comment still being finished, and sends the finished one (D-073)", async () => {
     const sent: unknown[] = [];
     const api: ApiClient = {

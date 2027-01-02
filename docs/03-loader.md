@@ -1,5 +1,7 @@
 # Layer 3: the loader
 
+The [standalone installer](standalone.md) reads the project key from `data-site`, its environment from `data-environment` and its server from its own script address. It uses the same loader as the optional Next.js integration. The widget build creates `/widget/install.js` alongside `/widget/widget.js`. See [L-081](../learning-log.md#l-081-a-script-that-knows-which-site-it-belongs-to).
+
 Last updated: 18 Dec 2026, M1 step 6. Design: [design.md](../design.md) section 5; decisions D-045, D-047 and D-049.
 
 ## 1. What it does
@@ -12,7 +14,7 @@ A comment is far more useful with what led up to it: which requests drew the scr
 
 ## 3. Where it sits
 
-- **In:** the page address (`?pp=1` or `?pp=0`), one remembered value in the browser, and, in a review build, the build information `withPinpoint` (layer 1) wrote into the app.
+- The loader reads the page address, tab and browser activation flags and optional build information.
 - **Out:** `window.__pinpoint`, the meeting point the widget and your app use: the recent requests, errors and steps, your app's own context, the build information, and the button.
 
 ## 4. How it works, step by step
@@ -29,7 +31,7 @@ startPinpoint({
 });
 ```
 
-**Step 2: wake or stop.** If the address has `?pp=1`, it wakes and the browser remembers that for this project, so it stays on while the reviewer moves around the app. `?pp=0` turns it off and forgets. Otherwise it wakes only if the browser remembers. For everyone else this is the end: no requests, no timers, nothing changed. (From M3 the remembered value is the reviewer's sign-in token instead.)
+**Step 2. Check for a review.** Start Review sets `pp=review` and places a single-use code in the URL fragment. The standalone installer removes both as soon as it runs. The widget exchanges the code and stores an expiry time for that tab and project. A normal visit without an active review stops here. Manual links still accept `?pp=1` to enable the widget across visits and `?pp=0` to forget activation.
 
 **Step 3: the shield's listeners first.** Before anything else it adds one listener per kind of press, key, focus and input event on the window. Because the loader runs before the app, these are the first listeners of all; when the widget is open, they hand it every event first (layer 4, "The app never hears the widget").
 

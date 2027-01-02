@@ -56,6 +56,7 @@ const runningPages = runningParts.map((part, n) => {
 });
 
 const pages = [
+  { from: "docs/standalone.md", slug: "start/standalone", kind: "Start here", order: 0 },
   { from: "docs/why.md", slug: "start/why", kind: "Start here", order: 1 },
   { from: "docs/try-the-sample.md", slug: "start/sample", kind: "Start here", order: 2 },
   { from: "docs/adding-to-your-app.md", slug: "start/quickstart", kind: "Start here", title: "Quickstart: your own app", order: 3 },

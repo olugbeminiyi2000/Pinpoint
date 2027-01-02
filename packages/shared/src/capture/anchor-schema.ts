@@ -21,7 +21,7 @@ export const wordsSchema = z.strictObject({
 export type Words = z.infer<typeof wordsSchema>;
 
 export const anchorSchema = z.strictObject({
-  pp_id: elementIdSchema,
+  pp_id: elementIdSchema.nullable(),
   usage_chain: z.array(elementIdSchema).max(200),
   fiber_found: z.boolean(),
   index: z.number().int().nonnegative(),

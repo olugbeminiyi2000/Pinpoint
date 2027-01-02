@@ -130,12 +130,13 @@ export function findElement(anchor: Anchor, table: PageTable, doc: Document, our
     if (innermost.length > 0) return { ...best(innermost, anchor, win, (element) => innermost.indexOf(element)), by: "chain" };
   }
   try {
-    const element = anchor.css_path ? doc.body.querySelector(`:scope > ${anchor.css_path}`) : null;
+    const element = anchor.css_path === "body" ? doc.body : anchor.css_path ? doc.body.querySelector(`:scope > ${anchor.css_path}`) : null;
     if (element && !ours(element) && agrees(element, anchor)) return { element, sure: false, by: "path" };
   } catch {
   }
   if (anchor.text !== null) {
-    const saying = table.stamped.filter((element) => savedText(element) === anchor.text);
+    const candidates = anchor.pp_id ? table.stamped : [...doc.body.querySelectorAll("*")].filter((el) => !ours(el) && !el.closest("[data-pinpoint-ui],script,style,template,noscript"));
+    const saying = candidates.filter((element) => savedText(element) === anchor.text);
     const innermost = saying.filter((element) => !saying.some((other) => other !== element && element.contains(other)));
     if (innermost.length > 0) return { element: best(innermost, anchor, win, (element) => innermost.indexOf(element)).element, sure: false, by: "text" };
   }

@@ -196,7 +196,7 @@ So that a comment made on the review site gets its file and line, the server nee
 
 In the inbox, press **Manage** on the project, open **People** and press **Invite someone**. Choose the role under **Joins as**, press **Make the link** and send it. Each person joins with a name, an email and a password of their own. What each role may do is in [A team server on your computer](team-on-your-computer.md), step 3.
 
-Only people signed in may comment. Anyone else who opens the review site with `?pp=1` sees "Sign in to leave comments on this app."
+Once the developer has installed the script or loader, reviewers sign in to the inbox and press **Start Review** on the project. The new tab uses their Pinpoint account. **End Review** revokes that review session.
 
 ## 8. Each developer's agent
 

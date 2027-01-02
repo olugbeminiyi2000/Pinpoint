@@ -116,6 +116,7 @@ export type KeyAuth = {
 };
 
 export type WidgetAuth = {
+  origin: string;
   id: string;
   projectKey: string;
   allowedOrigins: string[];
@@ -217,6 +218,7 @@ export interface Store {
   findKey(tokenHash: string): Promise<KeyAuth | null>;
   createWidgetToken(input: NewWidgetToken): Promise<boolean>;
   findWidgetToken(tokenHash: string): Promise<WidgetAuth | null>;
+  exchangeReviewCode(codeHash: string, tokenHash: string, now: Date, expiresAt: Date): Promise<boolean>;
   widgetTokenUsed(id: string): Promise<void>;
   endWidgetToken(id: string): Promise<void>;
   endWidgetTokens(projectKey: string, personId: string, by: string): Promise<number>;

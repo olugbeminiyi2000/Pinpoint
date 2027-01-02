@@ -10,7 +10,7 @@ function place(id: string, tag: string | null, sharedFolders: readonly string[])
 }
 
 export function readableLocations(anchor: Anchor, tag: string, sharedFolders: readonly string[]): CodeLocation | null {
-  const drawnAt = place(anchor.pp_id, tag, sharedFolders);
+  const drawnAt = anchor.pp_id ? place(anchor.pp_id, tag, sharedFolders) : null;
   if (!drawnAt) return null;
   const usedAt: Location[] = [];
   for (const id of anchor.usage_chain) {

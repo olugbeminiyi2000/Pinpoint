@@ -8,6 +8,8 @@ The inbox is Pinpoint's own web app, served by the server. It holds every projec
 
 The first page lists your projects, with what waits on you in each and the newest comments waiting. **Add a project** asks for its name, its key (short and lowercase, such as `shop`: it starts every comment's number and cannot change later) and the addresses the app runs at. Pinpoint works only on those addresses.
 
+Press **Start Review** to open the first registered address in a new tab. You can comment there under your Pinpoint account. **End Review** closes the widget and reloads the site. See [the reviewer guide](for-reviewers.md).
+
 ## A project's comments
 
 **Open comments** shows every comment of the project:
@@ -28,7 +30,7 @@ A project's **Settings** has three parts:
 
 - **General**: its name and the addresses the app runs at.
 - **Limits**: how many comments a person may leave a day, how long one may be, how much space pictures may take, and how many times a comment may be passed on.
-- **Code for the app**: the three pieces of code the app needs, filled in for this project ([Quickstart](adding-to-your-app.md), steps 6 to 8).
+- **Code for the app** gives you the [one-script installation](standalone.md) for this project and the [optional Next.js source integration](adding-to-your-app.md).
 
 ## People and keys (team server)
 

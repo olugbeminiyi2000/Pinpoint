@@ -48,6 +48,13 @@ it("arrives folded, not picking, when nobody asked yet", async () => {
   expect(root.querySelector(".toolbar")).toBeNull();
 });
 
+it("opens comment mode on a standalone site with no stamped build", async () => {
+  draw({ ...hubWith(true), build: null, standalone: { environment: "demo" } });
+  await settle();
+  expect(root.querySelector(".toolbar .button.main")?.textContent).toBe("Exit comment mode");
+  expect(root.textContent).not.toContain("can't be used");
+});
+
 it("opens picking at once when Alt+C or the loader's button asked for it on the way", async () => {
   draw(hubWith(true));
   await settle();

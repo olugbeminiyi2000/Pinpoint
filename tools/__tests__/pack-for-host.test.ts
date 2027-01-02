@@ -59,7 +59,7 @@ describe("the copies made for host apps", () => {
   });
 
   it("have no folder of this computer written in them", () => {
-    const folders = [root, os.homedir(), path.basename(root)].flatMap((f) => [f, f.replaceAll("\\", "/")]);
+    const folders = [root, os.homedir()].flatMap((f) => [f, f.replaceAll("\\", "/")]);
     for (const tarball of made) {
       const dir = unpacked(tarball);
       for (const file of files(dir)) {

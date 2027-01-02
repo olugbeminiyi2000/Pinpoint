@@ -1,20 +1,16 @@
 export const onKey = (project: string) => `pp:${project}:on`;
 
-type Storage = Pick<globalThis.Storage, "getItem" | "setItem" | "removeItem">;
-
-export function shouldWake(search: string, storage: Storage | null, project: string): boolean {
-  const asked = search.includes("pp") ? new URLSearchParams(search).get("pp") : null;
+export function shouldWake(search: string, win: Window, project: string): boolean {
+  const asked = new URLSearchParams(search).get("pp");
+  const key = onKey(project);
   try {
     if (asked === "0") {
-      storage?.removeItem(onKey(project));
-      return false;
-    }
-    if (asked !== null) {
-      storage?.setItem(onKey(project), "1");
-      return true;
-    }
-    return storage?.getItem(onKey(project)) === "1";
+      win.localStorage.removeItem(key);
+      win.sessionStorage.removeItem(key);
+    } else if (asked === "review") return true;
+    else if (asked !== null) win.localStorage.setItem(key, "1");
+    else return win.localStorage.getItem(key) === "1" || Number(win.sessionStorage.getItem(key)) > Date.now();
   } catch {
-    return asked !== null && asked !== "0";
   }
+  return asked !== null && asked !== "0";
 }

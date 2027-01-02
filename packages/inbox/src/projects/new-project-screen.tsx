@@ -1,6 +1,3 @@
-// An Owner adds a project in the inbox (D-100, D-103): its name, a short key, the addresses its app
-// runs at and its shared folders. Its maker becomes its Admin. Then the page shows the two pieces
-// of code that put Pinpoint in the app, filled in, and the way to invite the team.
 import { ADDRESSES_MAX, FOLDERS_MAX, appAddressSchema, newProjectKeySchema, projectMadeSchema, projectNameSchema, sharedFolderSchema } from "@pinpointjs/shared/account";
 import { ArrowLeft, Lock, Plus, Settings, UserPlus } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
@@ -30,7 +27,6 @@ const NEXT_STEPS = [
   { title: "Invite your team", words: "Each person gets a link to join, valid for 7 days." },
 ];
 
-// On a server in local mode there is no sign-in, so nobody to invite (D-191).
 const NEXT_STEPS_LOCAL = [
   { title: "Put Pinpoint in the app", words: "The next page shows three pieces of code, filled in for this project." },
   { title: "Comment on the app", words: "Open the app with ?pp=1 at the end of its address, and Pinpoint's button appears." },

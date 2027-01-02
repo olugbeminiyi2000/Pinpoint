@@ -1,6 +1,3 @@
-// A project's roles (11.6, D-103): the six every project starts with and any its admins make, what
-// each may do and how many people have it. Those with `roles` make, change and delete them, never
-// putting in a role more than they may do themselves; the Admin role always holds everything.
 import { roleInputSchema, roleNameSchema, rolesSchema, type Permission, type ProjectRole, type Roles } from "@pinpointjs/shared/account";
 import { Bot, Pencil, Plus, RefreshCw, ServerCrash, ShieldPlus, Trash2 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
@@ -273,7 +270,6 @@ function DeleteRoleDialog({ role: asked, base, onClose, onDeleted }: { role: Pro
   );
 }
 
-// Who has a role, and what to do before it can be deleted: the server's own words (11.6).
 export function inUseWords(people: number, keys: number): string {
   const who = [people === 0 ? null : people === 1 ? "1 person" : `${people} people`, keys === 0 ? null : keys === 1 ? "1 working key" : `${keys} working keys`].filter(Boolean).join(" and ");
   const first = [people === 0 ? null : "give them another role, on the People tab", keys === 0 ? null : `turn ${keys === 1 ? "the key" : "the keys"} off, on the Keys tab`].filter(Boolean).join(", and ");

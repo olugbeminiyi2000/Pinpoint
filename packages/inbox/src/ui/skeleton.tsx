@@ -1,4 +1,3 @@
-// Loading shows the shape of what is coming (a house rule), not a turning ring.
 import type { CSSProperties } from "react";
 import "./skeleton.css";
 

@@ -1,5 +1,3 @@
-// Each permission in everyday words (11.6), in the order the role editor lists them, grouped by
-// what they are about.
 import type { Permission } from "@pinpointjs/shared/account";
 
 export const PERMISSION_GROUPS: { title: string; items: { permission: Permission; words: string }[] }[] = [
@@ -55,7 +53,6 @@ const SHORT: Record<Permission, string> = {
   settings: "settings",
 };
 
-// A permission as a short tag: "take on", "accept own".
 export function shortWords(permission: Permission): string {
   return SHORT[permission];
 }

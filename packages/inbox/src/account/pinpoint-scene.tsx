@@ -1,11 +1,6 @@
-// A short scene on the sign-in screens' blue half, playing on a loop: a pointer moves to a bar of a
-// chart in a small app window, clicks it, the bar gets Pinpoint's outline with its name, and a
-// comment appears with its number. Drawn with plain elements and CSS (pinpoint-scene.css); for
-// someone who asks for less motion it stands still at the moment the comment is shown.
 import { PinpointMark } from "../ui/mark";
 import "./pinpoint-scene.css";
 
-// Six bars; the fourth is the one clicked. Their places and heights are in the CSS.
 const BARS = [1, 2, 3, 4, 5, 6];
 
 export function PinpointScene() {

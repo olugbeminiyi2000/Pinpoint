@@ -1,5 +1,3 @@
-// A labelled list of short entries, added one at a time with their own box and removed with a
-// cross (D-103). What is wrong with the entry being typed shows under the box.
 import { Plus, X } from "lucide-react";
 import { forwardRef, useId, type ReactNode } from "react";
 import type { ListState } from "../lib/use-list";

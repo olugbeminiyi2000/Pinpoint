@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// useFreshen: when a page reads again by itself, so changes made elsewhere show without a reload.
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FRESHEN_EVERY, THREAD_EVERY, useFreshen } from "../lib/use-freshen";

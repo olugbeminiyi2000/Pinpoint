@@ -1,6 +1,3 @@
-// Who a comment is passed on to (D-108, D-155): a choice from the project's people who can see it,
-// read when the box opens. While it loads, the field's shape; when it cannot be read, why; when no
-// one else can see the project, what would change that.
 import { passTargetsSchema, type PassTarget } from "@pinpointjs/shared/inbox";
 import { Users } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -12,10 +9,8 @@ import { Skeleton } from "../ui/skeleton";
 
 export type PassTargets = { state: "loading" } | { state: "failed"; why: string } | { state: "ready"; items: PassTarget[] };
 
-// A comment's project is the part of its number before the last dash: SAMPLE-12 is SAMPLE's.
 export const projectOf = (number: string) => number.slice(0, number.lastIndexOf("-")).toLowerCase();
 
-// `number` empty: nothing is being passed on, so nothing is read.
 export function usePassTargets(number: string): PassTargets {
   const [targets, setTargets] = useState<PassTargets>({ state: "loading" });
   useEffect(() => {

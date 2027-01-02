@@ -1,7 +1,3 @@
-// Calls to the Pinpoint server, which serves this app, so every address is on the same site and
-// the session cookie goes with each call by itself. A refusal comes back as `ApiFailure` carrying
-// the server's own plain-English message; a server that cannot be reached gets one of ours. No
-// address or status number is ever shown to a person (a house rule).
 import { apiErrorSchema } from "@pinpointjs/shared/api-error";
 import type * as z from "zod/mini";
 
@@ -10,7 +6,6 @@ export class ApiFailure extends Error {
     message: string,
     readonly code: string,
     readonly status: number,
-    // Too many wrong tries (429): how many seconds until the next one, from the Retry-After header.
     readonly waitSeconds: number | null = null,
   ) {
     super(message);
@@ -42,8 +37,6 @@ async function failure(response: Response, what: string): Promise<ApiFailure> {
   }
 }
 
-// Sends a request and reads its answer with `schema`; `what` names the action for a message
-// ("Signing in did not work…") when the server's own answer cannot be read.
 export async function request<T extends z.ZodMiniType>(method: string, path: string, schema: T, what: string, body?: unknown): Promise<z.infer<T>> {
   const response = await call(method, path, body);
   if (!response.ok) throw await failure(response, what);
@@ -54,7 +47,6 @@ export async function request<T extends z.ZodMiniType>(method: string, path: str
   }
 }
 
-// A request whose answer has no body (sign-out, a role changed, someone removed).
 export async function send(method: string, path: string, what: string, body?: unknown): Promise<void> {
   const response = await call(method, path, body);
   if (!response.ok) throw await failure(response, what);
@@ -64,7 +56,6 @@ export function messageOf(error: unknown): string {
   return error instanceof ApiFailure ? error.message : UNREACHABLE;
 }
 
-// A request whose answer is plain text (a comment's brief, as Markdown).
 export async function requestText(path: string, what: string): Promise<string> {
   let response: Response;
   try {
@@ -76,9 +67,6 @@ export async function requestText(path: string, what: string): Promise<string> {
   return response.text();
 }
 
-// Sends a file's bytes with PUT to an upload address the server gave (an image added to a comment),
-// and reads the answer with `schema`. The address is the server's own, so only its path is used:
-// the page and the server are one origin.
 export async function upload<T extends z.ZodMiniType>(address: string, bytes: Blob, schema: T, what: string): Promise<z.infer<T>> {
   let response: Response;
   try {

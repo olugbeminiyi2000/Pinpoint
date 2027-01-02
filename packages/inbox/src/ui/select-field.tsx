@@ -1,5 +1,3 @@
-// A labelled choice from a short list, the browser's own select so it works the same with a
-// keyboard, a screen reader and a phone, drawn like a text box with its arrow inside it.
 import { ChevronDown } from "lucide-react";
 import { useId, type ReactNode, type SelectHTMLAttributes } from "react";
 import "./select-field.css";

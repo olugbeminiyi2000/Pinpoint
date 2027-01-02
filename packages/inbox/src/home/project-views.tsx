@@ -1,9 +1,3 @@
-// The four ways the home screen lays out the projects (D-099), chosen by how many there are, so the
-// page is never half empty and never a long scroll:
-//   none       a welcome that fills the space, like the sign-in screens: the scene and the steps
-//   1 to 3     big cards with room for where every comment stands
-//   4 to 12    a compact grid: the main facts only, the whole card a link
-//   13 or more a dense list with a search and pages
 import type { ProjectCard } from "@pinpointjs/shared/account";
 import { ArrowRight, ChevronRight, CircleCheck, Inbox, KeyRound, MessageSquareDashed, MessageSquareText, Plus, Search, SearchX, Settings2 } from "lucide-react";
 import { useState } from "react";
@@ -20,20 +14,13 @@ import { LastComment, ProjectLabels, ProjectTile, StandingBar, StandingKey } fro
 import { RecentWaiting } from "./recent-waiting";
 import { commentsPath } from "../comments/comments-address";
 
-// A project's comments, in the inbox (13.1).
 const opened = (project: ProjectCard) => appLink(commentsPath(project.key));
-// Straight to what waits on the person (D-175); the comments page picks a place that has some.
 const forYou = (project: ProjectCard) => appLink(`${commentsPath(project.key)}?for=me`);
 
-// Whether the person may manage a project, so its card offers the way to its own pages (D-103):
-// people and roles in team mode, its settings in either.
 export function mayManage(project: ProjectCard, local: boolean): boolean {
   return project.permissions.includes("settings") || (!local && (project.permissions.includes("people") || project.permissions.includes("roles")));
 }
 
-// The way into a project's own pages from its card: Manage for those who manage it, Keys for
-// everyone else on a team server (each makes keys for their own agents, D-105), none in local mode
-// for those who cannot manage.
 export function projectDoor(project: ProjectCard, local: boolean): "manage" | "keys" | null {
   if (mayManage(project, local)) return "manage";
   return !local && project.permissions.includes("view") ? "keys" : null;

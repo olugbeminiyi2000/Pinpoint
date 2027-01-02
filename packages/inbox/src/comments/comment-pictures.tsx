@@ -1,6 +1,3 @@
-// A comment's pictures (rule 4: each is read through a short-lived address the server signs): the
-// whole screen with the part the comment is about drawn over it, where it was on the screen, and
-// the close-up. Pressing a picture shows it large.
 import { fileTicketSchema, SCREEN_LEFT_OUT, type ChosenComment } from "@pinpointjs/shared/inbox";
 import { ImageOff, Maximize2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -10,8 +7,6 @@ import { Skeleton } from "../ui/skeleton";
 
 type Shown = ChosenComment["pictures"][number];
 
-// Where the chosen part sat on the screen picture, as shares of its width and height. The saved
-// box is measured from the page's top left; the picture shows the part of the page on screen.
 export function boxOnScreen(c: Pick<ChosenComment, "anchor" | "page">): { left: number; top: number; width: number; height: number } {
   const seen = c.page.viewport.visible ?? { x: 0, y: 0, width: c.page.viewport.width, height: c.page.viewport.height };
   const x = c.anchor.rect.x - c.anchor.scroll.x - seen.x;

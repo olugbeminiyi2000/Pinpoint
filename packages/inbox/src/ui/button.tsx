@@ -1,6 +1,3 @@
-// Buttons, coloured by what they do (D-093): the one main action of a screen in blue, the others
-// outlined, quiet ones plain, one that removes or deletes red (D-103). A button waiting on the
-// server shows a turning ring and its own words for the wait, and cannot be pressed twice.
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { Spinner } from "./spinner";
 import "./button.css";
@@ -11,9 +8,9 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   look?: Look;
   icon?: ReactNode;
   busy?: boolean;
-  busyText?: string; // "Signing in…": said while busy
+  busyText?: string;
   wide?: boolean;
-  iconAfter?: ReactNode; // a mark after the words, such as the arrow of a button that opens a menu
+  iconAfter?: ReactNode;
 };
 
 export function Button({ look = "secondary", icon, iconAfter, busy = false, busyText, wide = false, children, className, disabled, type = "button", ...rest }: ButtonProps) {
@@ -34,7 +31,6 @@ export function Button({ look = "secondary", icon, iconAfter, busy = false, busy
 
 type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & { look?: Look; icon?: ReactNode; iconAfter?: ReactNode; wide?: boolean };
 
-// A link that looks like a button: it goes to another page.
 export function ButtonLink({ look = "secondary", icon, iconAfter, wide = false, children, className, ...rest }: LinkProps) {
   return (
     <a {...rest} className={["button", `button-${look}`, wide ? "button-wide" : "", className ?? ""].filter(Boolean).join(" ")}>

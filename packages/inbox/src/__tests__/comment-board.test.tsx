@@ -1,8 +1,4 @@
 // @vitest-environment jsdom
-// The board (M4 step 5, D-149): the comments in four columns by where each stands, each read with
-// the page's filters and paged on its own; a card moves by dragging or by its menu, only to a
-// column an action the person may do leads to, with the same boxes as the comment's own buttons.
-// The server is a stand-in that keeps each comment's status as it is changed.
 import { cleanup, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ChosenComment, Status } from "@pinpointjs/shared/inbox";
@@ -41,12 +37,10 @@ describe("the board's columns and moves", () => {
     expect(names(movesTo(open, "waiting", held("Developer"), "Ada Lovelace"))).toEqual([]);
     expect(names(movesTo(fullComment({ status: "open", kind: "question" }), "done", held("Developer"), "Ada Lovelace"))).toEqual(["answer", "wont_do"]);
     expect(names(movesTo(fullComment({ status: "in_progress", claimed_by: { name: "Ada Lovelace" } }), "waiting", held("Developer"), "Ada Lovelace"))).toEqual(["unclaim"]);
-    // Checking a fix is for its author, or an Owner or Admin (D-182).
     expect(names(movesTo(fullComment({ status: "fixed" }), "waiting", held("Developer"), "Grace Hopper"))).toEqual(["reopen"]);
     expect(names(movesTo(fullComment({ status: "fixed" }), "done", held("Developer"), "Grace Hopper"))).toEqual(["accept"]);
     expect(names(movesTo(fullComment({ status: "fixed" }), "done", held("Developer"), "Ada Lovelace"))).toEqual([]);
     expect(names(movesTo(fullComment({ status: "fixed" }), "done", held("Admin"), "Ada Lovelace"))).toEqual(["accept"]);
-    // Already there: no move, even with an action that keeps it there (accepting an answer).
     expect(names(movesTo(fullComment({ status: "answered" }), "done", held("Developer"), "Ada Lovelace"))).toEqual([]);
     expect(names(movesTo(open, "in_progress", held("Reviewer"), "Ada Lovelace"))).toEqual([]);
   });
@@ -58,8 +52,6 @@ describe("the board's columns and moves", () => {
     expect(writeView({ ...readView(new URLSearchParams("env=demo")), layout: "board" })).toBe("?env=demo&v=board");
   });
 });
-
-// ---------- On the page ----------
 
 type Card = { number: string; status: Status; kind?: ChosenComment["kind"]; title?: string; claimed_by?: { name: string } | null };
 
@@ -113,7 +105,6 @@ const cardsIn = (name: RegExp) => within(column(name)).queryAllByRole("link").ma
 const posts = (server: ReturnType<typeof fakeServer>) => server.calls.filter((c) => c.method === "POST").map((c) => ({ path: c.path, body: c.body }));
 const columnReads = (server: ReturnType<typeof fakeServer>) => server.calls.filter((c) => c.path.startsWith("/api/projects/sample/comments?")).map((c) => new URLSearchParams(c.path.split("?")[1]));
 
-// A drag from a card to a column, as the browser sends it.
 function drag(card: HTMLElement, to: HTMLElement) {
   const data = { setData: vi.fn(), getData: vi.fn(), effectAllowed: "", dropEffect: "" };
   fireEvent.dragStart(card.closest("li")!, { dataTransfer: data });
@@ -155,7 +146,6 @@ describe("the board on the comments page (M4 step 5)", () => {
     expect(within(column(/Waiting for someone/)).getByRole("heading").textContent).toBe("Waiting for someone3");
     const statuses = columnReads(server).map((q) => q.get("status"));
     expect(statuses).toEqual(expect.arrayContaining(["open,reopened", "in_progress", "fixed,live", "accepted,answered,wont_do"]));
-    // The list is not read while the board is shown.
     const before = columnReads(server).length;
     fireEvent.click(screen.getByRole("button", { name: "List" }));
     expect(address().get("v")).toBeNull();
@@ -168,7 +158,6 @@ describe("the board on the comments page (M4 step 5)", () => {
     showAt("/inbox/projects/sample/comments?env=demo&v=board");
     await waitFor(() => expect(cardsIn(/Done/)).toEqual(["SAMPLE-6", "SAMPLE-7"]));
     const card = (number: string) => screen.getByRole("link", { name: new RegExp(number) });
-    // Open among the waiting, in progress, fixed and accepted say nothing more than their column.
     for (const number of ["SAMPLE-1", "SAMPLE-3", "SAMPLE-4", "SAMPLE-7"]) expect(card(number).querySelector(".status-tag")).toBeNull();
     expect(within(card("SAMPLE-2")).getByText("Reopened")).toBeTruthy();
     expect(within(card("SAMPLE-6")).getByText("Won't do")).toBeTruthy();
@@ -202,7 +191,6 @@ describe("the board on the comments page (M4 step 5)", () => {
     showAt("/inbox/projects/sample/comments?env=demo&v=board");
     await waitFor(() => expect(cardsIn(/Waiting for someone/)).toHaveLength(3));
     const card = within(column(/Waiting for someone/)).getAllByRole("link")[0]!;
-    // Fixed needs a claim first: the column refuses the drop and nothing is sent.
     expect(drag(card, column(/Fixed, not yet checked/))).toBe(false);
     expect(posts(server)).toEqual([]);
     expect(drag(card, column(/Being worked on/))).toBe(true);

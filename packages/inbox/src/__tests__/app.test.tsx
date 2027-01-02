@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-// The inbox app (D-093): which screen shows for each state of the server, signing in and out, and
-// going back where one was going.
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -36,7 +34,6 @@ describe("opening the inbox", () => {
   it("has the screen's own address the moment that screen appears, not a moment later", async () => {
     fakeServer({ "GET /api/auth/state": { body: { mode: "team", person: null, needs_setup: true } } });
     openAt("/inbox");
-    // Noted as soon as the heading is put on the page, before anything that runs after drawing.
     let addressWhenShown: string | null = null;
     const watcher = new MutationObserver(() => {
       if (addressWhenShown === null && document.querySelector("h1")?.textContent === "Set up Pinpoint") addressWhenShown = window.location.pathname;
@@ -114,7 +111,6 @@ describe("signing in and out", () => {
     await userEvent.type(screen.getByLabelText("Password"), "correct horse battery");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("heading", { name: "Projects" })).toBeTruthy();
-    // Sent as the server keeps emails: trimmed and in small letters.
     expect(server.calls.find((c) => c.path === "/api/auth/sign-in")?.body).toEqual({ email: "ada@example.com", password: "correct horse battery" });
     expect(window.location.pathname).toBe("/inbox");
   });
@@ -142,7 +138,6 @@ describe("signing in and out", () => {
     const trigger = await screen.findByRole("button", { name: "Ada Lovelace: account menu" });
     expect(trigger.textContent).toBe("AL");
     expect(screen.queryByText("Ada Lovelace")).toBeNull();
-    // No bar (D-106): only the round button, in its fixed corner.
     expect(screen.queryByRole("link", { name: "Pinpoint home" })).toBeNull();
     expect(trigger.closest(".account-corner")).toBeTruthy();
     await userEvent.click(trigger);
@@ -167,7 +162,6 @@ describe("signing in and out", () => {
     await userEvent.type(screen.getByLabelText("Password"), "nope nope nope");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Too many wrong tries. Wait 30 seconds, then try again.");
-    // The button can be pressed again once the answer is in.
     expect((screen.getByRole("button", { name: "Sign in" }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

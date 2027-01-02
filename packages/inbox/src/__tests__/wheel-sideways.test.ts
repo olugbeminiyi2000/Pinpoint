@@ -1,13 +1,9 @@
 // @vitest-environment jsdom
-// The board under the mouse wheel (D-168): a turn up or down slides it sideways from anywhere on
-// it, except over cards that scroll on their own; a sideways turn is the browser's; a board that
-// fits, or one already at its end, leaves the wheel to the page.
 import { afterEach, describe, expect, it } from "vitest";
 import { wheelSideways } from "../comments/use-wheel-sideways";
 
 afterEach(() => document.body.replaceChildren());
 
-// jsdom lays nothing out, so each box is given its sizes and its own scroll position.
 function box(sizes: { scrollWidth?: number; clientWidth?: number; scrollHeight?: number; clientHeight?: number }, overflowY = "visible"): HTMLElement {
   const el = document.createElement("div");
   el.style.overflowY = overflowY;

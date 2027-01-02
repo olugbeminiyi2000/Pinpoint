@@ -1,7 +1,3 @@
-// A project's keys (11.4, 11.6; M3 step 4, D-105): anyone on the project makes keys for their agents
-// and CI, sees when each was last used, and turns their own off; those with `keys` see everyone's
-// and may turn any off. A key is shown once, when made. The server says which roles a key may have,
-// so only those are offered.
 import { KEY_ENDS, KEY_MAX_DAYS, keyInputSchema, keyMadeSchema, keysSchema, type Key, type KeyMade, type Keys } from "@pinpointjs/shared/account";
 import { KeyRound, PowerOff, RefreshCw, Search, SearchX, ServerCrash } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -24,7 +20,6 @@ import { TextField } from "../ui/text-field";
 import type { AreaProps } from "./project-screen";
 import { useRead } from "./use-read";
 
-// Up to this many keys show without a search or pages.
 export const KEYS_AT_ONCE = 10;
 
 type Whose = "yours" | "everyone";
@@ -282,8 +277,6 @@ const ENDS_CHOICES = [
   { value: "day", label: "On a day I choose" },
 ];
 
-// A day as the date box writes it (YYYY-MM-DD, this computer's calendar), and back to whole days
-// from today: the key stops at this time of day on that day.
 const DAY_MS = 86_400_000;
 export function dayText(at: Date): string {
   return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")}`;
@@ -303,14 +296,12 @@ export function dayProblem(day: string, today: Date): string | null {
   return null;
 }
 
-// Where the key goes: the agent's environment, read by the CLI and the MCP server.
 export function keyLines(server: string, token: string): string {
   return `PINPOINT_SERVER=${server}\nPINPOINT_KEY=${token}`;
 }
 
 function MakeKeyDialog({ open, keys, base, onClose, onMade }: { open: boolean; keys: Keys; base: string; onClose: () => void; onMade: () => void }) {
   const [made, setMade] = useState<KeyMade | null>(null);
-  // Each opening starts afresh: the dialog drops its form when it closes, and nothing is made yet.
   const close = () => {
     onClose();
     setMade(null);
@@ -393,7 +384,6 @@ function KeyForm({ keys, base, onCancel, onMade }: { keys: Keys; base: string; o
           error={dayWrong}
           onChange={(event) => {
             setDay(event.target.value);
-            // Checked as it is chosen, once there is a whole day to check.
             setDayWrong(event.target.value ? dayProblem(event.target.value, new Date()) : null);
           }}
         />
@@ -411,7 +401,6 @@ function KeyForm({ keys, base, onCancel, onMade }: { keys: Keys; base: string; o
 }
 
 function TurnOffDialog({ asked, base, onClose, onDone }: { asked: Key | null; base: string; onClose: () => void; onDone: () => void }) {
-  // The last key asked about, so the words stay while the box closes.
   const [key, setKey] = useState(asked);
   if (asked && asked !== key) setKey(asked);
   const [busy, setBusy] = useState(false);

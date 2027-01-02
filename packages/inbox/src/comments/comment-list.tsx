@@ -1,6 +1,3 @@
-// The middle of the comments page (13.1): the search line, then the comments found, newest first or
-// best match first while searching (D-151), in pages. Each line is a real link to its own address,
-// so it opens in a new tab too; pressing it shows the comment beside the list.
 import type { CommentLine, CommentLines } from "@pinpointjs/shared/inbox";
 import { CircleCheck, Columns3, Inbox, List, RefreshCw, SearchX, ServerCrash, Search, X } from "lucide-react";
 import { forwardRef, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
@@ -29,8 +26,8 @@ type ListProps = {
   onRows: (rows: Rows) => void;
   onClear: () => void;
   onLayout: (layout: Layout) => void;
-  board: ReactNode; // drawn in place of the lines when the board is chosen
-  me: string; // the signed-in person's name, said with "Me" (D-172)
+  board: ReactNode;
+  me: string;
 };
 
 export const CommentList = forwardRef<HTMLInputElement, ListProps>(function CommentList({ projectKey, view, lines, total, onSearch, onChoose, onPages, onRows, onClear, onLayout, board, me }, searchRef) {
@@ -109,7 +106,6 @@ export const CommentList = forwardRef<HTMLInputElement, ListProps>(function Comm
   );
 });
 
-// The list or the board: one switch, its choice in the address (D-149).
 const LAYOUT_CHOICES: { value: Layout; label: string; icon: ReactNode }[] = [
   { value: "list", label: "List", icon: <List size={16} aria-hidden="true" /> },
   { value: "board", label: "Board", icon: <Columns3 size={16} aria-hidden="true" /> },
@@ -128,21 +124,15 @@ function LayoutSwitch({ layout, onLayout }: { layout: Layout; onLayout: (layout:
   );
 }
 
-// The search line: words and typed filters, sent after a short pause in typing (13.2).
 const SearchLine = forwardRef<HTMLInputElement, { q: string; refused: string | null; onSearch: (q: string) => void }>(function SearchLine({ q, refused, onSearch }, ref) {
   const [draft, setDraft] = useState(q);
   const sent = useRef(q);
-  // A change of the address from elsewhere (Back, a link, Clear) shows in the box.
   useEffect(() => {
     if (q !== sent.current) {
       sent.current = q;
       setDraft(q);
     }
   }, [q]);
-  // The pause counts from the last key only: the page draws again as its reads come in, each time
-  // with a new onSearch, and that must not start the pause again (it held a search back by most of
-  // a second while the page loaded, D-184). The newest onSearch is the one called, so the search
-  // keeps whatever else changed meanwhile, such as a comment chosen.
   const latest = useRef(onSearch);
   useEffect(() => {
     latest.current = onSearch;
@@ -155,10 +145,6 @@ const SearchLine = forwardRef<HTMLInputElement, { q: string; refused: string | n
     }, SEARCH_PAUSE);
     return () => clearTimeout(timer);
   }, [draft]);
-  // The help under the box shows while the box has focus. A press elsewhere takes the focus away,
-  // and hiding the help then would move the page up under the pointer before the press is let go,
-  // so the press would miss what it was on (D-184). Left by a press, the help stays until the
-  // press is over and its click has landed; left by the keyboard, it goes at once.
   const pressed = useRef(false);
   const [held, setHeld] = useState(false);
   useEffect(() => {

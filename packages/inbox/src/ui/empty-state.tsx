@@ -1,4 +1,3 @@
-// An empty or failed card says what it is, why it is empty, and what fills it (a house rule): never a lone grey sentence.
 import type { ReactNode } from "react";
 import "./empty-state.css";
 

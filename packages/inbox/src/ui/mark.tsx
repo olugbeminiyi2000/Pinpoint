@@ -1,5 +1,3 @@
-// Pinpoint's mark, the same drawing as the widget's button (packages/widget/src/ui/icons.tsx): a
-// pointer pressing in, with the marks of a click.
 import "./mark.css";
 
 export function PinpointMark({ size = 24 }: { size?: number }) {
@@ -13,7 +11,6 @@ export function PinpointMark({ size = 24 }: { size?: number }) {
   );
 }
 
-// The mark in its blue tile, with the name beside it.
 export function Brand({ size = "normal" }: { size?: "normal" | "large" }) {
   return (
     <span className={`brand brand-${size}`}>

@@ -1,9 +1,3 @@
-// A project's settings (11.6, D-103): its name, the addresses its app runs at and its shared
-// folders, changed by those with `settings`; its limits (9.5, D-119); the code that puts Pinpoint in
-// its app, again; and, for an Owner only, deleting it, with its key typed to be sure.
-// A list of the parts stands beside the card shown, so every part is known at once; pressing one
-// shows its card in place of the other (D-121, D-122). Deleting is a quiet button at the foot of
-// General.
 import { ADDRESSES_MAX, FOLDERS_MAX, appAddressSchema, projectNameSchema, projectSettingsOutSchema, sharedFolderSchema, type ProjectSettingsOut } from "@pinpointjs/shared/account";
 import { Check, FileCode2, FileCog, Gauge, RefreshCw, Save, ServerCrash, SlidersHorizontal, SquareTerminal, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
@@ -28,7 +22,6 @@ import { useRead } from "./use-read";
 
 const nameOnly = z.object({ name: projectNameSchema });
 
-// The parts of Settings, by their headings' ids, in page order.
 const PARTS = [
   { id: "settings-title", label: "General", icon: <SlidersHorizontal size={16} aria-hidden="true" /> },
   { id: "limits-title", label: "Limits", icon: <Gauge size={16} aria-hidden="true" /> },
@@ -38,11 +31,9 @@ type PartId = (typeof PARTS)[number]["id"];
 
 export function SettingsTab({ projectKey, owner, onRenamed }: AreaProps & { onRenamed: (name: string) => void }) {
   const path = `/api/projects/${encodeURIComponent(projectKey)}/settings`;
-  // While someone is changing the form, it is not read again underneath them.
   const [editingSettings, setEditingSettings] = useState(false);
   const [editingLimits, setEditingLimits] = useState(false);
   const { read, load, set } = useRead(path, projectSettingsOutSchema, "Reading the settings", !editingSettings && !editingLimits);
-  // Said for a moment after saving; kept here, as the form starts afresh from what was saved.
   const [saved, setSaved] = useState(false);
   const [limitsSaved, setLimitsSaved] = useState(false);
   const [part, setPart] = useState<PartId>(PARTS[0].id);
@@ -87,7 +78,6 @@ export function SettingsTab({ projectKey, owner, onRenamed }: AreaProps & { onRe
   }
 
   const settings = read.data;
-  // Every part stays made while another is shown, so half-done changes are still there on return.
   const shows = (id: PartId) => ({ id: `${id}-part`, role: "tabpanel", "aria-labelledby": `${id}-tab`, hidden: part !== id });
   return (
     <div className="settings-layout">
@@ -135,8 +125,6 @@ export function SettingsTab({ projectKey, owner, onRenamed }: AreaProps & { onRe
   );
 }
 
-// The list of parts (D-122): pressing one shows its card in place of the one shown, without moving
-// the page. A list of tabs standing on end: Up and Down (or Home and End) move along it.
 function PartList({ current, onChoose }: { current: PartId; onChoose: (id: PartId) => void }) {
   const tabs = useRef<Record<string, HTMLButtonElement | null>>({});
   const step = (event: KeyboardEvent<HTMLButtonElement>, at: number) => {
@@ -290,8 +278,6 @@ function DeleteProject({ settings }: { settings: ProjectSettingsOut }) {
 
   const remove = async (event: FormEvent) => {
     event.preventDefault();
-    // The window is drawn elsewhere on the page, but React passes its sending up to the settings
-    // form around this button: stop it there, or deleting would also save the settings.
     event.stopPropagation();
     if (!sure) return;
     setBusy(true);

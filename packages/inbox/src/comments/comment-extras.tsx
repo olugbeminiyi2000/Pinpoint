@@ -1,7 +1,3 @@
-// Links and small images added to a comment after it was made (D-108, D-156): a Figma frame, a
-// document, a ticket, a mock-up. Each says who added it and when. Anyone who may reply adds them,
-// up to the project's most; a link is only ever a link (opened in a new tab, never previewed), an
-// image is shrunk in the browser first and seen through a short-lived address, as pictures are.
 import { chosenCommentSchema, fileTicketSchema, uploadAddressSchema, type ChosenComment, type Extra } from "@pinpointjs/shared/inbox";
 import { ExternalLink, ImagePlus, Link2, Maximize2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -18,7 +14,6 @@ import { TextField } from "../ui/text-field";
 
 const ACCEPTED = "image/png,image/jpeg,image/webp,image/gif";
 
-// How a link reads and is checked as typed, shared with the widget (D-169).
 export { addressWrong, linkText };
 
 export function CommentExtras({ comment, mayAdd, most, onChanged }: { comment: ChosenComment; mayAdd: boolean; most: number; onChanged: (comment: ChosenComment) => void }) {
@@ -29,7 +24,6 @@ export function CommentExtras({ comment, mayAdd, most, onChanged }: { comment: C
   const count = comment.extras.length;
   const room = mayAdd && count < most;
 
-  // Another comment starts with nothing said.
   useEffect(() => setFailed(null), [comment.number]);
 
   if (count === 0 && !room) return null;
@@ -48,7 +42,6 @@ export function CommentExtras({ comment, mayAdd, most, onChanged }: { comment: C
     }
   };
 
-  // Links as a list of small cards, images as a row of thumbnails (D-178): each kind at a glance.
   const links = comment.extras.filter((x) => x.kind === "link");
   const images = comment.extras.filter((x) => x.kind === "image");
   return (
@@ -124,7 +117,6 @@ export function CommentExtras({ comment, mayAdd, most, onChanged }: { comment: C
   );
 }
 
-// Who added it and when, under a link and on an image's hint.
 const addedBy = (extra: Extra) => `${extra.by?.name ?? "Someone"}, ${timeAgo(extra.at)}`;
 
 const siteOf = (address: string): string => {
@@ -166,7 +158,6 @@ function ImageExtra({ extra }: { extra: Extra }) {
     };
   }, [extra.id]);
   const ratio = extra.width && extra.height ? `${extra.width} / ${extra.height}` : "4 / 3";
-  // Square in the row of thumbnails, its own shape when large.
   const drawn = (thumb: boolean) => (
     <span className="picture-frame" style={thumb ? undefined : { aspectRatio: ratio }}>
       {url && url !== "failed" ? <img src={url} alt={`An image ${extra.by?.name ?? "someone"} added`} width={extra.width ?? undefined} height={extra.height ?? undefined} /> : <Skeleton width="100%" height="100%" />}

@@ -1,8 +1,3 @@
-// A project's comments in the inbox (13.1, M4 step 3): filters on the left, the list in the middle,
-// the chosen comment on the right. Everything shown is in the address (comments-address.ts). It
-// works from the keyboard as in Linear (D-149), stays fresh without a reload (D-104), and fits the
-// screen: three columns on a wide one, the filters in a box of their own on a middle one, and the
-// list and the comment one at a time on a phone.
 import { projectAccessSchema, type ProjectAccess } from "@pinpointjs/shared/account";
 import { commentCountsSchema, commentLinesSchema, ENVIRONMENTS } from "@pinpointjs/shared/inbox";
 import { ArrowLeft, FolderX, Inbox, Keyboard, Lock, MessageSquarePlus, RefreshCw, ServerCrash, SlidersHorizontal } from "lucide-react";
@@ -28,8 +23,6 @@ import "./comments.css";
 
 const HOME = { to: "/", label: "Projects" };
 
-// Wide enough for the list and the comment side by side: there, moving through the list shows
-// each comment as it is reached.
 export const SIDE_BY_SIDE = "(min-width: 960px)";
 
 export function CommentsScreen({ projectKey, me }: { projectKey: string; me: string }) {
@@ -73,8 +66,6 @@ function CommentsArea({ access, me }: { access: ProjectAccess; me: string }) {
   const key = project.key;
   const search = useSearch();
   const view = useMemo(() => readView(search), [search.toString()]);
-  // "Today" and "the last 7 days" count from when they were chosen, so the address stays the same
-  // while the page is open and every read of it asks the same thing.
   const now = useMemo(() => new Date(), [view.when]);
   const base = `/api/projects/${encodeURIComponent(key)}/comments`;
 
@@ -82,22 +73,16 @@ function CommentsArea({ access, me }: { access: ProjectAccess; me: string }) {
   const change = useCallback((partial: Partial<CommentsView>) => go(withFilters(view, partial)), [go, view]);
 
   const counts = useLiveRead(`${base}/counts?${filterQuery(view, now).toString()}`, commentCountsSchema, "Counting the comments");
-  // The whole project's counts, with no filter: where it has comments at all, and whether it has any.
   const whole = useLiveRead(`${base}/counts`, commentCountsSchema, "Counting the comments");
   const places = ENVIRONMENTS.filter((env) => whole.data?.environment.some((c) => c.value === env && c.count > 0));
-  // What waits on the person in the whole project (D-175), and where: For you goes to a place that has some.
   const forYou = useLiveRead(`${base}/counts?for_me=true`, commentCountsSchema, "Counting what waits on you");
   const forYouCount = forYou.data?.total ?? null;
   const forYouPlace = (view.env && forYou.data?.environment.some((c) => c.value === view.env && c.count > 0) ? view.env : null) ?? ENVIRONMENTS.find((env) => forYou.data?.environment.some((c) => c.value === env && c.count > 0)) ?? view.env;
-  // Until a place is chosen, the first with comments, local first (design.md 15); for For you, the
-  // first with something waiting on the person (D-175).
   const first = view.forMe ? (forYou.data ? (forYouPlace ?? places[0] ?? "local") : null) : whole.data ? (places[0] ?? "local") : null;
   useLayoutEffect(() => {
     if (view.env === null && first !== null) go({ ...view, env: first }, { replace: true });
   }, [view, first, go]);
-  // The board reads its own columns; the list's read waits until the list is shown.
   const lines = useLiveRead(view.env === null || view.layout === "board" ? null : `${base}?${listQuery(view, now)}`, commentLinesSchema, "Reading the comments");
-  // Goes up by one whenever a comment is changed on this page: every part showing comments reads again.
   const [fresh, setFresh] = useState(0);
   const changed = () => {
     setFresh((n) => n + 1);
@@ -224,14 +209,10 @@ function CommentsArea({ access, me }: { access: ProjectAccess; me: string }) {
   );
 }
 
-// The page's keys (D-149): J or Down and K or Up move through the list, Enter opens the comment,
-// Esc goes back, / goes to the search, ? lists the keys. Never while typing in a box, nor while a
-// box over the page is open. Side by side, moving shows each comment as it is reached; on a narrow
-// screen it only moves, and Enter opens.
 function useListKeys({ frame, searchBox, items, chosen, choose, closeChosen, openKeys, openChosen, blocked }: {
   frame: RefObject<HTMLDivElement | null>;
   searchBox: RefObject<HTMLInputElement | null>;
-  items: () => string[]; // asked at each key press: on the board, read from the page as it is then
+  items: () => string[];
   chosen: string | null;
   choose: (number: string, how: "press" | "move") => void;
   closeChosen: () => void;
@@ -299,8 +280,6 @@ function useListKeys({ frame, searchBox, items, chosen, choose, closeChosen, ope
   }, [frame, searchBox]);
 }
 
-// The board's cards in the order they are read, column after column, leaving out a column a
-// narrow screen does not show.
 function boardCards(frame: HTMLElement | null): string[] {
   if (!frame) return [];
   return [...frame.querySelectorAll<HTMLElement>(".board-column")]

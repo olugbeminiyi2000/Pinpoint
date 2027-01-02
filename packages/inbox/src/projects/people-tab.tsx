@@ -1,7 +1,3 @@
-// A project's people (11.3, 11.6; D-103): who is on it and their role, the invites still waiting,
-// and, within the four limits, inviting someone, changing a role (saved as it is chosen) and
-// removing someone, or signing them out of the widget on the app's pages (step 5). The server says
-// what this person may do to whom, so only that is offered.
 import { inviteMadeSchema, peopleSchema, widgetSignOutSchema, type InviteMade, type Member, type People } from "@pinpointjs/shared/account";
 import { Link2, LogOut, MailPlus, RefreshCw, Search, SearchX, ServerCrash, Trash2, UserMinus, UserPlus } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -21,7 +17,6 @@ import { Spinner } from "../ui/spinner";
 import type { AreaProps } from "./project-screen";
 import { useRead } from "./use-read";
 
-// Up to this many people show without a search or pages.
 export const PEOPLE_AT_ONCE = 10;
 const DEFAULT_INVITE_ROLE = "Developer";
 
@@ -74,8 +69,6 @@ export function PeopleTab({ projectKey, projectName }: AreaProps) {
             </Hint>
           )}
         </div>
-        {/* An Owner is above every project (11.6): listed only if added (as the Admin of a project
-            they added in the inbox, say), and able to do everything either way (D-111). */}
         <p className="soft panel-intro">The server's Owners can do everything on every project, even when they are not listed here.</p>
         <MemberTable people={people} base={base} onChanged={changed} onProblem={setProblem} onRemove={setRemoving} onSignOut={setSigningOut} />
       </section>
@@ -186,7 +179,6 @@ function MemberTable({ people, base, onChanged, onProblem, onRemove, onSignOut }
 function MemberRow({ member, people, base, onChanged, onProblem, onRemove, onSignOut }: RowProps & ActionProps & { member: Member }) {
   const [saving, setSaving] = useState(false);
   const path = `${base}/people/${encodeURIComponent(member.id)}`;
-  // The roles to choose from: those this person may give, and the role held now even if not.
   const choices = people.roles.filter((role) => role.givable || role.name === member.role).map((role) => ({ value: role.name, label: role.name, disabled: !role.givable }));
 
   const choose = async (role: string) => {
@@ -375,7 +367,6 @@ function InviteDialog({ open, people, base, onClose, onMade }: { open: boolean; 
 }
 
 function RemoveDialog({ member: asked, projectName, base, onClose, onRemoved }: { member: Member | null; projectName: string; base: string; onClose: () => void; onRemoved: () => void }) {
-  // The last person asked about, so the words stay while the box closes.
   const [member, setMember] = useState(asked);
   if (asked && asked !== member) setMember(asked);
   const [busy, setBusy] = useState(false);
@@ -413,8 +404,6 @@ function RemoveDialog({ member: asked, projectName, base, onClose, onRemoved }: 
   );
 }
 
-// Signing someone out of the widget on every page of the app at once: for a lost or shared
-// computer. They stay on the project and sign in again from the Pinpoint button when they wish.
 function SignOutDialog({ member: asked, projectName, base, onClose }: { member: Member | null; projectName: string; base: string; onClose: () => void }) {
   const [member, setMember] = useState(asked);
   if (asked && asked !== member) setMember(asked);

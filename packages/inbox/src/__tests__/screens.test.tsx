@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-// The inbox's screens on their own (D-093): forms checked with the server's words, the password's
-// show and hide, a used reset link, and the home screen while loading, empty and failed.
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -42,14 +40,12 @@ describe("too many wrong tries", () => {
       const shown = () => alert.querySelector(".failure-wait")?.textContent;
       expect(shown()).toBe("3 seconds");
       expect(screen.getByRole("button", { name: "Sign in" }).hasAttribute("disabled")).toBe(true);
-      // A screen reader hears the wait once; the number it reads does not change.
       expect(alert.querySelector(".visually-hidden")?.textContent).toBe("3 seconds");
       await act(() => vi.advanceTimersByTimeAsync(1000));
       expect(shown()).toBe("2 seconds");
       await act(() => vi.advanceTimersByTimeAsync(1000));
       expect(shown()).toBe("1 second");
       expect(alert.querySelector(".visually-hidden")?.textContent).toBe("3 seconds");
-      // Enter while waiting sends nothing: the switched-off button stops the form being sent.
       await user.type(screen.getByLabelText("Password", { selector: "input" }), "{Enter}");
       expect(server.calls.filter((c) => c.path === "/api/auth/sign-in")).toHaveLength(1);
       await act(() => vi.advanceTimersByTimeAsync(1100));
@@ -76,7 +72,6 @@ describe("the sign-in form", () => {
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(screen.getByText("Write your email address.")).toBeTruthy();
     expect(screen.getByText("Write your password.")).toBeTruthy();
-    // The keyboard is taken to the first thing to fix.
     expect(document.activeElement).toBe(screen.getByLabelText("Email"));
     expect(screen.getByLabelText("Email").getAttribute("aria-invalid")).toBe("true");
     expect(server.calls).toHaveLength(0);
@@ -87,7 +82,7 @@ describe("the sign-in form", () => {
     show(<SignInScreen onSignedIn={() => {}} />);
     const email = screen.getByLabelText("Email");
     await userEvent.type(email, "ada@");
-    expect(screen.queryByText(/like ada@example.com/)).toBeNull(); // not while first typing
+    expect(screen.queryByText(/like ada@example.com/)).toBeNull();
     await userEvent.tab();
     expect(screen.getByText("Write an email address, like ada@example.com.")).toBeTruthy();
     await userEvent.type(email, "example.com");
@@ -188,7 +183,6 @@ describe("the home screen", () => {
     fakeServer({ "GET /api/projects": { body: { sole_owner: false, items: [] } } });
     show(<HomeScreen local={false} owner />);
     expect(await screen.findByRole("heading", { name: "No projects yet" })).toBeTruthy();
-    // The welcome fills the space with the steps that get a project going.
     expect(screen.getAllByRole("listitem").map((item) => item.querySelector("b")?.textContent)).toEqual([
       "Add the project to this server",
       "Put Pinpoint's loader in the app",
@@ -238,27 +232,21 @@ describe("the home screen's layouts (D-099): the fewer projects, the bigger each
     expect([...card.querySelectorAll(".standing-key li")].map((item) => item.textContent)).toEqual(["5 waiting", "2 being worked on", "1 fixed", "0 done"]);
     expect(card.textContent).toContain("8 comments");
     expect(screen.getAllByRole("link", { name: "Open comments" }).map((link) => link.getAttribute("href"))).toEqual(["/inbox/projects/sample/comments", "/inbox/projects/shop/comments"]);
-    // The room a big card has shows the newest comments waiting, each opening its saved page; a title
-    // when there is one, else the comment's words.
     const newest = await within(card).findAllByRole("link", { name: /on (Sales chart|Bar)/ });
     expect(newest.map((link) => link.getAttribute("href"))).toEqual(["/inbox/projects/sample/comments?c=SAMPLE-14", "/inbox/projects/sample/comments?c=SAMPLE-13"]);
     expect(newest.map((link) => link.querySelector(".recent-text")?.textContent)).toEqual(["Total is wrong after a refund", "Make this bar our blue."]);
-    // Kept fresh like the rest of the page (D-181): coming back to the window reads them again.
     const newestReads = () => server.calls.filter((call) => call.path.startsWith("/api/projects/sample/comments?status=open")).length;
     const before = newestReads();
     const shown = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
     act(() => {
       window.dispatchEvent(new Event("focus"));
     });
-    // A long wait: on a busy computer the read can come after waitFor's usual second.
     await waitFor(() => expect(newestReads()).toBe(before + 1), { timeout: 10_000 });
     shown.mockRestore();
-    // A project with no comments says so, rather than a bar of zeros, and asks the server nothing.
     const empty = screen.getByRole("heading", { name: "Corner Shop" }).closest("li")!;
     expect(empty.textContent).toContain("No comments yet");
     expect(empty.querySelector(".standing-key")).toBeNull();
     expect(server.calls.some((call) => call.path.startsWith("/api/projects/shop/comments"))).toBe(false);
-    // Each card opens its app with Pinpoint on, in a new tab (D-111).
     const app = within(card).getByRole("link", { name: "Open Fernleaf Goods with Pinpoint on" });
     expect(app.getAttribute("href")).toBe("http://localhost:3461/?pp=1");
     expect(app.getAttribute("target")).toBe("_blank");
@@ -270,7 +258,6 @@ describe("the home screen's layouts (D-099): the fewer projects, the bigger each
     fakeServer({ "GET /api/projects": { body: { sole_owner: false, items } } });
     const big = show(<HomeScreen local={false} owner />);
     const card = (await screen.findByRole("heading", { name: "Fernleaf Goods" })).closest("li")!;
-    // Said once: in its banner, not again beside the name.
     expect(card.querySelector(".for-you-tag")).toBeNull();
     const link = within(card).getByRole("link", { name: /2 comments wait on you/ });
     expect(link.getAttribute("href")).toBe("/inbox/projects/sample/comments?for=me");
@@ -278,7 +265,6 @@ describe("the home screen's layouts (D-099): the fewer projects, the bigger each
     expect(other.querySelector(".for-you-tag")).toBeNull();
     expect(within(other).queryByRole("link", { name: /wait on you/ })).toBeNull();
     big.unmount();
-    // A compact card says the count too.
     fakeServer({ "GET /api/projects": { body: { sole_owner: false, items: [...items, ...many(3)] } } });
     show(<HomeScreen local={false} owner />);
     const compact = (await screen.findAllByRole("link", { name: /: open comments$/ }))[0]!;
@@ -306,7 +292,6 @@ describe("the home screen's layouts (D-099): the fewer projects, the bigger each
     expect(links).toHaveLength(6);
     expect(links[0]!.getAttribute("href")).toBe("/inbox/projects/app01/comments");
     expect(links[0]!.className).toBe("compact-card");
-    // The app's icon sits beside Manage, outside the card's own link.
     const app = screen.getByRole("link", { name: "Open App 01 with Pinpoint on" });
     expect(app.getAttribute("href")).toBe("http://localhost:3461/?pp=1");
     expect(app.closest(".compact-card")).toBeNull();
@@ -326,7 +311,6 @@ describe("the home screen's layouts (D-099): the fewer projects, the bigger each
     expect(names()[0]).toBe("App 11");
     await userEvent.selectOptions(screen.getByLabelText("Rows a page"), "50");
     expect(names()).toHaveLength(25);
-    // The search covers every project, not only the page shown, and goes back to page 1.
     await userEvent.selectOptions(screen.getByLabelText("Rows a page"), "10");
     await userEvent.type(screen.getByRole("searchbox", { name: "Find a project" }), "app2");
     expect(names()).toEqual(["App 20", "App 21", "App 22", "App 23", "App 24", "App 25"]);

@@ -1,7 +1,4 @@
 // @vitest-environment jsdom
-// The inbox's comments page (13.1, M4 step 3, D-152): filters, list and the chosen comment, all in
-// the address; searching; pages; the keys; every state; staying fresh. The server is a stand-in
-// that answers each read from the filters it was sent, as the real one does.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -50,7 +47,6 @@ const full = (l: Line) =>
     thread: [fullComment().thread[0]!, { type: "reply", by: { name: "Ada Lovelace" }, text: "Seen it too.", from_status: null, to_status: null, commit: null, to: null, at: AT }],
   });
 
-// A stand-in for the list, the counts and each comment, answering from what it was sent.
 function commentsServer(all: Line[], { routes = {}, pageSize }: { routes?: Record<string, Reply>; pageSize?: number } = {}) {
   const matching = (query: URLSearchParams, except?: string) =>
     all.filter(
@@ -153,7 +149,7 @@ describe("For you: what waits on the person (D-175)", () => {
     showAt("/inbox/projects/sample/comments");
     const button = await screen.findByRole("button", { name: /^For you/ });
     await waitFor(() => expect(within(button).getByLabelText("2 waiting on you").textContent).toBe("2"));
-    expect(address().get("env")).toBe("local"); // the computer's own first, where nothing waits on you
+    expect(address().get("env")).toBe("local");
     expect(button.getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(button);
     await waitFor(() => expect(address().get("for")).toBe("me"));
@@ -162,7 +158,6 @@ describe("For you: what waits on the person (D-175)", () => {
     expect(lines()).toHaveLength(2);
     expect(reads(server, "list").at(-1)!.get("for_me")).toBe("true");
     expect(screen.getByRole("button", { name: /^For you/ }).getAttribute("aria-pressed")).toBe("true");
-    // The same choice in the filters, ticked, with its count.
     const part = screen.getByRole("group", { name: "For you" });
     expect((within(part).getByRole("checkbox", { name: /Waiting on you/ }) as HTMLInputElement).checked).toBe(true);
     expect(within(part).getByRole("checkbox", { name: /Waiting on you/ }).closest("label")!.textContent).toContain("2");
@@ -191,7 +186,7 @@ describe("the comments page", () => {
   it("says Me before the signed-in person's name in a line, and only theirs (D-172)", async () => {
     commentsServer([line(2, { title: "Mine", author: { name: "Ada Lovelace" } }), line(1, { title: "Theirs" })]);
     showAt("/inbox/projects/sample/comments");
-    await screen.findByText("Mine", {}, { timeout: 5000 }); // the file's first page: a cold start
+    await screen.findByText("Mine", {}, { timeout: 5000 });
     expect(lines().map((l) => l.querySelector(".me-tag") !== null)).toEqual([true, false]);
     expect(lines()[0]!.textContent).toContain("MeAda Lovelace");
     expect(lines()[1]!.textContent).toContain("Grace Hopper");
@@ -201,17 +196,13 @@ describe("the comments page", () => {
     const server = commentsServer([line(3, { title: "Turnover chart is wrong", status: "fixed", claimed_by: { name: "Ada Lovelace" } }), line(2, { status: "in_progress", claimed_by: { name: "Grace Hopper" } }), line(1, { environment: "production" })]);
     showAt("/inbox/projects/sample/comments");
     await screen.findByText("Turnover chart is wrong");
-    expect(address().get("env")).toBe("demo"); // no local comments: demo is the first with some
+    expect(address().get("env")).toBe("demo");
     expect(lines().map((l) => l.textContent)).toEqual([expect.stringContaining("SAMPLE-3"), expect.stringContaining("Comment 2 text")]);
-    // With no title, the first line of its text; never the second.
     expect(screen.queryByText(/second line/)).toBeNull();
     expect(screen.getByLabelText("Being worked on by Grace Hopper")).toBeTruthy();
-    // Fixed: who worked on it, no longer "being worked on".
-    // Ada is the one signed in: her mark reads "Me" (D-172).
     expect(screen.getByLabelText("Worked on by you").textContent).toBe("Me");
     expect(within(screen.getByRole("list", { name: "Comments" })).getByText("In progress")).toBeTruthy();
     expect(screen.getByLabelText("2 comments")).toBeTruthy();
-    // Each line is a real link to its own address, so it opens in a new tab too.
     expect(lines()[0]!.getAttribute("href")).toBe("/inbox/projects/sample/comments?env=demo&c=SAMPLE-3");
     expect(reads(server, "list").at(-1)!.get("environment")).toBe("demo");
   });
@@ -226,7 +217,6 @@ describe("the comments page", () => {
     expect(address().get("status")).toBe("fixed");
     expect(reads(server, "list").at(-1)!.get("status")).toBe("fixed");
     expect(reads(server, "counts").at(-1)!.get("status")).toBe("fixed");
-    // A choice nothing would give is not offered; one already chosen stays, to be taken away.
     expect(within(screen.getByRole("group", { name: "Kind" })).queryByRole("checkbox", { name: /Bug/ })).toBeNull();
     fireEvent.click(within(screen.getByRole("group", { name: "Kind" })).getByRole("checkbox", { name: /Change/ }));
     await waitFor(() => expect(address().get("kind")).toBe("change"));
@@ -234,7 +224,6 @@ describe("the comments page", () => {
     await waitFor(() => expect(lines()).toHaveLength(3));
     expect(address().get("status")).toBeNull();
     expect(address().get("kind")).toBeNull();
-    // Nothing matching says so, with a way back.
     fireEvent.change(screen.getByRole("searchbox", { name: "Search the comments" }), { target: { value: "zzz" } });
     await screen.findByRole("heading", { name: "Nothing matches" });
     fireEvent.click(screen.getByRole("button", { name: "Clear the search and filters" }));
@@ -282,7 +271,6 @@ describe("the comments page", () => {
     const since = reads(server, "list").at(-1)!.get("since")!;
     expect(Date.now() - Date.parse(since)).toBeGreaterThan(7 * 86_400_000 - 60_000);
     const box = screen.getByRole("searchbox", { name: "A file or folder of the code" });
-    // The box says what it is for.
     expect(document.getElementById(box.getAttribute("aria-describedby")!)!.textContent).toMatch(/^Shows the comments on parts of the page that a file or folder of your app's code draws, such as src\/checkout\./);
     fireEvent.change(box, { target: { value: "src/par" } });
     fireEvent.change(box, { target: { value: "src/parts" } });
@@ -301,7 +289,6 @@ describe("the comments page", () => {
     const box = screen.getByRole("searchbox", { name: "Search the comments" });
     await user.type(box, "turnover");
     await waitFor(() => expect(address().get("q")).toBe("turnover"));
-    // One read for the whole word, not one for each letter.
     expect(reads(server, "list").filter((q) => q.get("q") !== null).map((q) => q.get("q"))).toEqual(["turnover"]);
     await waitFor(() => expect(lines()).toHaveLength(1));
     expect(screen.getByText(/best match first/)).toBeTruthy();
@@ -324,11 +311,9 @@ describe("the comments page", () => {
       );
       const { rerender } = render(list((q) => sent.push(`first ${q}`)));
       fireEvent.change(screen.getByRole("searchbox", { name: "Search the comments" }), { target: { value: "turnover" } });
-      // The page draws again before the pause is over, as it does when its reads come in.
       act(() => vi.advanceTimersByTime(SEARCH_PAUSE / 2));
       rerender(list((q) => sent.push(`second ${q}`)));
       act(() => vi.advanceTimersByTime(SEARCH_PAUSE / 2));
-      // Sent at the pause after the key, through the newest page, and only once.
       expect(sent).toEqual(["second turnover"]);
       rerender(list((q) => sent.push(`third ${q}`)));
       act(() => vi.advanceTimersByTime(SEARCH_PAUSE * 5));
@@ -344,11 +329,9 @@ describe("the comments page", () => {
     const row = await screen.findByText("Turnover chart");
     const box = screen.getByRole("searchbox", { name: "Search the comments" });
     const searchLine = box.closest(".search-line")!;
-    // Left by the keyboard: the help goes with the focus.
     act(() => box.focus());
     act(() => box.blur());
     expect(searchLine.classList.contains("search-held")).toBe(false);
-    // Left by a press on a comment: held while the press lasts, gone once it is let go.
     act(() => box.focus());
     fireEvent.pointerDown(row);
     act(() => box.blur());
@@ -369,7 +352,6 @@ describe("the comments page", () => {
     const reply = within(chosen).getByText("Seen it too.").closest("li")!;
     expect([reply.className.includes("message"), within(reply).getByText("Ada Lovelace") !== null]).toEqual([true, true]);
     expect(lines()[0]!.getAttribute("aria-current")).toBe("true");
-    // Filtered away from the list, it stays open.
     fireEvent.click(within(screen.getByRole("group", { name: "Status" })).getByRole("checkbox", { name: /Fixed/ }));
     await waitFor(() => expect(lines()).toHaveLength(1));
     expect(screen.getByRole("article", { name: "Turnover chart" })).toBeTruthy();
@@ -388,7 +370,6 @@ describe("the comments page", () => {
     commentsServer([line(3, { title: "Third" }), line(2, { title: "Second" }), line(1, { title: "First" })]);
     showAt("/inbox/projects/sample/comments?env=demo");
     await screen.findByText("Third");
-    // The page's keys are listened for once it has drawn: pressed until the first press lands.
     await waitFor(() => {
       fireEvent.keyDown(document.body, { key: "j" });
       expect(document.activeElement).toBe(lines()[0]);
@@ -397,17 +378,15 @@ describe("the comments page", () => {
     fireEvent.keyDown(document.activeElement!, { key: "j" });
     await waitFor(() => expect(address().get("c")).toBe("SAMPLE-2"));
     fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
-    fireEvent.keyDown(document.activeElement!, { key: "j" }); // the last stays the last
+    fireEvent.keyDown(document.activeElement!, { key: "j" });
     await waitFor(() => expect(address().get("c")).toBe("SAMPLE-1"));
     fireEvent.keyDown(document.activeElement!, { key: "k" });
     await waitFor(() => expect(address().get("c")).toBe("SAMPLE-2"));
     expect(await screen.findByRole("article", { name: "Second" })).toBeTruthy();
-    // Moving replaces the address: Back leaves the page's earlier view, not each step.
     fireEvent.keyDown(document.activeElement!, { key: "Enter" });
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Second" })));
     fireEvent.keyDown(document.body, { key: "/" });
     expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "Search the comments" }));
-    // Typing in a box is never taken for a key.
     fireEvent.keyDown(document.activeElement!, { key: "j" });
     expect(address().get("c")).toBe("SAMPLE-2");
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
@@ -421,7 +400,6 @@ describe("the comments page", () => {
     commentsServer([line(2, { title: "Second" }), line(1, { title: "First" })]);
     showAt("/inbox/projects/sample/comments?env=demo");
     await screen.findByText("Second");
-    // The page's keys are listened for once it has drawn: pressed until the first press lands.
     await waitFor(() => {
       fireEvent.keyDown(document.body, { key: "j" });
       expect(document.activeElement).toBe(lines()[0]);
@@ -448,7 +426,7 @@ describe("the comments page", () => {
     expect((screen.getByRole("button", { name: "Page after" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByRole("combobox", { name: "Rows a page" }), { target: { value: "10" } });
     await waitFor(() => expect(lines()).toHaveLength(10));
-    expect(address().get("pages")).toBeNull(); // a new choice starts from the first page
+    expect(address().get("pages")).toBeNull();
     expect(address().get("rows")).toBe("10");
   });
 
@@ -472,7 +450,6 @@ describe("the comments page", () => {
     await screen.findByText("First");
     all.unshift(line(2, { title: "Made in another window" }));
     const before = reads(server, "list").length;
-    // The page listens for the window once it has drawn: come back until a read goes out.
     await waitFor(() => {
       act(() => {
         window.dispatchEvent(new Event("focus"));
@@ -497,7 +474,6 @@ describe("the page's other states", () => {
     commentsServer([line(1, { title: "Back again" })], {
       routes: {},
     });
-    // The list fails once, then answers.
     const real = globalThis.fetch;
     vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
       const path = typeof input === "string" ? input : String(input);

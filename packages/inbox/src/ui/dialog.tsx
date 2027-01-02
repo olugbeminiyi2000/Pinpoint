@@ -1,5 +1,3 @@
-// A box over the page for one task (D-103): its title says the task, the page behind is dimmed and
-// cannot be used, Escape or the cross closes it, and the keyboard stays inside it.
 import { Dialog as Base } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
@@ -30,7 +28,6 @@ export function Dialog({ open, onClose, title, intro, children, tone = "plain", 
   );
 }
 
-// The buttons at the foot of a dialog: the main one last, on the right.
 export function DialogFoot({ children }: { children: ReactNode }) {
   return <div className="dialog-foot">{children}</div>;
 }

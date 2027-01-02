@@ -1,9 +1,4 @@
 // @vitest-environment jsdom
-// One comment in full on the comments page (M4 step 4, D-149, D-153): its parts behind tabs held in
-// the address, what happened before it, its places in the code, its brief, its pictures, its thread
-// with the reply box, and the actions the person's role allows, by button and by key, with what the
-// server refuses said in its own words. The server is a stand-in that keeps the comment as it is
-// changed, as the real one does.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ChosenComment } from "@pinpointjs/shared/inbox";
@@ -23,7 +18,6 @@ import { THREAD_EVERY } from "../lib/use-freshen";
 import { fullComment, MADE_AT } from "./comment-fixture";
 import { ADA, ROLE_PERMISSIONS, fakeServer, openAt, refusal, type Reply } from "./fake-server";
 
-// The browser's canvas is not in jsdom: the shrinking is a stand-in that gives a small WebP.
 vi.mock("../lib/shrink-image", async (real) => ({ ...(await real<typeof import("../lib/shrink-image")>()), shrinkImage: vi.fn(async () => ({ blob: new Blob(["webp"], { type: "image/webp" }), width: 800, height: 600 })) }));
 
 const STATE = { "GET /api/auth/state": { body: { mode: "team", person: ADA, needs_setup: false } } };
@@ -36,12 +30,10 @@ describe("what a person may do to a comment (12.2, D-153)", () => {
     expect(names(actionsFor(fullComment({ status: "open" }), held("Developer"), "Ada Lovelace"))).toEqual(["claim", "pass", "wont_do"]);
     expect(names(actionsFor(fullComment({ status: "open", kind: "question" }), held("Developer"), "Ada Lovelace"))).toEqual(["claim", "answer", "pass", "wont_do"]);
     expect(names(actionsFor(fullComment({ status: "in_progress", claimed_by: { name: "Ada Lovelace" } }), held("Developer"), "Ada Lovelace"))).toEqual(["fix", "unclaim", "pass", "wont_do"]);
-    // Someone else's work (D-177): nothing moves it on, unless it was passed on to them; an Admin may do all of it.
     expect(names(actionsFor(fullComment({ status: "in_progress", claimed_by: { name: "Grace Hopper" } }), held("Developer"), "Ada Lovelace"))).toEqual([]);
     expect(names(actionsFor(fullComment({ status: "in_progress", claimed_by: { name: "Grace Hopper" }, passed_to: { name: "Ada Lovelace" } }), held("Developer"), "Ada Lovelace"))).toEqual(["fix", "pass", "wont_do"]);
     expect(names(actionsFor(fullComment({ status: "in_progress", claimed_by: { name: "Grace Hopper" } }), held("Admin"), "Ada Lovelace"))).toEqual(["fix", "unclaim", "pass", "wont_do"]);
     expect(names(actionsFor(fullComment({ status: "in_progress", claimed_by: { name: "Grace Hopper" } }), held("Admin"), "Ada Lovelace"))).toContain("unclaim");
-    // Checking is for the comment's author, or an Owner or Admin (D-182): not a Developer on someone else's.
     expect(names(actionsFor(fullComment({ status: "fixed" }), held("Developer"), "Ada Lovelace"))).toEqual(["pass"]);
     expect(names(actionsFor(fullComment({ status: "fixed" }), held("Developer"), "Grace Hopper"))).toEqual(["accept", "reopen", "pass"]);
     expect(names(actionsFor(fullComment({ status: "fixed" }), held("Admin"), "Ada Lovelace"))).toEqual(["accept", "reopen", "pass"]);
@@ -78,7 +70,6 @@ describe("what a person may do to a comment (12.2, D-153)", () => {
 
   it("offers passing on while the comment is not closed, to a role that holds it (D-155)", () => {
     for (const status of ["open", "reopened", "in_progress", "fixed", "live", "answered"] as const) {
-      // In progress, it is passed on by whoever works on it (D-177).
       const holder = status === "in_progress" ? { claimed_by: { name: "Ada Lovelace" } } : {};
       expect(names(actionsFor(fullComment({ status, ...holder }), held("Reviewer"), "Ada Lovelace")), status).toContain("pass");
     }
@@ -150,8 +141,6 @@ describe("the thread's words", () => {
   });
 });
 
-// ---------- On the page ----------
-
 type Server = ReturnType<typeof fakeServer> & { comment: () => ChosenComment };
 
 const TARGETS = [
@@ -159,7 +148,6 @@ const TARGETS = [
   { id: "0d6f7a52-1d0e-4c1b-9a59-2f3c1a6e7b02", name: "Grace Hopper" },
 ];
 
-// The page with one comment, which the stand-in changes as asked; `answers` replaces any reply.
 function oneComment(start: ChosenComment, { role = "Developer", answers = {} }: { role?: string; answers?: Record<string, Reply> } = {}): Server {
   let current = start;
   const line = () => ({ number: current.number, kind: current.kind, status: current.status, title: current.title, text: current.text, environment: current.environment, page_group: "/orders/*", claimed_by: current.claimed_by, author: current.author, plain_name: current.plain_name, created_at: MADE_AT, updated_at: current.updated_at, page_url: current.page.url, claimed_at: null });
@@ -227,7 +215,6 @@ describe("Open in app (13.3, D-158)", () => {
   it("goes to the comment's own address with Pinpoint on and told to open it, when that is one of the app's", () => {
     const apps = ["https://shop.example", "http://localhost:3461"];
     expect(openInApp("http://localhost:3461/orders/7?tab=lines#total", apps, "SAMPLE-1")).toBe("http://localhost:3461/orders/7?tab=lines&pp=1&pp_open=SAMPLE-1#total");
-    // Pinpoint's own switches left on the saved address are replaced, never doubled.
     expect(openInApp("http://localhost:3461/orders?pp=1&pp_open=SAMPLE-9", apps, "SAMPLE-1")).toBe("http://localhost:3461/orders?pp=1&pp_open=SAMPLE-1");
   });
 
@@ -338,7 +325,6 @@ describe("one comment in full (M4 step 4)", () => {
     const listReads = () => server.calls.filter((c) => c.path.startsWith("/api/projects/sample/comments?")).length;
     const before = listReads();
     press("c");
-    // Four actions: the first two are buttons, the rest in More (D-171).
     await waitFor(() => expect(within(group).getAllByRole("button").map((b) => b.textContent)).toEqual(["Mark fixed", "Let go", "More"]));
     expect(posts(server)).toEqual([{ path: "/api/comments/SAMPLE-1/status", body: { action: "claim" } }]);
     expect(within(article).getByText("In progress")).toBeTruthy();
@@ -354,7 +340,6 @@ describe("one comment in full (M4 step 4)", () => {
     oneComment(fullComment({ status: "in_progress", claimed_by: { name: "Ada Lovelace" } }));
     showAt("/projects/sample/comments?env=demo&c=SAMPLE-1");
     const article = await chosen();
-    // Drawn like the buttons beside it: an icon, its words in their own span, then the arrow.
     const more = within(article).getByRole("button", { name: "More" });
     expect([...more.children].map((c) => c.tagName.toLowerCase() + (c.getAttribute("class")?.includes("more-arrow") ? ".arrow" : ""))).toEqual(["svg", "span", "svg.arrow"]);
     expect(more.className).toContain("button-secondary");
@@ -364,7 +349,6 @@ describe("one comment in full (M4 step 4)", () => {
     await userEvent.click(within(menu).getByRole("menuitem", { name: /Won't do/ }));
     expect(await screen.findByRole("dialog", { name: /Won't do: SAMPLE-1/ })).toBeTruthy();
     cleanup();
-    // The key works without opening the menu.
     oneComment(fullComment({ status: "in_progress", claimed_by: { name: "Ada Lovelace" } }));
     showAt("/projects/sample/comments?env=demo&c=SAMPLE-1");
     await chosen();
@@ -388,10 +372,8 @@ describe("one comment in full (M4 step 4)", () => {
     press("f");
     const box = await screen.findByRole("dialog", { name: "Mark fixed: SAMPLE-1" });
     fireEvent.click(within(box).getByRole("button", { name: "Mark fixed" }));
-    // The command that prints a commit's id, ready to copy.
     expect(within(box).getByRole("button", { name: /^Copy to get the id of your last commit/ })).toBeTruthy();
     expect(within(box).getByText("git log -1 --format=%H")).toBeTruthy();
-    // The commit may be left out (D-164); the note may not.
     expect(within(box).queryByText(/commit's id: it is/)).toBeNull();
     expect(within(box).getByText("Write what was changed.")).toBeTruthy();
     const commit = within(box).getByLabelText("The commit's id, if there is one");
@@ -399,7 +381,6 @@ describe("one comment in full (M4 step 4)", () => {
     expect(within(box).getByText("That is not a commit's id. Paste what the command below prints, or leave the box empty.")).toBeTruthy();
     expect(posts(server)).toEqual([]);
     await userEvent.clear(commit);
-    // Pasted as git log prints it, with the word "commit" before it.
     await userEvent.type(commit, " commit ABCDEF0123456789ABCDEF0123456789ABCDEF01 ");
     await userEvent.type(within(box).getByLabelText("What was changed"), "Counted refunds once.");
     fireEvent.click(within(box).getByRole("button", { name: "Mark fixed" }));
@@ -419,13 +400,11 @@ describe("one comment in full (M4 step 4)", () => {
     await chosen();
     press("f");
     let box = await screen.findByRole("dialog", { name: "Mark fixed: SAMPLE-1" });
-    // Each commit once, by its first line.
     const choices = within(box).getAllByRole("button", { name: /Count refunds once/ });
     expect(choices).toHaveLength(1);
     fireEvent.click(choices[0]!);
     expect((within(box).getByLabelText("The commit's id, if there is one") as HTMLInputElement).value).toBe(named);
     expect(choices[0]!.getAttribute("aria-pressed")).toBe("true");
-    // Pressed again, it is taken away: the fix goes with the note alone.
     fireEvent.click(choices[0]!);
     expect((within(box).getByLabelText("The commit's id, if there is one") as HTMLInputElement).value).toBe("");
     await userEvent.type(within(box).getByLabelText("What was changed"), "Changed the label in the settings.");
@@ -448,7 +427,6 @@ describe("one comment in full (M4 step 4)", () => {
     fireEvent.keyDown(within(box).getByLabelText("Why it will not be done"), { key: "Enter", ctrlKey: true });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(posts(server)).toEqual([{ path: "/api/comments/SAMPLE-1/status", body: { action: "wont_do", text: "Refunds are counted by the bank." } }]);
-    // Won't do can be reopened only by the comment's author, or an Owner or Admin (D-182): not this Developer.
     expect(within(article).getAllByRole("button").map((b) => b.textContent)).not.toContain("Reopen");
   });
 
@@ -485,11 +463,10 @@ describe("one comment in full (M4 step 4)", () => {
     fireEvent.click(within(box).getByRole("button", { name: "Pass on" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(posts(server)).toEqual([{ path: "/api/comments/SAMPLE-1/pass", body: { to: TARGETS[0]!.id, note: "You wrote the refunds code." } }]);
-    // A note passing it on is a message: the writer's name, what they did, then the words.
     const passed = within(article).getByText("You wrote the refunds code.").closest("li")!;
     expect(passed.querySelector(".message-who")?.textContent).toBe("Ada Lovelace");
     expect(passed.querySelector(".message-doing")?.textContent).toBe("passed it on to Dana Developer");
-    expect(within(article).getByText("Passed on to").nextElementSibling?.textContent).toBe("DDDana Developer"); // the initials, then the name
+    expect(within(article).getByText("Passed on to").nextElementSibling?.textContent).toBe("DDDana Developer");
     expect(within(article).getByText("In progress")).toBeTruthy();
   });
 
@@ -602,7 +579,6 @@ describe("one comment in full (M4 step 4)", () => {
     const send = within(article).getByRole("button", { name: "Reply" });
     expect(reply.closest(".reply-card")).not.toBeNull();
     expect(within(article).getByText("to send")).toBeTruthy();
-    // Taller with each line, up to REPLY_TALLEST, then it scrolls.
     let tall = 80;
     Object.defineProperty(reply, "scrollHeight", { configurable: true, get: () => tall });
     fireEvent.change(reply, { target: { value: "one\ntwo\nthree" } });
@@ -693,7 +669,6 @@ describe("one comment in full (M4 step 4)", () => {
   });
 });
 
-
 describe("links and images on a comment (M4 step 7, D-156)", () => {
   it("shows a link by its words, or by its site and path when it has none", () => {
     expect(linkText({ url: "https://www.figma.com/file/abc?node=1", label: "Checkout frame" })).toBe("Checkout frame");
@@ -736,12 +711,10 @@ describe("links and images on a comment (M4 step 7, D-156)", () => {
     const link = within(article).getByRole("link", { name: /^Checkout frame/ });
     expect([link.getAttribute("href"), link.getAttribute("target"), link.getAttribute("rel")]).toEqual(["https://www.figma.com/file/abc", "_blank", "noopener noreferrer nofollow"]);
     expect(within(article).getByText("1 of 5")).toBeTruthy();
-    // In the conversation it is one quiet line of activity naming only the site: the link shows once, above.
     const added = within(article).getByRole("link", { name: "figma.com" });
     expect(added.closest("li")?.className).toContain("activity");
     expect(added.closest("li")?.textContent).toContain("Ada Lovelace added a link: figma.com");
     expect([added.getAttribute("href"), added.getAttribute("rel")]).toEqual(["https://www.figma.com/file/abc", "noopener noreferrer nofollow"]);
-    // The card says the site and who added it.
     expect(link.textContent).toContain("figma.com · Ada Lovelace");
   });
 
@@ -755,7 +728,6 @@ describe("links and images on a comment (M4 step 7, D-156)", () => {
     fireEvent.click(within(box).getByRole("button", { name: "Add the link" }));
     expect(await within(box).findByText("SAMPLE-1 has 5 links and images, the most SAMPLE allows on one comment.")).toBeTruthy();
     expect((within(box).getByLabelText("Address") as HTMLInputElement).value).toBe("https://example.com");
-    // No words given: the link is sent without any, and shown by its address.
     expect(posts(server)).toEqual([{ path: "/api/comments/SAMPLE-1/links", body: { url: "https://example.com", label: null } }]);
   });
 
@@ -877,7 +849,6 @@ describe("the conversation: messages apart from activity (D-178)", () => {
     expect([...activity].map((a) => a.querySelector(".activity-words")?.textContent)).toContain("Grace Hopper added a link: figma.com");
     const theirs = within(talk).getByText("On it this week.").closest("li")!;
     expect([theirs.querySelector(".message-who")?.textContent, theirs.querySelector(".message-doing"), theirs.className.includes("message-mine")]).toEqual(["Grace Hopper", null, false]);
-    // Your own message carries your Me mark, and your name stays.
     const mine = within(talk).getByText("Done on my side.").closest("li")!;
     expect([mine.className.includes("message-mine"), mine.querySelector(".message-face")?.textContent, mine.querySelector(".message-who")?.textContent]).toEqual([true, "Me", "Ada Lovelace"]);
     expect(talk.querySelector("li.activity .message-text")).toBeNull();

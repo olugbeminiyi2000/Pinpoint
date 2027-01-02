@@ -1,8 +1,5 @@
-// What the home screen says about a project, in words: where its comments stand, when the last one
-// came in, and which size of card it is shown with.
 import type { ProjectCard } from "@pinpointjs/shared/account";
 
-// How the projects are laid out, by how many there are (D-099): the fewer, the bigger each one.
 export type Layout = "welcome" | "feature" | "grid" | "list";
 
 export const FEATURE_MOST = 3;
@@ -19,8 +16,6 @@ export function commentsWord(count: number): string {
   return count === 1 ? "1 comment" : `${count.toLocaleString("en")} comments`;
 }
 
-// The four places a comment can stand, in the order work moves them, with the words and colour the
-// home screen uses for each.
 export const STANDING = [
   { part: "waiting", words: "waiting", long: "Waiting for someone" },
   { part: "in_progress", words: "being worked on", long: "Being worked on" },
@@ -30,7 +25,6 @@ export const STANDING = [
 
 export type Standing = (typeof STANDING)[number]["part"];
 
-// "just now", "5 minutes ago", "yesterday", "3 days ago", then the date.
 export function timeAgo(iso: string, now = Date.now()): string {
   const then = new Date(iso).getTime();
   const minutes = Math.floor((now - then) / 60_000);
@@ -48,14 +42,11 @@ export function exactTime(iso: string): string {
   return new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-// A project's search words: its name and its key, so "fern" and "sample" both find it.
 export function matches(project: ProjectCard, words: string): boolean {
   const wanted = words.trim().toLowerCase();
   return !wanted || project.name.toLowerCase().includes(wanted) || project.key.toLowerCase().includes(wanted);
 }
 
-// The letter on a project's tile, and one of a few blues picked from its key, so a project keeps
-// its colour.
 export function tileOf(project: ProjectCard): { letter: string; shade: number } {
   let sum = 0;
   for (const char of project.key) sum = (sum * 31 + char.charCodeAt(0)) % 997;

@@ -1,7 +1,4 @@
 // @vitest-environment jsdom
-// The copy box (D-103), folded when long (D-167): a long text opens to its first lines with a
-// button to read the rest; Copy always takes all of it; a short text, or a box not asked to fold,
-// shows whole with no button.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CopyBox } from "../ui/copy-box";

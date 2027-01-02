@@ -1,6 +1,3 @@
-// What went wrong with a form's last send, as the alert above the form says it. When the server
-// asks for a wait (too many wrong tries), the words count the wait down each second and the form
-// cannot be sent until it is over; then the alert goes away by itself.
 import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, messageOf } from "./api";
 
@@ -39,7 +36,6 @@ export function useFailure() {
   const clear = useCallback(() => setFailure(null), []);
 
   const left = failure?.until ? Math.max(0, Math.ceil((failure.until - now) / 1000)) : 0;
-  // While waiting: the words on screen count down; `heard` is what a screen reader says, once.
   const counting = failure?.until && failure.wait ? { shown: waitWords(left), heard: waitWords(failure.wait) } : null;
   return { message: failure?.message ?? null, counting, waiting: left > 0, show, clear };
 }

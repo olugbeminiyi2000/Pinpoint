@@ -1,5 +1,3 @@
-// Pages for a long list (a house rule): which rows are showing out of how many, a choice
-// of how many rows a page, and the way to the page before and after. Never "show all".
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Hint } from "./hint";
 import "./pager.css";
@@ -47,8 +45,6 @@ export function Pager({ page, perPage, total, what, onPage, onPerPage }: { page:
   );
 }
 
-// Pages of a list the server reads a page at a time (the record of changes): how many are not
-// known, so it says which rows show and whether there are more.
 export function CursorPager({ page, perPage, shown, what, more, onBefore, onAfter, onPerPage }: { page: number; perPage: number; shown: number; what: string; more: boolean; onBefore: () => void; onAfter: () => void; onPerPage: (rows: number) => void }) {
   const first = shown === 0 ? 0 : (page - 1) * perPage + 1;
   const last = (page - 1) * perPage + shown;

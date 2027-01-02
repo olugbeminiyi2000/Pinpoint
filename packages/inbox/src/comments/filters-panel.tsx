@@ -1,8 +1,3 @@
-// The comments page's filters (13.1): where the comments were made, their status and kind, the
-// page, who made them, who is working on them, when, and a file or folder. Each choice shows how
-// many comments picking it gives (the counts leave out their own part, D-150), so a person sees
-// where the work is before choosing. A part with nothing to choose is left out, and a long part
-// (pages, people) gets its own search over all its choices.
 import { COMMENT_KINDS, COMMENT_STATUSES, ENVIRONMENTS, type CommentCounts, type Environment } from "@pinpointjs/shared/inbox";
 import { CalendarCheck, CalendarClock, CalendarDays, CalendarRange, Check, File, FolderSearch, Inbox, Search, X, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
@@ -16,7 +11,6 @@ export const LONG_PART = 6;
 const WHEN_WORDS: Record<When, string> = { any: "Any time", today: "Today", "7d": "Last 7 days", "30d": "Last 30 days" };
 const WHEN_ICONS: Record<When, LucideIcon> = { any: CalendarRange, today: CalendarCheck, "7d": CalendarDays, "30d": CalendarClock };
 
-// `icon`: the mark before the words, which says what kind of choice it is at a glance.
 type Choice = { value: string; label: ReactNode; words: string; count: number | null; icon?: ReactNode };
 
 const plainIcon = (Icon: LucideIcon) => <Icon className="filter-icon" size={16} aria-hidden="true" />;
@@ -28,14 +22,11 @@ const personIcon = (name: string) => (
 
 const toggled = <T,>(list: T[], value: T): T[] => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 
-// A chosen value keeps its line even when nothing has it now, so it can be taken away again.
 function withChosen(choices: Choice[], chosen: string[], label: (value: string) => string, icon?: (words: string) => ReactNode): Choice[] {
   const missing = chosen.filter((value) => !choices.some((c) => c.value === value));
   return [...choices, ...missing.map((value) => ({ value, label: label(value), words: label(value), count: 0, icon: icon?.(label(value)) }))];
 }
 
-// `places`: where the project has comments at all, so each stays offered even when the other
-// filters leave it none, and a person can always move to it.
 export function FiltersPanel({ view, counts, places, me, onChange }: { view: CommentsView; counts: CommentCounts | null; places: Environment[]; me: string; onChange: (change: Partial<CommentsView>) => void }) {
   if (counts === null) return <FiltersSkeleton />;
   const set = filtersSet(view);
@@ -52,7 +43,6 @@ export function FiltersPanel({ view, counts, places, me, onChange }: { view: Com
   );
   const names = new Map([...counts.author, ...counts.claimed].map((p) => [p.id, p.name]));
   const nameOf = (id: string) => names.get(id) ?? "Someone no longer listed";
-  // The signed-in person's round mark reads Me in place of their initials; the name follows (D-172).
   const person = (p: { id: string; name: string; count: number }) => ({ value: p.id, label: p.name, words: p.name, count: p.count, icon: p.name === me ? <Face name={p.name} me={me} className="filter-avatar" /> : personIcon(p.name) });
   const authors = withChosen(counts.author.map(person), view.author, nameOf, personIcon);
   const claimers = withChosen(counts.claimed.map(person), view.claimed, nameOf, personIcon);
@@ -139,15 +129,12 @@ export function FiltersPanel({ view, counts, places, me, onChange }: { view: Com
   );
 }
 
-// One part of the filters: a list of choices, each with its count. "radio-off" is one choice at
-// most, which a second press takes away again.
 function FilterPart({ legend, choices, chosen, onPick, kind = "check", find }: { legend: string; choices: Choice[]; chosen: string[]; onPick: (value: string) => void; kind?: "check" | "radio" | "radio-off"; find?: string }) {
   const [words, setWords] = useState("");
   const name = useId();
   const long = find !== undefined && choices.length > LONG_PART;
   const wanted = words.trim().toLowerCase();
   const found = long ? choices.filter((c) => c.words.toLowerCase().includes(wanted)) : choices;
-  // The chosen first, then the most comments: what matters is always seen.
   const shown = long ? [...found].sort((a, b) => Number(chosen.includes(b.value)) - Number(chosen.includes(a.value)) || (b.count ?? 0) - (a.count ?? 0)).slice(0, LONG_PART) : found;
   const left = found.length - shown.length;
   return (
@@ -188,9 +175,6 @@ function FilterPart({ legend, choices, chosen, onPick, kind = "check", find }: {
   );
 }
 
-// A file or folder of the code: the comments on parts of the page that it draws (Pinpoint reads which
-// file each part comes from, from the page while the app runs on a computer or from a build's list). Applied when Enter is pressed
-// or the box is left, so a half-typed path is never sent.
 function FileFilter({ file, onChange }: { file: string; onChange: (file: string) => void }) {
   const help = useId();
   const [draft, setDraft] = useState(file);

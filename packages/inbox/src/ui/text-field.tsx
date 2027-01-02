@@ -1,5 +1,3 @@
-// A labelled text box with its hint below, replaced by what is wrong once there is something.
-// The label, hint and error are tied to the box, so a screen reader says all three.
 import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from "react";
 import "./text-field.css";
 
@@ -7,7 +5,7 @@ export type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size">
   label: string;
   hint?: ReactNode;
   error?: string | null | undefined;
-  end?: ReactNode; // a button inside the box, at its end (the password's show and hide)
+  end?: ReactNode;
 };
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({ label, hint, error, end, id, className, ...rest }, ref) {

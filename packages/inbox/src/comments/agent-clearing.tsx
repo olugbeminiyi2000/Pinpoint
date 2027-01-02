@@ -1,7 +1,3 @@
-// Cleared for agents (D-220), on the comment page, for those who may mark fixes. Until a developer
-// has read the comment and pressed Clear for agents, an agent sees that it waits, never what it
-// says. Words that read like instructions to an agent are named above it, whether it is cleared or
-// not, so the developer reads them with that in mind.
 import { chosenCommentSchema, type ChosenComment } from "@pinpointjs/shared/inbox";
 import { instructionSigns } from "@pinpointjs/shared/signs";
 import { ShieldCheck } from "lucide-react";
@@ -12,7 +8,6 @@ import { Button } from "../ui/button";
 
 export const isCleared = (comment: ChosenComment): boolean => comment.thread.some((e) => e.type === "cleared");
 
-// What the comment's words say to an agent, if anything: the comment itself and its replies.
 export const signsIn = (comment: ChosenComment): string[] => instructionSigns(comment.title, comment.text, ...comment.thread.map((e) => e.text));
 
 export function AgentClearing({ comment, onChanged }: { comment: ChosenComment; onChanged: (comment: ChosenComment) => void }) {

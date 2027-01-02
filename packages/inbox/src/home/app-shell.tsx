@@ -1,7 +1,3 @@
-// The frame of every signed-in screen: no bar (D-106, replacing D-101's), only the person's initials
-// in a round button fixed in a corner: top right on laptops and tablets, bottom right on phones,
-// where a thumb reaches. It never moves or drags. It opens a menu with the name, email, the theme
-// (D-159), your colours (D-180) and sign out; in local mode there is nobody to sign out, so the menu says why instead.
 import { Menu } from "@base-ui/react/menu";
 import type { SignedInPerson } from "@pinpointjs/shared/account";
 import { Check, LogOut, Palette } from "lucide-react";
@@ -22,7 +18,6 @@ export function initials(name: string): string {
   return letters.filter(Boolean).join("").toUpperCase() || "?";
 }
 
-// `wide`: a page that uses the whole width of a large screen (the comments page, three columns).
 export function AppShell({ person, local, onSignOut, children, wide = false }: { person: SignedInPerson; local: boolean; onSignOut: () => void; children: ReactNode; wide?: boolean }) {
   const [theme, setTheme] = useTheme();
   const [colours, setColours] = useState(false);

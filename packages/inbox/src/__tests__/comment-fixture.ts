@@ -1,5 +1,3 @@
-// One comment in full, as GET /api/comments/:number sends it (M4 step 4): made-up, with every part
-// the inbox reads, so a test changes only what it is about.
 import type { ChosenComment } from "@pinpointjs/shared/inbox";
 
 export const MADE_AT = "2026-12-26T09:00:00.000Z";

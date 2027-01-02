@@ -1,8 +1,3 @@
-// The actions on the chosen comment (12.2, D-149, D-153): a button for each action the person's role
-// holds and the comment's status allows, each with its key. An action that needs words opens a box
-// that asks for them; marking fixed asks for the commit and a note. What the server refuses, and
-// why, is said in the box (or under the buttons), in its own words: someone may have changed the
-// comment a moment before.
 import { chosenCommentSchema, type ChosenComment } from "@pinpointjs/shared/inbox";
 import { Menu } from "@base-ui/react/menu";
 import { Check, ChevronDown, CircleCheck, Ellipsis, Forward, Hand, MessageCircleQuestion, RotateCcw, Undo2, Wrench, X } from "lucide-react";
@@ -29,8 +24,6 @@ export const ICONS: Record<ActionName, ReactNode> = {
 };
 
 const COMMIT = /^[0-9a-f]{40}$/;
-// Commits Pinpoint already saw naming the comment (the git hook or a deploy wrote "see SAMPLE-12"):
-// offered at one press, newest first, each once.
 export function commitsNaming(comment: ChosenComment): { commit: string; line: string }[] {
   const seen = new Set<string>();
   return [...comment.thread]
@@ -41,21 +34,17 @@ export function commitsNaming(comment: ChosenComment): { commit: string; line: s
 }
 const firstLineOf = (text: string) => text.split(/\r?\n/)[0]?.trim() ?? "";
 
-// The commit as pasted: spaces taken away, and the word "commit" before it, as git log prints it.
 export const commitOf = (pasted: string): string => pasted.trim().replace(/^commit\s+/i, "").toLowerCase();
 const GIT_COMMAND = "git log -1 --format=%H";
 
-// What is sent for each action, and where.
 export function sendAction(number: string, name: ActionName, words: { text: string; commit: string; to?: string }): Promise<ChosenComment> {
   const base = `/api/comments/${encodeURIComponent(number)}`;
   if (name === "pass") return request("POST", `${base}/pass`, chosenCommentSchema, "Passing it on", { to: words.to ?? "", note: words.text });
-  // The commit only when one was given (D-164): without it the fix waits for a person to accept it.
   if (name === "fix") return request("POST", `${base}/fix`, chosenCommentSchema, "Marking it fixed", { ...(commitOf(words.commit) ? { commit: commitOf(words.commit) } : {}), note: words.text });
   const body = name === "answer" || name === "wont_do" || name === "reopen" ? { action: name, text: words.text } : { action: name };
   return request("POST", `${base}/status`, chosenCommentSchema, "Changing it", body);
 }
 
-// Whether a key press belongs to the page: not while typing, not with a box open, not with Ctrl.
 export function pageKey(event: KeyboardEvent): boolean {
   if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return false;
   const target = event.target as HTMLElement | null;
@@ -63,9 +52,6 @@ export function pageKey(event: KeyboardEvent): boolean {
   return document.querySelector("[role='dialog']") === null;
 }
 
-// Up to three actions are buttons; with more, the first two stay buttons and the rest, Won't do
-// among them, are in a More menu, so the row never wraps into a ragged second line (D-171). Every
-// action keeps its key.
 export const BUTTONS_SHOWN = 3;
 export function splitActions(actions: readonly Action[]): { shown: Action[]; more: Action[] } {
   if (actions.length <= BUTTONS_SHOWN) return { shown: [...actions], more: [] };
@@ -77,7 +63,6 @@ export function ActionBar({ comment, actions, onChanged, onReplyKey }: { comment
   const [busy, setBusy] = useState<ActionName | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
 
-  // A new comment, or a new status, starts with nothing said.
   useEffect(() => setFailed(null), [comment.number, comment.status]);
 
   const run = async (action: Action) => {
@@ -96,7 +81,6 @@ export function ActionBar({ comment, actions, onChanged, onReplyKey }: { comment
     }
   };
 
-  // The keys for the actions shown, and R for the reply box.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!pageKey(event) || busy) return;
@@ -130,8 +114,6 @@ export function ActionBar({ comment, actions, onChanged, onReplyKey }: { comment
         ))}
         {more.length ? (
           <Menu.Root>
-            {/* Drawn by Button itself, so More has the same height, icon, gap and words as the
-                buttons beside it; the arrow after the words says it opens a list. */}
             <Menu.Trigger
               render={(props) => (
                 <Button {...props} look="secondary" className="more-button" icon={<Ellipsis size={16} aria-hidden="true" />} iconAfter={<ChevronDown className="more-arrow" size={16} aria-hidden="true" />} disabled={busy !== null} busy={busyInMenu !== undefined} busyText={busyInMenu ? `${busyInMenu.label}…` : undefined}>
@@ -183,7 +165,6 @@ export function AskBox({ number, action, commits = [], onClose, onDone }: { numb
   const textId = useId();
   const fix = action.name === "fix";
   const passing = action.name === "pass";
-  // Read only for passing on; the hook is called every time, as hooks must be, and asks nothing otherwise.
   const targets = usePassTargets(passing ? number : "");
   const ask = fix
     ? {

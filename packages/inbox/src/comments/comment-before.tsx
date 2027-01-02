@@ -1,5 +1,3 @@
-// What happened before the comment (D-149), then the page it was made on: its address, title,
-// screen and browser, and anything the app said about itself.
 import type { ChosenComment } from "@pinpointjs/shared/inbox";
 import { CircleAlert, Globe, Keyboard, MessageSquare, MousePointerClick } from "lucide-react";
 import { exactTime } from "../home/project-facts";

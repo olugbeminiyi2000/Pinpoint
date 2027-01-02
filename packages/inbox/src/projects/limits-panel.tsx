@@ -1,8 +1,3 @@
-// A project's limits (design.md 9.5, D-037, D-119), changed by those with `settings`: comments a
-// person may send in a day, the longest comment, the space its pictures may take, and how long
-// whole-screen pictures of fixed comments are kept, and how many times one comment may be passed
-// on (D-155), and how many links and images one comment may carry (D-156). Each box is checked as it is typed; an empty box
-// means no limit (comments a day) or kept as long as the comment (pictures).
 import { EXTRAS_CEILING, SPACE_WARNING_SHARE, dayRestartsAt } from "@pinpointjs/shared/limits";
 import { projectSettingsOutSchema, type ProjectLimits, type ProjectSettingsOut } from "@pinpointjs/shared/account";
 import { Save } from "lucide-react";
@@ -25,7 +20,6 @@ const BOXES = {
 } satisfies Record<string, Box>;
 type Name = keyof typeof BOXES;
 
-// What is wrong with a box's text, or null.
 function wrongIn(box: Box, text: string): string | null {
   const t = text.trim();
   if (t === "") return box.empty === null ? "Enter a number." : null;
@@ -44,13 +38,11 @@ const textOf = (limits: ProjectLimits): Record<Name, string> => ({
   extras: String(limits.extras_most),
 });
 
-// "12.3 MB", "1,024 MB"
 export function megabytes(bytes: number): string {
   const mb = bytes / MB;
   return `${mb < 10 ? mb.toLocaleString("en-GB", { maximumFractionDigits: 1 }) : Math.round(mb).toLocaleString("en-GB")} MB`;
 }
 
-// `saved` is kept by the page: saving makes this card afresh from what was saved.
 export function LimitsPanel({ settings, path, saved, onEditing, onSaved }: { settings: ProjectSettingsOut; path: string; saved: boolean; onEditing: (editing: boolean) => void; onSaved: (out: ProjectSettingsOut) => void }) {
   const first = textOf(settings.limits);
   const [text, setText] = useState(first);

@@ -1,6 +1,3 @@
-// The comments page's state lives in its address (13.1): filters, search, the chosen comment and
-// the page reached, so a reload, Back and a copied link all land on the same view. Read here and
-// written here, in one place, so the page and its links agree; anything unknown is left out.
 import { COMMENT_KINDS, COMMENT_STATUSES, ENVIRONMENTS, type Environment, type Kind, type Status } from "@pinpointjs/shared/inbox";
 
 export const WHEN_CHOICES = ["any", "today", "7d", "30d"] as const;
@@ -15,8 +12,8 @@ export const TABS = ["comment", "before", "code", "brief"] as const;
 export type Tab = (typeof TABS)[number];
 
 export type CommentsView = {
-  layout: Layout; // the list, or the board of columns by where each comment stands
-  env: Environment | null; // null: not chosen yet, the page picks the first with comments
+  layout: Layout;
+  env: Environment | null;
   status: Status[];
   kind: Kind[];
   group: string | null;
@@ -25,11 +22,11 @@ export type CommentsView = {
   when: When;
   file: string;
   q: string;
-  chosen: string | null; // a comment's number
-  tab: Tab; // which part of the chosen comment is shown
+  chosen: string | null;
+  tab: Tab;
   rows: Rows;
-  pages: string[]; // the cursor of each page after the first, up to the one shown
-  forMe: boolean; // only what waits on the person (D-175): "for=me" in the address
+  pages: string[];
+  forMe: boolean;
 };
 
 export const EMPTY_VIEW: CommentsView = { layout: "list", env: null, status: [], kind: [], group: null, author: [], claimed: [], when: "any", file: "", q: "", chosen: null, tab: "comment", rows: DEFAULT_ROWS, pages: [], forMe: false };
@@ -67,7 +64,6 @@ export function readView(search: URLSearchParams): CommentsView {
   };
 }
 
-// The address's query, in a fixed order and without what is as it is by default.
 export function writeView(view: CommentsView): string {
   const out = new URLSearchParams();
   if (view.env) out.set("env", view.env);
@@ -89,17 +85,14 @@ export function writeView(view: CommentsView): string {
   return query ? `?${query}` : "";
 }
 
-// A change of what is shown starts again from the first page; the chosen comment stays.
 export const withFilters = (view: CommentsView, change: Partial<CommentsView>): CommentsView => ({ ...view, ...change, pages: [] });
 
-// The time a "when" choice starts from: the start of today, or so many days ago, on this computer's clock.
 export function sinceOf(when: When, now: Date): string | null {
   if (when === "any") return null;
   if (when === "today") return new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
   return new Date(now.getTime() - (when === "7d" ? 7 : 30) * 24 * 3600 * 1000).toISOString();
 }
 
-// The filters as the server's list and counts take them.
 export function filterQuery(view: CommentsView, now: Date): URLSearchParams {
   const out = new URLSearchParams();
   if (view.env) out.set("environment", view.env);
@@ -124,7 +117,6 @@ export function listQuery(view: CommentsView, now: Date): string {
   return out.toString();
 }
 
-// How many filters are set, beside the environment (the Filters button's count).
 export const filtersSet = (view: CommentsView): number =>
   (view.forMe ? 1 : 0) +
   view.status.length + view.kind.length + (view.group ? 1 : 0) + view.author.length + view.claimed.length + (view.when !== "any" ? 1 : 0) + (view.file.trim() ? 1 : 0);

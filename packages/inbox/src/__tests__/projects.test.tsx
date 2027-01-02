@@ -1,7 +1,4 @@
 // @vitest-environment jsdom
-// Projects and people in the inbox (M3 step 3, D-103): adding a project, a project's people, roles,
-// settings and record, and what the home offers for them. The server is a stand-in; what each page
-// sends and shows is checked.
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -63,7 +60,6 @@ describe("the home's ways in (D-103)", () => {
     expect(add.getAttribute("href")).toBe("/inbox/projects/new");
     expect(screen.getByRole("link", { name: "Manage Fernleaf Goods" }).getAttribute("href")).toBe("/inbox/projects/sample");
     expect(screen.queryByRole("link", { name: "Manage Corner Shop" })).toBeNull();
-    // Everyone on a team server makes keys for their own agents (D-105).
     expect(screen.getByRole("link", { name: "Your keys for Corner Shop" }).getAttribute("href")).toBe("/inbox/projects/shop/keys");
   });
 
@@ -108,7 +104,6 @@ describe("adding a project (D-100)", () => {
     await userEvent.clear(address);
     await userEvent.type(address, "http://localhost:3000{Enter}");
     expect(screen.getByRole("button", { name: "Remove http://localhost:3000" })).toBeTruthy();
-    // An entry typed but not added counts when the form is sent.
     await userEvent.type(screen.getByLabelText("Shared folders (if any)"), "src/components");
     await userEvent.click(screen.getByRole("button", { name: "Add the project" }));
 
@@ -116,7 +111,6 @@ describe("adding a project (D-100)", () => {
     expect(server.calls.find((c) => c.method === "POST")?.body).toEqual({ name: "Corner Shop!", key: "corner-shop", allowed_origins: ["http://localhost:3000"], shared_folders: ["src/components"] });
     const code = [...document.querySelectorAll(".copy-text")].map((pre) => pre.textContent);
     expect(code).toEqual([configLines("corner-shop", ["src/components"]), loaderLines("corner-shop", window.location.origin), scriptLines()]);
-    // The scripts are what stamp the app; the loader hands each comment the build it was made on (D-191).
     expect(scriptLines()).toContain('"dev:pinpoint": "pinpoint-build --dev next dev"');
     expect(loaderLines("corner-shop", "http://x")).toContain("build: process.env.PINPOINT_BUILD_INFO,");
     expect(screen.getByText("npm run dev:pinpoint").closest("p")?.textContent).toContain("open it with ?pp=1 at the end of its address");
@@ -161,7 +155,6 @@ describe("adding a project (D-100)", () => {
   });
 });
 
-// A project's keys as the server sends them (D-105).
 const key = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
   id,
   name,
@@ -208,9 +201,7 @@ describe("a project's page (D-103)", () => {
     expect(window.location.pathname).toBe("/inbox/projects/sample/people");
     expect(within(screen.getByRole("tablist", { name: "Fernleaf Goods: parts" })).getAllByRole("tab").map((t) => t.textContent)).toEqual(["People", "Roles", "Keys", "Settings", "Record"]);
     expect(screen.getByRole("link", { name: "Open comments" }).getAttribute("href")).toBe("/inbox/projects/sample/comments");
-    // Beside it, the app with Pinpoint on, in a new tab (D-111).
     expect(screen.getByRole("link", { name: "Open Fernleaf Goods with Pinpoint on" }).getAttribute("href")).toBe("http://localhost:3461/?pp=1");
-    // Owners are above every project, listed or not; the page says so.
     expect(screen.getByText("The server's Owners can do everything on every project, even when they are not listed here.")).toBeTruthy();
   });
 
@@ -507,7 +498,6 @@ describe("a project's settings (11.6)", () => {
     await userEvent.click(confirm);
     expect(await screen.findByRole("heading", { name: "No projects yet" })).toBeTruthy();
     expect(server.calls.some((c) => c.method === "DELETE" && c.path === "/api/projects/sample")).toBe(true);
-    // The window's sending does not also save the settings form its button sits in.
     expect(server.calls.some((c) => c.method === "PUT")).toBe(false);
   });
 
@@ -525,14 +515,12 @@ describe("a project's settings (11.6)", () => {
     expect(screen.getByRole("heading", { name: "Limits" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "General" })).toBeNull();
 
-    // The keyboard moves along the list too, and a change half made in one part waits for the return.
     await userEvent.click(items[0]!);
     await userEvent.type(screen.getByLabelText("Name"), " 2");
     items[0]!.focus();
     await userEvent.keyboard("{ArrowDown}{ArrowDown}");
     expect(document.activeElement).toBe(items[2]);
     expect(screen.getByRole("heading", { name: "Code for the app" })).toBeTruthy();
-    // Its three pieces behind one switch, the scripts among them (D-191).
     await userEvent.click(screen.getByRole("tab", { name: "Scripts" }));
     expect(document.querySelector(".copy-text")?.textContent).toBe(scriptLines());
     await userEvent.keyboard("{Home}");
@@ -574,8 +562,6 @@ describe("the record of changes (11.6)", () => {
   });
 });
 
-// Changes made somewhere else, by another person or in another window, show without a reload: each
-// page reads again when its window is come back to, and every half minute while it is looked at.
 describe("changes made elsewhere show without a reload", () => {
   const comeBack = () => window.dispatchEvent(new Event("focus"));
   const reads = (server: { calls: { method: string; path: string }[] }, path: string) => server.calls.filter((c) => c.method === "GET" && c.path === path).length;
@@ -588,8 +574,6 @@ describe("changes made elsewhere show without a reload", () => {
     expect(screen.queryByText("Alan Turing")).toBeNull();
     joined = true;
     comeBack();
-    // Read again in the background: given longer, as the whole test run can be slow (3 s was missed
-    // twice in a busy run, D-191; it ends as soon as the name shows).
     expect(await screen.findByText("Alan Turing", undefined, { timeout: 10_000 })).toBeTruthy();
   });
 
@@ -649,7 +633,6 @@ describe("a project's keys (11.4, 11.6, D-105)", () => {
     expect(old.className).toBe("key-off");
     expect(old.textContent).toContain("Never");
     expect(within(old).queryByRole("button")).toBeNull();
-    // One working key is counted; someone who may not see everyone's has no switch.
     expect(screen.getByRole("heading", { name: "Keys" }).parentElement!.textContent).toContain("1");
     expect(screen.queryByRole("tab", { name: /Everyone's/ })).toBeNull();
   });
@@ -659,7 +642,6 @@ describe("a project's keys (11.4, 11.6, D-105)", () => {
       "/inbox/projects/sample/keys",
       routes(KEYS([]), { "POST /api/projects/sample/keys": (body) => ({ status: 201, body: { key: key("k9", (body as { name: string }).name), token: TOKEN } }) }),
     );
-    // Something typed and then cancelled is gone next time.
     await userEvent.click(await screen.findByRole("button", { name: "Make a key" }));
     const first = await screen.findByRole("dialog", { name: "Make a key for Fernleaf Goods" });
     await userEvent.type(within(first).getByLabelText("Name"), "Half typed");
@@ -738,7 +720,6 @@ describe("a project's keys (11.4, 11.6, D-105)", () => {
     expect(dialog.textContent).toContain("It belongs to Bob Builder.");
     await userEvent.click(within(dialog).getByRole("button", { name: "Turn off" }));
     await waitFor(() => expect(server.calls.some((c) => c.method === "DELETE" && c.path === "/api/projects/sample/keys/k2")).toBe(true));
-    // The list is read again at once, so the key shows as turned off.
     await waitFor(() => expect(screen.getByText("Bob's CI").closest("tr")!.textContent).toContain("Turned off"));
   });
 

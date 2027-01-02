@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// The app's addresses (router.ts): where it may go after signing in is only ever this server.
 import { describe, expect, it } from "vitest";
 import { currentPath, safeNext } from "../lib/router";
 

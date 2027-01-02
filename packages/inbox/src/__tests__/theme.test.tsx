@@ -1,7 +1,4 @@
 // @vitest-environment jsdom
-// Light and dark (D-159): the account menu's choice, kept in this browser, put on the page at once,
-// followed from other tabs, and set before the page draws by public/theme.js. Every colour lives
-// in the tokens, written once for both themes.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, render, screen, within } from "@testing-library/react";
@@ -88,13 +85,11 @@ describe("the theme choice in the account menu", () => {
     });
     expect(theme()).toBe("dark");
     expect(within(menu).getByRole("menuitemradio", { name: "Dark" }).getAttribute("aria-checked")).toBe("true");
-    // Another key changing leaves it alone.
     localStorage.setItem(THEME_KEY, "light");
     act(() => {
       window.dispatchEvent(new StorageEvent("storage", { key: "something-else", newValue: "x" }));
     });
     expect(theme()).toBe("dark");
-    // All storage cleared in another tab: back to the computer's.
     localStorage.clear();
     act(() => {
       window.dispatchEvent(new StorageEvent("storage", { key: null }));
@@ -122,7 +117,6 @@ describe("the kept choice", () => {
     const head = page.slice(0, page.indexOf("</head>"));
     expect(head).toContain('<meta name="color-scheme" content="light dark" />');
     expect(head).toContain('<script src="/inbox/theme.js"></script>');
-    // The tab icon (D-181), a file beside the page that the server serves by name.
     expect(head).toContain('<link rel="icon" href="/inbox/icon.svg" type="image/svg+xml" />');
     expect(readFileSync(join(ROOT, "public", "icon.svg"), "utf8")).toMatch(/^<svg [^>]*viewBox="0 0 32 32"/);
     expect(head.indexOf("theme.js")).toBeLessThan(head.indexOf("type=\"module\"") === -1 ? Infinity : head.indexOf("type=\"module\""));
@@ -152,14 +146,12 @@ describe("the colours", () => {
     expect(tokens).toMatch(/:root\s*\{[^}]*color-scheme:\s*light dark;/);
     expect(tokens).toMatch(/:root\[data-theme="light"\]\s*\{\s*color-scheme:\s*light;\s*\}/);
     expect(tokens).toMatch(/:root\[data-theme="dark"\]\s*\{\s*color-scheme:\s*dark;\s*\}/);
-    // Every colour token has a light and a dark value.
     const colours = [...tokens.matchAll(/^\s*(--[a-z-]+):\s*(.+);$/gm)].filter(([, , value]) => /#[0-9a-f]{3,8}\b|rgba?\(/i.test(value ?? ""));
     expect(colours.length).toBeGreaterThan(30);
     for (const [, name, value] of colours) expect(value, name).toMatch(/light-dark\(/);
   });
 
   it("live in the tokens: other styles use no colour of their own but the brand's blue pictures", () => {
-    // The brand's tiles, art and sign-in side are white on fixed blues, the same in both themes.
     const BRAND = /^(\.account-|\.scene-|\.project-tile|\.project-shade-|\.welcome-art|[\d%, ]+$)/;
     const files: string[] = [];
     const walk = (dir: string) => {

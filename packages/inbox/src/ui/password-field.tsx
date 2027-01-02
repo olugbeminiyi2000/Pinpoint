@@ -1,5 +1,3 @@
-// The password box (a house rule): an eye button shows and hides what was typed, with its
-// own hint saying which it will do.
 import { Eye, EyeOff } from "lucide-react";
 import { forwardRef, useState } from "react";
 import { Hint } from "./hint";

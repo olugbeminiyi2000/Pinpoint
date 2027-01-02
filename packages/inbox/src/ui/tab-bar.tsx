@@ -1,5 +1,3 @@
-// A page's tabs, each one its own address (D-103): the pill slides to the tab chosen, the arrow
-// keys move between tabs, and only the chosen tab's part of the page is drawn.
 import { Tabs } from "@base-ui/react/tabs";
 import type { ReactNode } from "react";
 import "./tab-bar.css";

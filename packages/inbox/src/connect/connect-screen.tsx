@@ -1,8 +1,3 @@
-// The widget's sign-in window (design.md 11.2, M3 step 5, D-109). The widget on an app's page opens
-// this page in a small window, with its project and the page's address. Signed in here (or once
-// signed in, coming back here), the person presses Sign in; the server makes a token for that project
-// and address, and this window hands it to the page that opened it, sent to that address only
-// (postMessage with that address as the target), then closes.
 import { WIDGET_TOKEN_MESSAGE, widgetTokenSchema, type SignedInPerson, type WidgetToken } from "@pinpointjs/shared/account";
 import { CircleCheck, LogIn, Unplug } from "lucide-react";
 import { useState } from "react";
@@ -14,11 +9,9 @@ import { EmptyState } from "../ui/empty-state";
 import { AccountLayout } from "../account/account-layout";
 import "./connect-screen.css";
 
-// The page that opened this window, if it is still there.
 type Opener = { postMessage(message: unknown, targetOrigin: string): void } | null;
 export const openerOf = { get: (): Opener => window.opener as Opener, close: () => window.close() };
 
-// What a sign-in window may be asked for: a project key and an address with nothing after its port.
 export function connectAsk(search: URLSearchParams): { project: string; origin: string } | null {
   const project = search.get("project") ?? "";
   const origin = search.get("origin") ?? "";
@@ -62,8 +55,6 @@ export function ConnectScreen({ person }: { person: SignedInPerson }) {
     setProblem(null);
     try {
       const made = await request("POST", "/api/widget-token", widgetTokenSchema, "Signing in on the app", ask);
-      // To the app's address only: if the page that opened this window is now another site, the
-      // browser does not hand the token over.
       opener.postMessage({ type: WIDGET_TOKEN_MESSAGE, ...made }, ask.origin);
       setDone(made);
       openerOf.close();

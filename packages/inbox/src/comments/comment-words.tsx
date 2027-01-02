@@ -1,6 +1,3 @@
-// How the inbox names and marks a comment's kind, status and environment, in one place, so the
-// home's cards and the comments page say the same. Status colours follow the home's four places a
-// comment can stand (D-099): waiting, being worked on, fixed, done.
 import { STATUS_WORDS, type Environment, type Kind, type Status } from "@pinpointjs/shared/inbox";
 import { Ban, Bug, Circle, CircleCheck, CircleCheckBig, CircleHelp, Globe, Laptop, LoaderCircle, MessageCircleReply, MessageSquare, Pencil, Presentation, Rocket, RotateCcw, type LucideIcon } from "lucide-react";
 import { STANDING_OF } from "@pinpointjs/shared/rules";
@@ -15,10 +12,8 @@ export const KINDS: Record<Kind, { icon: LucideIcon; words: string; many: string
 
 export const ENVIRONMENT_WORDS: Record<Environment, string> = { local: "Local", demo: "Demo", production: "Production" };
 
-// Where a comment was made: a computer, a demo shown to people, the live app.
 export const ENVIRONMENT_ICONS: Record<Environment, LucideIcon> = { local: Laptop, demo: Presentation, production: Globe };
 
-// Each status's own mark, coloured by where it stands (waiting, being worked on, fixed, done).
 export const STATUS_ICONS: Record<Status, LucideIcon> = {
   open: Circle,
   reopened: RotateCcw,
@@ -30,16 +25,12 @@ export const STATUS_ICONS: Record<Status, LucideIcon> = {
   wont_do: Ban,
 };
 
-// Shared with the widget's pins (D-157).
 export { STANDING_OF };
 
-// What the person named with a comment is to it: working on it now, the one it was reopened for
-// (whoever worked on it last, D-166), or whoever worked on it before it ended.
 export function holderWords(status: Status): string {
   return status === "in_progress" ? "Being worked on by" : status === "reopened" ? "Reopened for" : "Worked on by";
 }
 
-// The signed-in person's name has "Me" before it; everyone else's name is just their name (D-172).
 export function Named({ name, me }: { name: string; me: string }) {
   if (name !== me) return <>{name}</>;
   return (
@@ -50,8 +41,6 @@ export function Named({ name, me }: { name: string; me: string }) {
   );
 }
 
-// A person's round mark: their initials, or "Me" in solid blue for the signed-in person, in
-// place of their initials (their name still follows it).
 export function Face({ name, me, className }: { name: string; me: string; className: string }) {
   if (name === me) return <span className={`avatar avatar-me ${className}`}>Me</span>;
   return (
@@ -81,5 +70,4 @@ export function StatusTag({ status }: { status: Status }) {
   return <span className={`status-tag status-${STANDING_OF[status]}`}>{statusWords(status)}</span>;
 }
 
-// The first line of a comment's text, for a list line with no title.
 export const firstLine = (text: string): string => text.split(/\r?\n/).find((line) => line.trim() !== "")?.trim() ?? text;

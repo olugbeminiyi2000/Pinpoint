@@ -1,5 +1,3 @@
-// Which page an address is (D-093, D-103): the app's addresses after /inbox, read in one place so
-// the app and its links agree.
 export const PROJECT_TABS = ["people", "roles", "keys", "settings", "record"] as const;
 export type ProjectTab = (typeof PROJECT_TABS)[number];
 

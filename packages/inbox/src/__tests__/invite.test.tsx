@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-// Opening an invite link (11.3, D-103): someone new joins with a name, email and password; someone
-// signed in joins with one press; a used link says so at once.
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";

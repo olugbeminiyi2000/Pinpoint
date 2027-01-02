@@ -1,10 +1,3 @@
-// Your colours (D-180), from the account menu: light, dark or like this computer, and your own main
-// colour, for the inbox and the widget alike. Whatever colour is picked, Pinpoint works out a light
-// and a dark version that stay readable (WCAG, 4.5:1 or more), and the preview shows both as they
-// will look, saying when a version was moved and how far it reads. Reset to default goes back to
-// Pinpoint's blue and the computer's choice. "Colour the page too" (D-183) tints every background,
-// border and word with the colour's hue, never less readable than Pinpoint's own. Nothing changes
-// until Save.
 import { DEFAULT_ACCENT, HEX_COLOUR, READABLE, readableAccent, tintColours, type ThemeAccent } from "@pinpointjs/shared/appearance";
 import type { Appearance } from "@pinpointjs/shared/account";
 import { Check, ExternalLink, RotateCcw } from "lucide-react";
@@ -18,7 +11,6 @@ import { Hint } from "../ui/hint";
 import { TextField } from "../ui/text-field";
 import "./colours-dialog.css";
 
-// A few to start from; any other is typed or picked.
 const PRESETS: [colour: string, name: string][] = [
   [DEFAULT_ACCENT, "Pinpoint blue"],
   ["#0f766e", "Teal"],
@@ -36,7 +28,6 @@ const THEMES: [Appearance["theme"], string][] = [
   ["dark", "Dark"],
 ];
 
-// Pinpoint's own two versions of its blue, as tokens.css holds them: what Reset to default shows.
 const OWN: { light: ThemeAccent; dark: ThemeAccent } = {
   light: { ...readableAccent(DEFAULT_ACCENT).light },
   dark: { accent: "#7c9cff", strong: "#a9bdff", ink: "#0b1220", ratio: readableAccent("#7c9cff").dark.ratio, changed: false },
@@ -52,7 +43,6 @@ export function ColoursDialog({ open, onClose }: { open: boolean; onClose: () =>
   const [typed, setTyped] = useState(saved.accent ?? DEFAULT_ACCENT);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
-  // Opened again: from what is saved.
   useEffect(() => {
     if (!open) return;
     setTheme(saved.theme);
@@ -175,9 +165,6 @@ export function ColoursDialog({ open, onClose }: { open: boolean; onClose: () =>
   );
 }
 
-// One theme's look: the page's own colours for that theme (color-scheme), the main colour's version
-// for it, a button, a link and something chosen on a card over the page, and how far it reads. With
-// the page coloured too, the page, card, borders and words are the tinted ones.
 const PREVIEWED = ["page", "panel", "line", "ink", "soft"];
 function Preview({ side, version, chosen, page }: { side: "light" | "dark"; version: ThemeAccent; chosen: string | null; page: Record<string, string> | null }) {
   const tinted = Object.fromEntries(PREVIEWED.filter((name) => page?.[name]).map((name) => [`--${name}`, page![name]]));

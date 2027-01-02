@@ -1,5 +1,3 @@
-// The record of who changed the project's people, roles, keys and settings, and when (11.6, D-102,
-// D-103, D-105), newest first, in pages. Each entry is one sentence.
 import { changesSchema, type Change } from "@pinpointjs/shared/account";
 import { Crown, FolderPlus, History, KeyRound, Link2, Link2Off, LogOut, PowerOff, RefreshCw, ServerCrash, Settings, ShieldCheck, Trash2, UserCheck, UserMinus, UserPlus } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -33,7 +31,6 @@ const ICONS: Record<Change["what"], ReactNode> = {
   widget_signed_out: <LogOut size={16} />,
 };
 
-// One entry as a sentence: "Ada Lovelace gave Grace Hopper the Developer role."
 export function changeWords(change: Change): string {
   const by = change.by?.name ?? "The server machine";
   const about = change.about?.name ?? "someone";
@@ -80,7 +77,6 @@ export function changeWords(change: Change): string {
 
 export function RecordTab({ projectKey }: AreaProps) {
   const [perPage, setPerPage] = useState(10);
-  // The cursor of each page reached so far: page 1 has none.
   const [cursors, setCursors] = useState<(string | null)[]>([null]);
   const page = cursors.length;
   const cursor = cursors[page - 1];

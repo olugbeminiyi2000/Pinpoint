@@ -1,6 +1,3 @@
-// The signed-in home (D-099): the server's projects, laid out by how many there are so the page
-// fits what is on it (project-views.tsx). It answers "which project?"; a project's own dashboard
-// is a later page. The inbox's comment screens replace the saved pages in M4.
 import { projectCardsSchema, type ProjectCard } from "@pinpointjs/shared/account";
 import { Plus, RefreshCw, ServerCrash } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
@@ -23,7 +20,6 @@ type Projects = { state: "loading" } | { state: "ready"; items: ProjectCard[]; s
 export function HomeScreen({ local, owner }: { local: boolean; owner: boolean }) {
   const [projects, setProjects] = useState<Projects>({ state: "loading" });
 
-  // `quiet`: a background read (useFreshen), which keeps what is shown when it fails.
   const load = useCallback((quiet = false) => {
     if (!quiet) setProjects({ state: "loading" });
     request("GET", "/api/projects", projectCardsSchema, "Reading the projects")

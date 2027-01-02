@@ -1,6 +1,3 @@
-// The inbox app (D-093): asks the server how it runs and who is signed in, then shows the screen
-// that fits. A team server nobody has set up shows setup; a signed-out person signs in and is
-// brought back where they were going; local mode goes straight home.
 import { authStateSchema, type AuthState, type SignedInPerson } from "@pinpointjs/shared/account";
 import { RefreshCw, ServerCrash } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
@@ -35,7 +32,6 @@ export function App() {
     setLoaded({ state: "loading" });
     request("GET", "/api/auth/state", authStateSchema, "Opening Pinpoint")
       .then((auth) => {
-        // Theirs, kept on the server (D-180), replaces this browser's copy.
         takeAppearance(auth.appearance);
         setLoaded({ state: "ready", auth });
       })
@@ -44,7 +40,6 @@ export function App() {
 
   useEffect(load, [load]);
 
-  // Someone signed in: their appearance (D-180) follows from the server.
   const theirs = () =>
     request("GET", "/api/auth/state", authStateSchema, "Opening Pinpoint")
       .then((auth) => takeAppearance(auth.appearance))
@@ -56,14 +51,12 @@ export function App() {
     goTo(next ?? "/");
   };
 
-  // Joined a project from an invite: someone new is signed in by joining; then home, where it shows.
   const joined = (person: SignedInPerson) => {
     void theirs();
     setLoaded((l) => (l.state === "ready" ? { state: "ready", auth: { ...l.auth, person } } : l));
     navigate("/", { replace: true });
   };
 
-  // Signed out on a page that works signed out (an invite): it stays.
   const signedOutHere = () => setLoaded((l) => (l.state === "ready" ? { state: "ready", auth: { ...l.auth, person: null } } : l));
 
   const signOut = async () => {
@@ -75,8 +68,6 @@ export function App() {
     }
   };
 
-  // Each state's own address, so Back and a reload land on the same screen. Changed before the
-  // screen is drawn (a layout effect), so the address never shows another screen's, even for a frame.
   const page = pageOf(path);
   const auth = loaded.state === "ready" ? loaded.auth : null;
   const wanted = auth ? wantedPath(auth, page) : null;
@@ -112,7 +103,6 @@ export function App() {
   if (page.name === "invite" && !local) return <InviteScreen code={page.code} person={state.person} onJoined={joined} onSignedOut={signedOutHere} />;
   if (!state.person) return <SignInScreen onSignedIn={signedIn} />;
   const person = state.person;
-  // The widget's sign-in window (step 5): small, on its own, without the corner button.
   if (page.name === "connect") return <ConnectScreen person={person} />;
   return (
     <AppShell person={person} local={local} wide={page.name === "comments"} onSignOut={() => void signOut()}>
@@ -129,8 +119,6 @@ export function App() {
   );
 }
 
-// Where a state of the server sends an address, or null to stay. A reset or invite link works
-// signed out; local mode has no sign-in, setup or invites.
 export function wantedPath(auth: AuthState, page: Page): string | null {
   const inside = page.name === "home" || page.name === "new-project" || page.name === "project" || page.name === "comments";
   if (page.name === "reset") return null;

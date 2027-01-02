@@ -1,5 +1,3 @@
-// Signing in (design.md 11, M3 step 1): email and password. A wrong one gets the same words
-// whichever was wrong; too many wrong tries are told how long to wait.
 import { signedInPersonSchema, signInSchema, type SignedInPerson } from "@pinpointjs/shared/account";
 import { useRef, useState, type FormEvent } from "react";
 import { request } from "../lib/api";

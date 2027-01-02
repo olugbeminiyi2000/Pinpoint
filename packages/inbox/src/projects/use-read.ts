@@ -1,7 +1,3 @@
-// One read from the server for a page part: loading, ready or failed, and a way to read it again.
-// An answer that comes back after the part has gone, or after a newer read, is dropped.
-// While `live`, it also reads again in the background (useFreshen), so changes made elsewhere show
-// without a reload. A failed background read keeps what is shown: the next one tries again.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type * as z from "zod/mini";
 import { ApiFailure, messageOf, request } from "../lib/api";
@@ -13,7 +9,6 @@ export function useRead<S extends z.ZodMiniType>(path: string, schema: S, what: 
   const [read, setRead] = useState<Read<z.infer<S>>>({ state: "loading" });
   const latest = useRef(0);
 
-  // `quiet`: read again without the skeleton, after a change, so the page does not jump.
   const load = useCallback(
     (quiet = false) => {
       const mine = ++latest.current;

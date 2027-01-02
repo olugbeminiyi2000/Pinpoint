@@ -1,7 +1,4 @@
 // @vitest-environment jsdom
-// The widget's sign-in window (design.md 11.2, M3 step 5, D-109): opened by the widget on an app's
-// page with its project and the page's address; signed out it signs in first and comes back; Sign in
-// makes a token and hands it to the page that opened it, sent to that address only, then closes.
 import { WIDGET_TOKEN_MESSAGE } from "@pinpointjs/shared/account";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -26,7 +23,6 @@ function show() {
   );
 }
 
-// The page that opened the window, standing in for window.opener.
 function withOpener() {
   const opener = { postMessage: vi.fn() };
   const close = vi.fn();

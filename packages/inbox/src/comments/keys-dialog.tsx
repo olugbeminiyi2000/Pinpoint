@@ -1,5 +1,3 @@
-// Every key of the comments page, opened with ? (D-149): nothing is reachable only by a key, and
-// every key is said here and in its button's hint.
 import { Dialog } from "../ui/dialog";
 import { ACTIONS, REPLY_KEY } from "./comment-actions";
 
@@ -12,7 +10,6 @@ export const KEYS: { keys: string[]; does: string }[] = [
   { keys: ["?"], does: "Show these keys" },
 ];
 
-// On the chosen comment: each only when the person may do it, as its button shows.
 export const COMMENT_KEYS: { keys: string[]; does: string }[] = [
   { keys: [REPLY_KEY.toUpperCase()], does: "Write a reply" },
   ...Object.values(ACTIONS).map((a) => ({ keys: [a.key.toUpperCase()], does: a.label })),

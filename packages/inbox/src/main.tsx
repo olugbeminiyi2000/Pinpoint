@@ -1,4 +1,3 @@
-// Starts the inbox app (D-093) in the page the server serves at /inbox.
 import { CSPProvider } from "@base-ui/react/csp-provider";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -13,7 +12,6 @@ const root = document.getElementById("root");
 if (root) {
   createRoot(root).render(
     <StrictMode>
-      {/* The page may run only its own files (the server's content policy): Base UI adds no style tags. */}
       <CSPProvider disableStyleElements>
         <HintProvider>
           <App />

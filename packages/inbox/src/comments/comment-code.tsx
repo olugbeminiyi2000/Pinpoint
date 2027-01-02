@@ -1,6 +1,3 @@
-// Where the comment is in the code (4.4, 4.5): the place to start from, where the part is drawn and
-// where it is used; which version of the code those lines belong to (design.md 15); and the fix:
-// its commit, and the deploy that made it live (12.3).
 import type { ChosenComment } from "@pinpointjs/shared/inbox";
 import { exactTime, timeAgo } from "../home/project-facts";
 import { Hint } from "../ui/hint";

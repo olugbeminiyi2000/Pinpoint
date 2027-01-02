@@ -1,6 +1,3 @@
-// A list a form gathers one entry at a time (D-103): the addresses an app runs at, its shared
-// folders. Each entry is checked with the server's own schema as it is typed, once its box has been
-// left or Add pressed; an entry typed but not yet added counts when the form is sent.
 import { useState } from "react";
 import type * as z from "zod/mini";
 import { sentence } from "./use-form";
@@ -22,7 +19,6 @@ export function useList(itemSchema: z.ZodMiniType<string>, initial: readonly str
     return true;
   };
 
-  // On sending the form: the list, with an entry still in the box added; null when that entry is wrong.
   const take = (): string[] | null => {
     if (!typed) return items;
     setChecked(true);

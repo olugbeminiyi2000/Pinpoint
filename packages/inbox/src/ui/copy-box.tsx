@@ -1,15 +1,10 @@
-// Text to copy into somewhere else (D-103): an invite link, the lines that put Pinpoint in an app.
-// The Copy button says when it worked; where the browser refuses, the text is selected instead so
-// it can be copied by hand.
 import { Check, ChevronDown, ChevronUp, Copy } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "./button";
 import "./copy-box.css";
 
-// FOLDED_LINES: how many lines a long text shows until it is opened (D-167). Copy always takes all of it.
 const FOLDED_LINES = 10;
 
-// `fold`: a long text opens folded to its first lines, with a button to read the rest.
 export function CopyBox({ label, text, file, fold }: { label: string; text: string; file?: string; fold?: { more: string; less: string } }) {
   const [copied, setCopied] = useState<"no" | "yes" | "by-hand">("no");
   const [open, setOpen] = useState(false);

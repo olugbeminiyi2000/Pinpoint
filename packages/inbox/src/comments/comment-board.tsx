@@ -1,8 +1,3 @@
-// The board (D-062, D-149, M4 step 5): the same comments as the list, in four columns by where each
-// stands (the home's four places), each column read from the server with the page's filters and
-// paged on its own. A card moves by dragging it to another column, or by its menu, which works
-// from the keyboard and on a phone; only to a column an action the person may do leads to. A
-// move is the same action as the comment's own buttons, with the same boxes and refusals.
 import type { Permission } from "@pinpointjs/shared/account";
 import { commentLinesSchema, type CommentCounts, type CommentLine, type Status } from "@pinpointjs/shared/inbox";
 import { Menu } from "@base-ui/react/menu";
@@ -30,11 +25,8 @@ export const COLUMNS: { part: Standing; words: string; statuses: Status[] }[] = 
   statuses: (Object.keys(STANDING_OF) as Status[]).filter((status) => STANDING_OF[status] === s.part),
 }));
 
-// The status each column is named for: a card in it says its status only when it is another one
-// (Reopened among the waiting, Live among the fixed, Answered or Won't do among the done).
 const COLUMN_STATUS: Record<Standing, Status> = { waiting: "open", in_progress: "in_progress", fixed: "fixed", done: "accepted" };
 
-// The statuses a column asks for: its own, narrowed by the status filter. None: it shows nothing.
 export const columnStatuses = (column: Standing, chosen: readonly Status[]): Status[] =>
   COLUMNS.find((c) => c.part === column)!.statuses.filter((s) => chosen.length === 0 || chosen.includes(s));
 
@@ -45,7 +37,7 @@ type BoardProps = {
   counts: CommentCounts | null;
   held: readonly Permission[];
   me: string;
-  fresh: number; // changes when something changed elsewhere: every column reads again
+  fresh: number;
   onChoose: (number: string) => void;
   onChanged: () => void;
 };
@@ -53,7 +45,7 @@ type BoardProps = {
 type Pending = { number: string; actions: Action[] } | null;
 
 export function CommentBoard({ projectKey, view, now, counts, held, me, fresh, onChoose, onChanged }: BoardProps) {
-  const [shown, setShown] = useState<Standing>("waiting"); // the one column a narrow screen shows
+  const [shown, setShown] = useState<Standing>("waiting");
   const [dragging, setDragging] = useState<CommentLine | null>(null);
   const [over, setOver] = useState<Standing | null>(null);
   const [choosing, setChoosing] = useState<Pending>(null);
@@ -178,7 +170,6 @@ type ColumnProps = {
 
 function Column({ projectKey, column, view, now, total, held, me, fresh, narrowShown, dragging, over, onChoose, onAct, onDrag, onOver, onDrop }: ColumnProps) {
   const statuses = columnStatuses(column.part, view.status);
-  // Each column keeps its own pages; a change of filters starts them again.
   const filters = filterQuery({ ...view, status: [] }, now).toString();
   const [pages, setPages] = useState<string[]>([]);
   useEffect(() => setPages([]), [filters, view.status.join(","), view.rows]);
@@ -196,7 +187,6 @@ function Column({ projectKey, column, view, now, total, held, me, fresh, narrowS
 
   useEffect(() => {
     if (fresh > 0) read.refresh();
-    // Only a new change elsewhere reads again; the read itself is not a reason.
   }, [fresh]);
 
   const canDrop = dragging !== null && movesTo(dragging, column.part, held, me).length > 0;
@@ -218,7 +208,6 @@ function Column({ projectKey, column, view, now, total, held, me, fresh, narrowS
       }}
       onDrop={(event: DragEvent) => {
         event.preventDefault();
-        // A browser drops only where the drag-over allowed it; the move checks again in any case.
         if (dragging) onDrop(dragging);
       }}
     >
@@ -273,7 +262,6 @@ function Column({ projectKey, column, view, now, total, held, me, fresh, narrowS
 function Card({ line, chosen, href, actions, onChoose, onAct, onDrag }: { line: CommentLine; chosen: boolean; href: string; actions: Action[]; onChoose: (number: string) => void; onAct: (number: string, action: Action) => void; onDrag: (line: CommentLine | null) => void }) {
   const plain = (event: MouseEvent<HTMLAnchorElement>) => !(event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
   const link = appLink(href);
-  // Dragged only by an action that moves it to another column: passing on moves it nowhere.
   const movable = actions.some((a) => MOVES_TO[a.name] !== null);
   return (
     <li

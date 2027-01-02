@@ -1,5 +1,3 @@
-// The alert above a sign-in form. A wait for too many wrong tries counts down on screen; a screen
-// reader hears the wait once, not a new number every second.
 import type { useFailure } from "../lib/use-failure";
 import { Alert } from "../ui/alert";
 

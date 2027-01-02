@@ -1,4 +1,3 @@
-// A small turning ring, for a button that is waiting on the server.
 import "./spinner.css";
 
 export function Spinner({ label }: { label?: string }) {

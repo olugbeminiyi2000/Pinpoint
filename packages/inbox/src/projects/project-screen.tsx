@@ -1,7 +1,3 @@
-// A project's own pages (D-103, D-105): its people, its roles, its keys, its settings and the record
-// of changes, each a tab with its own address. Only the tabs the person's role allows are shown:
-// everyone on a project has Keys, for their own agents. Local mode has one person and no keys, so it
-// has no people, roles or keys to manage.
 import { projectAccessSchema, type Permission, type ProjectAccess } from "@pinpointjs/shared/account";
 import { ArrowLeft, ArrowRight, FolderX, History, KeyRound, Lock, RefreshCw, ServerCrash, Settings, ShieldCheck, Users } from "lucide-react";
 import { useLayoutEffect, type ReactNode } from "react";
@@ -34,8 +30,6 @@ const TABS: { value: ProjectTab; label: string; icon: ReactNode; needs: Permissi
   { value: "record", label: "Record", icon: <History size={16} aria-hidden="true" />, needs: "people", team: false },
 ];
 
-// The tabs a person may open on a project: those their role allows, less people, roles and keys in
-// local mode.
 export function tabsFor(access: Pick<ProjectAccess, "permissions">, local: boolean): ProjectTab[] {
   return TABS.filter((tab) => access.permissions.includes(tab.needs) && !(local && tab.team)).map((tab) => tab.value);
 }
@@ -45,7 +39,6 @@ export function ProjectScreen({ projectKey, tab, local, owner }: { projectKey: s
   const allowed = read.state === "ready" ? tabsFor(read.data, local) : [];
   const first = allowed[0];
 
-  // The project's own address opens its first tab the person may use.
   useLayoutEffect(() => {
     if (tab === null && first) navigate(projectPath(projectKey, first), { replace: true });
   }, [tab, first, projectKey]);
@@ -154,7 +147,6 @@ export function ProjectScreen({ projectKey, tab, local, owner }: { projectKey: s
   );
 }
 
-// Told only to those who manage the settings (9.5): the project's space is running out, or used up.
 function SpaceWarning({ access }: { access: ProjectAccess }) {
   if (!access.space) return null;
   const share = access.space.used_bytes / access.space.limit_bytes;

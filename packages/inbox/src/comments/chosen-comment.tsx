@@ -1,7 +1,3 @@
-// The right of the comments page (13.1, M4 step 4): the comment chosen in the list, read on its own,
-// so it shows even when the filters no longer list it. What it says, where and by whom, and what
-// the person may do to it, stay at the top; below, behind tabs held in the address: its pictures
-// and thread with the reply box, what happened before it, its places in the code, and its brief.
 import type { Permission } from "@pinpointjs/shared/account";
 import { chosenCommentSchema, type ChosenComment as Chosen } from "@pinpointjs/shared/inbox";
 import { OpenInAppButton } from "../home/open-app";
@@ -36,10 +32,10 @@ type Props = {
   focusOnOpen: number;
   held: readonly Permission[];
   me: string;
-  extrasMost: number; // links and images the project allows on one comment (D-156)
-  appAddresses: readonly string[]; // the app's addresses, for Open in app (13.3, D-158)
-  fresh: number; // changes when a comment was changed elsewhere on the page (the board): read again
-  onChanged: () => void; // the list and counts read again, quietly
+  extrasMost: number;
+  appAddresses: readonly string[];
+  fresh: number;
+  onChanged: () => void;
 };
 
 export function ChosenComment({ number, tab, onTab, onBack, focusOnOpen, held, me, extrasMost, appAddresses, fresh, onChanged }: Props) {
@@ -51,7 +47,6 @@ export function ChosenComment({ number, tab, onTab, onBack, focusOnOpen, held, m
     if (fresh > 0) read.refresh();
   }, [fresh]);
 
-  // Enter on a line brings the keyboard here, to the comment's heading.
   useEffect(() => {
     if (focusOnOpen > 0) heading.current?.focus();
   }, [focusOnOpen, shown?.number]);
@@ -101,15 +96,12 @@ function ChosenBody({ comment, tab, onTab, held, me, extrasMost, appAddresses, h
   const mayReply = held.includes("reply");
   const actions = actionsFor(comment, held, me);
   const passes = comment.thread.filter((e) => e.type === "passed").length;
-  // Those named with @ as it was made (D-169), each once.
   const tagged = [...new Set(comment.thread.filter((e) => e.type === "tagged" && e.to).map((e) => e.to!.name))];
   const replies = comment.thread.filter((e) => e.type !== "created").length;
   const before = storyOf(comment).length - 1;
-  // With no title, the comment's first line is its heading, as in the list, and the rest its text.
   const heading = comment.title ?? firstLine(comment.text);
   const rest = comment.title ? comment.text : comment.text.slice(comment.text.indexOf(heading) + heading.length).trim();
 
-  // R: the reply box, on the Comment tab, once it is drawn.
   useEffect(() => {
     if (wantsReply > 0 && tab === "comment") replyBox.current?.focus();
   }, [wantsReply, tab]);
@@ -229,7 +221,6 @@ function ChosenBody({ comment, tab, onTab, held, me, extrasMost, appAddresses, h
   );
 }
 
-// A person in the comment's facts: their round mark (initials, or Me), then their name.
 function Person({ name, me }: { name: string; me: string }) {
   return (
     <span className="chosen-who">
@@ -239,7 +230,6 @@ function Person({ name, me }: { name: string; me: string }) {
   );
 }
 
-// On a narrow screen the comment takes the list's place: this goes back to it (as Esc does).
 function BackButton({ onBack }: { onBack: () => void }) {
   return (
     <Hint text="Back to the list (Esc)">

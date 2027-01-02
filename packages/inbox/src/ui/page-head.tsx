@@ -1,5 +1,3 @@
-// The head of a page opened from another (D-103): a Back button and blue breadcrumbs saying where
-// it sits, then its title with its tags and its actions on the right.
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { appLink } from "../lib/router";

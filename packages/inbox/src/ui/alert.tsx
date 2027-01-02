@@ -1,4 +1,3 @@
-// A message about the whole screen or form, above it: what went wrong, or something to know.
 import { CircleAlert, Info } from "lucide-react";
 import type { ReactNode } from "react";
 import "./alert.css";

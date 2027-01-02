@@ -1,8 +1,4 @@
 // @vitest-environment jsdom
-// Your colours (D-180): light or dark and your own main colour, kept with you on the server so the
-// inbox and the widget follow one choice. The server's copy is put on the page when the inbox opens;
-// the dialog shows both themes as they will look, says when a colour was moved to stay readable,
-// checks a written colour as it is typed, saves, and resets to Pinpoint's own.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { accentVariables, appearanceVariables, readableAccent, tintColours } from "@pinpointjs/shared/appearance";
@@ -57,7 +53,6 @@ describe("your colours, kept on the server (D-180)", () => {
     expect(root.getAttribute("data-theme")).toBe("dark");
     expect(accentOnPage()).toBe(accentVariables("#0f766e")!.accent);
     expect(root.style.getPropertyValue("--accent-ink")).toBe("light-dark(#ffffff, #0b1220)");
-    // Kept for the next visit's first paint.
     expect(localStorage.getItem(THEME_KEY)).toBe("dark");
     expect(JSON.parse(localStorage.getItem(ACCENT_KEY)!)).toEqual(accentVariables("#0f766e"));
   });
@@ -71,7 +66,6 @@ describe("your colours, kept on the server (D-180)", () => {
   });
 
   it("leaves the page's own colours alone with a colour but the page not in it, so menus and tabs keep their backgrounds", async () => {
-    // Left over from the page in the colour, switched off since.
     root.style.setProperty("--panel", "light-dark(#000000, #ffffff)");
     start({ theme: "light", accent: "#0f766e", tint: false });
     await screen.findByRole("button", { name: "Ada Lovelace: account menu" });
@@ -118,7 +112,6 @@ describe("the Your colours dialog", () => {
     expect(within(lightPreview!).getByText(light.accent)).toBeTruthy();
     expect(within(lightPreview!).getByText(`${light.ratio.toFixed(1)}:1`)).toBeTruthy();
     expect(darkPreview!.style.getPropertyValue("--accent")).toBe(dark.accent);
-    // Nothing changes on the page until Save.
     expect(accentOnPage()).toBe("");
     await userEvent.click(within(box).getByRole("radio", { name: "Dark" }));
     await userEvent.click(within(box).getByRole("button", { name: "Save" }));

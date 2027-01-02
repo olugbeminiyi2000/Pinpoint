@@ -1336,6 +1336,7 @@ These are fixed rules. Breaking one is a bug.
 | Server | Hono on Node.js | Small, fast, standard Request and Response |
 | Database | PostgreSQL through Kysely, behind the store interface (9.2, D-023, D-125) | Full-text and trigram search built in; Kysely keeps SQL visible and typed and writes it in the accent of Postgres, MySQL, SQLite and SQL Server, so one store serves the SQL family; other databases plug in as another store, chosen with one setting (D-076) |
 | Checks on data | zod | One schema used by widget, server and MCP |
+| Explanations of the code | Rapid Docs notes in `.rapid-docs/`, not comments (D-224) | Full explanations without crowding the code; each stays attached to the part it explains and is flagged when that part changes |
 | Inbox | React with Vite, served by the server; plain CSS on style variables in the widget's look; Base UI for menus and hints; checks with zod's small edition, `zod/mini` (D-093, D-094) | Fast to build; no Next needed for one app; the same component library as the sample app and the real app; the page carries only the zod it uses |
 | MCP server | The official MCP TypeScript SDK, stdio transport | Standard; Claude Code starts it directly |
 | Tests | Vitest for units, Playwright for whole flows in a real browser | Same as the user knows from the real app, plus real-browser checks for picking and pictures |

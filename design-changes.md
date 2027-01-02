@@ -2841,3 +2841,12 @@ Kinds:
 - **Found by:** the browser tests in the round for D-222.
 - **Affects:** packages/cli/src/commands.ts, packages/mcp/src/tools.ts, their tests, design.md 14.7
 - **Decided by:** me, in the release round the user asked for
+
+## D-224 (2 Jan 2027): The code's explanations live in Rapid Docs notes, not in comments
+
+- **What changed:** the explanations that were comments in Pinpoint's code move out of the files into Rapid Docs notes, kept in `.rapid-docs/` beside the code, one JSON file for each code file. Each note is attached to the exact part of the code it explains (a function, a list, a call) by the part's shape, not its line number, so it stays attached when code moves and is flagged when the part it explains changes. Every part of every file gets a note, the import lines included, until Rapid Docs reports nothing undocumented; contributors may add notes but need not. Only lines the tools themselves read stay in the code (such as `eslint-disable` and `@ts-expect-error`). `.rapid-docs/` was ignored by git as an editor's notes; it is now part of the repository, and the one test note in it is removed.
+- **How:** one file first, `packages/cli/src/agent-safety.ts`, checked by the user in the editor; then the rest, package by package. Notes are written with Rapid Docs' MCP server; people read and write them with its VS Code extension. Improving Pinpoint says how to install both.
+- **Why:** the user asked for it. An explanation in the file is either full and crowds the code, or short and too thin to help; a note beside the file can say everything without crowding it. Rapid Docs is the user's own open-source tool.
+- **Cost, said plainly:** reading the code on GitHub shows no explanations; they are in `.rapid-docs/`, plain JSON, readable best through the extension.
+- **Affects:** .gitignore, .rapid-docs/, packages/cli/src/agent-safety.ts (first), design.md 18, CLAUDE.md, docs/improving.md, README.md
+- **Decided by:** the user ("move everything", one pilot file first, the MCP server; "tell them to install the extension and the MCP server")

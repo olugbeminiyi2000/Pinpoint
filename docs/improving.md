@@ -47,6 +47,21 @@ The browser tests run in Chrome. To run them as Safari, set `PP_E2E_BROWSER=webk
 
 **A test counts only if it can fail.** After writing one, break the code it checks on purpose and run it: it must fail, and say why. Then put the code back. A test that still passes with the code broken checks nothing.
 
+## Explanations of the code
+
+Pinpoint's code has no comments explaining it. The explanations are notes kept beside it with [Rapid Docs](https://github.com/olugbeminiyi2000/rapid-docs), in the `.rapid-docs/` folder: one JSON file for each code file. Each note is attached to the exact part it explains, a function, a list or a call, by the part's shape rather than its line number. It stays attached when the code around it moves, and it is flagged when the part itself changes, so an explanation never silently goes out of date.
+
+To read and write them, install both:
+
+- **The VS Code extension.** Download the latest `.vsix` from [Rapid Docs' releases](https://github.com/olugbeminiyi2000/rapid-docs/releases/latest). In VS Code, open Extensions, then the **...** menu, then **Install from VSIX...**, and pick the file. Open a file of Pinpoint: its notes list in the sidebar, and a part whose code changed shows in the Problems panel.
+- **The MCP server**, so your coding agent reads and writes the notes too. With Claude Code:
+
+```
+claude mcp add rapid-docs -- npx -y rapid-docs-mcp-server
+```
+
+Notes are welcome in a contribution but not required: the maintainer keeps every part of the code noted, the import lines included. If you change a part that has a note, updating it helps; if code you add needs explaining, write a note rather than a comment. Only lines a tool reads stay in the code, such as `eslint-disable`.
+
 ## How a change is made
 
 Pinpoint keeps a record of why it is the way it is. A change goes into all of it:

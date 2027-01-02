@@ -88,7 +88,7 @@ The docs live in [`docs/`](docs/), and the docs site is made from them (`site/`)
 | Comment, work on comments, or run the inbox | [Commenting on the app](docs/for-reviewers.md), [Working on comments](docs/for-developers.md), [The inbox](docs/inbox.md) |
 | Look up a command or a setting | [Commands](docs/commands.md), [Every setting](docs/running.md#every-setting) |
 | Understand how it works, layer by layer | [How Pinpoint works](docs/README.md) |
-| Change Pinpoint itself | [Improving Pinpoint](docs/improving.md) |
+| Change Pinpoint itself | [Improving Pinpoint](docs/improving.md); the code is explained in [Rapid Docs](https://github.com/olugbeminiyi2000/rapid-docs) notes, not comments |
 
 The whole design is in [design.md](design.md), and every decision since, numbered D-001 onward, in [design-changes.md](design-changes.md).
 

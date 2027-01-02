@@ -6,21 +6,15 @@ import type { StampOptions } from "../stamp/plugin";
 import { cacheKey } from "./cache-key";
 import { readCache, writeCache } from "./stamp-cache";
 
-// Stamps one file through the stamping cache (design.md 4.6, D-017). Used by the loader during
-// the build and by the join after it, with the same inputs, so the join finds what the loader
-// stored and both get the same piece.
-
 export type CacheSettings = {
   cacheDir: string;
-  plugin: string; // pluginFingerprint() of the bundled loader
+  plugin: string;
   sourceFolders: readonly string[];
   sharedFolders: readonly string[];
 };
 
 const prints = new Map<string, string>();
 
-// The plugin's fingerprint: SHA-256 of the bundled loader file. Any change to the plugin
-// changes it, so neither cache can serve output from an older plugin (D-042).
 export function pluginFingerprint(loaderFile: string): string {
   let print = prints.get(loaderFile);
   if (!print) {

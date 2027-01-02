@@ -9,16 +9,8 @@ import type { SavedSettings } from "../next/with-pinpoint";
 import { gitCommit } from "./git-commit";
 import { buildPaths } from "./paths";
 
-// The pinpoint-build command (design.md 4.6, 4.7):
-//   pinpoint-build next build          stamps the build and writes its manifest
-//   pinpoint-build --dev next dev      stamps readable ids while developing (design.md 15)
-// Before the command: removes the last build's files and trims the stamping cache. This is done
-// here and not in next.config, because Next can load its config more than once in one build.
-// After a build: the join makes the manifest and checks the built app against it (join.ts).
-
 export type RunResult = { exitCode: number; join: JoinResult | null };
 
-// A dev run only trims the cache: it writes no manifest, so the last build's stays.
 export function prepare(root: string, dev = false): void {
   const paths = buildPaths(root);
   pruneCache(paths.cache);
@@ -40,7 +32,6 @@ export function join(root: string, loaderFile = path.join(__dirname, "loader.cjs
 
 function runCommand(command: string[], env: NodeJS.ProcessEnv, cwd: string): Promise<number> {
   return new Promise((resolve, reject) => {
-    // Through the shell, so "next" is found in node_modules/.bin as in an npm script.
     const child = spawn(command.join(" "), { cwd, env, stdio: "inherit", shell: true });
     child.on("error", reject);
     child.on("exit", (code, signal) => resolve(code ?? (signal ? 1 : 0)));

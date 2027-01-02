@@ -3,16 +3,11 @@ import path from "node:path";
 import type { Piece } from "@pinpointjs/shared";
 import { splitId } from "../ids/element-id";
 
-// Reads the ids written into the built app and finds any the manifest cannot lead back to a tag
-// (D-042). They appear as attributes in pages (data-pp="h2k8w1q04") and as props in code
-// ("data-pp":"h2k8w1q04", escaped inside the payloads Next writes as text). Next's own cache
-// folder is passed over: it is not the app.
-
 const ID_ATTR = /data-pp(?:-at|-sc)?\\*"?\s*[:=]\s*\\*"([0-9a-z ]+)\\*"/g;
 const READ = new Set([".js", ".html", ".rsc", ".body", ".json", ".txt"]);
 
 export type OutputCheck = {
-  found: number; // different ids seen
+  found: number;
   unknown: { id: string; file: string }[];
 };
 

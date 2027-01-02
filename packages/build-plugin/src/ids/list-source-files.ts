@@ -1,12 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// Every file the plugin may stamp: .tsx and .jsx files under the source folders, as paths from
-// the app's folder with forward slashes. node_modules and tests are never entered.
 export const STAMPED_EXTENSIONS = [".tsx", ".jsx"];
 
-// Tests are never part of the built app, so they are left out: in a real app (D-185) they
-// were a third of the files and filled the build's messages with "components" that were not.
 const TEST_FILE = /\.(test|spec)\.[jt]sx?$/;
 
 export function listSourceFiles(root: string, folders: readonly string[]): string[] {

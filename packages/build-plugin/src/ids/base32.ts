@@ -1,10 +1,7 @@
 import crypto from "node:crypto";
 
-// Ids are written in base32 with a 32-letter alphabet that leaves out i, l, o and u, so no
-// two characters look alike (design.md 4.3).
 export const ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz";
 
-// A whole number 0 or above, in base32 with no padding: 0 is "0", 31 is "z", 32 is "10".
 export function toBase32(n: number): string {
   if (!Number.isInteger(n) || n < 0) throw new RangeError(`Pinpoint: ${n} is not a whole number 0 or above.`);
   let out = "";
@@ -26,7 +23,6 @@ export function fromBase32(text: string): number | null {
   return n;
 }
 
-// The first `chars` × 5 bits of the SHA-256 of `text`, as `chars` base32 characters.
 export function hashBase32(text: string, chars: number): string {
   const bytes = crypto.createHash("sha256").update(text).digest();
   let out = "";

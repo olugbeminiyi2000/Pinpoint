@@ -1,23 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// The Turbopack rule condition that keeps the loader to the host app's own source
-// folders (design.md 4.7, D-013). A folder glob in the rule's name matched no file
-// in the stamping spike, so the folders become a RegExp path condition instead.
-
 export const DEFAULT_SOURCE_FOLDERS: readonly string[] = ["src"];
 
 export type SourceCondition = {
   all: [{ not: "foreign" }, { path: RegExp }];
 };
 
-// Thrown when the setting is wrong. The build stops with this message, because a
-// wrong folder would otherwise stamp nothing and say nothing.
 export class SourceFolderError extends Error {
   override name = "SourceFolderError";
 }
 
-// "./src/", "src\\app" and "src/app" all become "src/app".
 export function normaliseFolder(folder: string): string {
   return folder
     .trim()
@@ -31,10 +24,6 @@ function escapeForRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 }
 
-// Checks every folder, then builds the condition. `root` is the host app's folder;
-// each source folder must exist inside it. Turbopack matches the condition against paths from
-// its own root folder, which in a monorepo is above the app (next/turbopack-root.ts), so
-// `prefix` is the app's folder seen from there: "" for a lone app, "apps/sample/" in ours.
 export function sourceCondition(
   folders: readonly string[] = DEFAULT_SOURCE_FOLDERS,
   root: string = process.cwd(),

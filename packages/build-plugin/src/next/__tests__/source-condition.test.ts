@@ -4,7 +4,6 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { normaliseFolder, SourceFolderError, sourceCondition } from "../source-condition";
 
-// A made-up host app folder with a few source folders.
 let root: string;
 beforeAll(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), "pp-source-"));
@@ -15,7 +14,6 @@ beforeAll(() => {
 });
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
 
-// Turbopack gives the condition the file path relative to the app, with "/" separators.
 function matches(folders: string[], file: string): boolean {
   return sourceCondition(folders, root).all[1].path.test(file);
 }

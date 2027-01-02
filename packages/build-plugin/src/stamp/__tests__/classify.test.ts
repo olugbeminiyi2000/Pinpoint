@@ -5,7 +5,6 @@ import { componentOf, isComponentName, stampKind, type StampKind } from "../clas
 
 type Seen = { tag: string; kind: StampKind | null; component: string | null };
 
-// Runs our rules on every opening tag of `source`, in source order.
 function classify(source: string): Seen[] {
   const seen: Seen[] = [];
   const collector: PluginObj = {
@@ -19,8 +18,6 @@ function classify(source: string): Seen[] {
   return seen;
 }
 
-// The ground truth: what the real JSX compiler turns the tag into. Text ("div") means the
-// browser draws it; anything else is a reference to a component.
 function compilerKind(tag: string): StampKind {
   const result = transformSync(`<${tag} />;`, {
     babelrc: false,
@@ -39,7 +36,6 @@ function compilerKind(tag: string): StampKind {
   return kind;
 }
 
-// A small fixed-seed random generator, so a failure can be run again exactly.
 function random(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
@@ -48,8 +44,6 @@ function random(seed: number): () => number {
   };
 }
 
-// Random names of every shape JSX allows: plain (letters, digits, _, $, -, non-English
-// letters), dotted (a.b.C) and namespaced (a:b).
 function randomTags(count: number): string[] {
   const next = random(20261209);
   const pick = (chars: string) => chars[Math.floor(next() * chars.length)]!;
@@ -132,7 +126,6 @@ describe("the component a tag sits in", () => {
   it("does not take a constant in capitals for a component when a callback is stored in it through a call (D-185)", () => {
     expect(componentsOf(`const ROWS = items.map((item) => <tr />);`)).toEqual({ tr: null });
     expect(componentsOf(`function Table() { const CELLS = Array.from({ length: 3 }, () => <td />); return <table />; }`)).toEqual({ td: "Table", table: "Table" });
-    // Its own name, or a plain arrow stored in it, still names a component.
     expect(componentsOf(`function PDF() { return <iframe />; }`)).toEqual({ iframe: "PDF" });
     expect(componentsOf(`const UI = () => <main />;`)).toEqual({ main: "UI" });
     expect(componentsOf(`const Card = memo(() => <div />);`)).toEqual({ div: "Card" });

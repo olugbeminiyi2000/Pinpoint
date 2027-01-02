@@ -45,9 +45,6 @@ describe("writeFileAtomic", () => {
     expect(fs.readFileSync(target, "utf8")).toBe("second");
   });
 
-  // Reads the target every few milliseconds while the writers run, and keeps any read that is
-  // not one whole text. The failure from the stamping spike: two processes wrote one file at the
-  // same moment, and a shorter write landed on a longer one, leaving a mix of both (D-015).
   async function whileReading(target: string, writers: Promise<void>[]) {
     const torn: string[] = [];
     let reads = 0;
@@ -57,7 +54,6 @@ describe("writeFileAtomic", () => {
         reads++;
         if (!isWhole(text)) torn.push(text.slice(0, 40));
       } catch {
-        // Windows: the file is being replaced at this moment. A reader then tries again.
       }
     }, 5);
     try {
@@ -71,7 +67,6 @@ describe("writeFileAtomic", () => {
     expect(tempFilesLeft()).toEqual([]);
   }
 
-  // A cache entry: both passes of one file, and more, write the same key at once.
   it(
     "keeps a cache entry whole while 8 processes write it at once and it is read",
     async () => {
@@ -82,8 +77,6 @@ describe("writeFileAtomic", () => {
     120_000,
   );
 
-  // Harder than anything Pinpoint does: every write replaces, and the texts differ in content
-  // and length.
   it(
     "keeps the file whole while 4 processes replace it with different texts and it is read",
     async () => {

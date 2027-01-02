@@ -29,7 +29,6 @@ describe("base32", () => {
     expect(hashBase32("src/a.tsx", 8)).toBe(hashBase32("src/a.tsx", 8));
     expect(hashBase32("src/a.tsx", 8)).not.toBe(hashBase32("src/b.tsx", 8));
     expect(hashBase32("src/a.tsx", 12).startsWith(hashBase32("src/a.tsx", 8))).toBe(true);
-    // SHA-256("abc") starts ba7816bf: 10111 01001 11100 00001 0110 -> "q", "9", "w", "1"
     expect(hashBase32("abc", 4)).toBe("q9w1");
   });
 });
@@ -58,7 +57,6 @@ describe("element ids", () => {
 });
 
 describe("the file-code table", () => {
-  // A stand-in hash that makes clashes on purpose: every path starting "x" shares one code.
   const clashing = (text: string) => (text.startsWith("x") && !text.includes("#") ? "SAME" : `c:${text}`);
 
   it("gives each path its own code", () => {

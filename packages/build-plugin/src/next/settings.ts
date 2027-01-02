@@ -1,11 +1,10 @@
 import { PROJECT_KEY_PATTERN } from "@pinpointjs/shared";
 import { DEFAULT_SOURCE_FOLDERS, normaliseFolder, SourceFolderError } from "./source-condition";
 
-// What the host app tells withPinpoint (design.md 4.7).
 export type PinpointOptions = {
   project: string;
-  sourceFolders?: readonly string[]; // which folders to stamp; ["src"] if left out (D-013)
-  sharedFolders?: readonly string[]; // which of them hold shared parts (4.5)
+  sourceFolders?: readonly string[];
+  sharedFolders?: readonly string[];
 };
 
 export type PinpointSettings = {
@@ -14,8 +13,6 @@ export type PinpointSettings = {
   sharedFolders: string[];
 };
 
-// "1" stamps for a build, with a manifest; "dev" stamps readable ids (design.md 15). Anything
-// else, including nothing, leaves the app's build exactly as it was.
 export type BuildSwitch = "build" | "dev" | null;
 
 export function buildSwitch(value = process.env.PINPOINT_BUILD): BuildSwitch {

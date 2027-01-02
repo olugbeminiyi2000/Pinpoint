@@ -15,7 +15,6 @@ beforeEach(() => {
   fs.mkdirSync(path.join(app, "src/components"), { recursive: true });
   fs.writeFileSync(path.join(app, "src/page.tsx"), "export default () => <main />;");
   fs.writeFileSync(path.join(app, "src/components/card.tsx"), "export const Card = () => <div />;");
-  // Tests, never part of the built app, are left out of the table (D-185).
   fs.mkdirSync(path.join(app, "src/__tests__"));
   fs.writeFileSync(path.join(app, "src/__tests__/page.tsx"), "export const Helper = () => <i />;");
   fs.writeFileSync(path.join(app, "src/components/card.test.tsx"), "export const T = () => <b />;");
@@ -29,9 +28,7 @@ afterEach(() => {
   else process.env.PINPOINT_BUILD = before;
 });
 
-// Rule conditions are matched from Turbopack's root; this app is its own root.
 const config = { turbopack: { root: "." }, reactStrictMode: true };
-// Next's other form, a function of the build's phase (the real app's, D-185).
 const configOfPhase = (phase: string) => ({ ...config, env: { PHASE: phase } });
 
 type Ruled = { env: Record<string, string>; reactStrictMode: boolean; turbopack: { rules: Record<string, { loaders: [{ loader: string }] }> } };
@@ -77,7 +74,6 @@ describe("withPinpoint", () => {
       const wrapped = withPinpoint(made, { project: "sample" }, app, loader) as unknown as (phase: string, context: object) => Ruled | Promise<Ruled>;
       expect(typeof wrapped).toBe("function");
       const out = await wrapped("phase-production-build", { defaultConfig: {} });
-      // The app's own config, with the phase it was given, and Pinpoint's rule beside it.
       expect(out.env.PHASE).toBe("phase-production-build");
       expect(out.env.PINPOINT_BUILD_INFO).toContain('"project":"sample"');
       expect(out.reactStrictMode).toBe(true);
@@ -89,7 +85,6 @@ describe("withPinpoint", () => {
   it("tells the app's pages which build they are, for the loader to hand to each comment", () => {
     process.env.PINPOINT_BUILD = "dev";
     const out = withPinpoint(config, { project: "sample" }, app, loader) as typeof config & { env: Record<string, string> };
-    // The test app is not in a git repository: no commit, so its lines may not match one.
     expect(JSON.parse(out.env.PINPOINT_BUILD_INFO!)).toEqual({ project: "sample", mode: "dev", environment: "local", commit: null, changed: true });
     process.env.PINPOINT_ENVIRONMENT = "staging";
     try {

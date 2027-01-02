@@ -2,26 +2,13 @@ import { template, type NodePath } from "@babel/core";
 import * as t from "@babel/types";
 import { givenName, isComponentName, isFragment } from "./classify";
 
-// Server components leave no trace in the browser (D-027): React in the browser never sees
-// them, so where they were used is lost. This makes them leave one (D-028).
-//
-// Every component use already receives its use id as the prop `data-pp-at` (layer 1, step 4).
-// In a file that may run on the server (no "use client"), each component passes the use ids
-// it received on to what it returns, as the prop `data-pp-sc` ("server chain"):
-//   - returned element (<main>): the ids become an attribute in the page, and React in the
-//     browser keeps them on that element's fiber;
-//   - returned client component: they become a prop of a component that does have a fiber;
-//   - returned server component: they are joined onto its own id, and it passes them on.
-// The value is its own use id followed by the ids it was given: innermost first.
-// Nothing is wrapped, so parents that clone or inspect their children are not affected.
-
 export const USE_ATTR = "data-pp-at";
 export const SERVER_CHAIN_ATTR = "data-pp-sc";
 
 export type ServerUsesReport = {
-  components: number; // components given the pass-on
-  roots: number; // returned tags that carry it
-  noRoot: string[]; // components whose returned value is not a tag (`return children`)
+  components: number;
+  roots: number;
+  noRoot: string[];
 };
 
 export function isClientFile(program: t.Program): boolean {
@@ -32,8 +19,6 @@ const chainValue = template.expression(
   `[%%a%%?.["${USE_ATTR}"], %%b%%?.["${SERVER_CHAIN_ATTR}"]].filter(Boolean).join(" ") || undefined`,
 );
 
-// The tags a function can return: through conditions, `&&`, fragments and brackets. A value
-// that is not written as a tag here (`return children`, `return rows`) has no tag to carry it.
 function returnedTags(expr: NodePath, out: Array<NodePath<t.JSXElement>>): void {
   if (expr.isJSXElement()) {
     const opening = expr.get("openingElement");
@@ -54,8 +39,6 @@ function returnedTags(expr: NodePath, out: Array<NodePath<t.JSXElement>>): void 
   }
 }
 
-// The tags a function returns, and whether it returns any value at all: one that only redirects
-// or throws (`redirect(...)` in a Next page) draws nothing, so it has no use to pass on (D-185).
 function returnsOf(fn: NodePath<t.Function>): { tags: Array<NodePath<t.JSXElement>>; returnsValue: boolean } {
   const tags: Array<NodePath<t.JSXElement>> = [];
   const body = fn.get("body");
@@ -66,7 +49,7 @@ function returnsOf(fn: NodePath<t.Function>): { tags: Array<NodePath<t.JSXElemen
   let returnsValue = false;
   fn.traverse({
     Function(inner) {
-      inner.skip(); // a return inside a nested function is not this component's
+      inner.skip();
     },
     ReturnStatement(ret) {
       const arg = ret.get("argument");
@@ -78,12 +61,10 @@ function returnsOf(fn: NodePath<t.Function>): { tags: Array<NodePath<t.JSXElemen
   return { tags, returnsValue };
 }
 
-// The props object as a plain name. `function Card({ title })` becomes
-// `function Card(_ppProps) { const { title } = _ppProps; ... }`, keeping its type.
 function propsName(fn: NodePath<t.Function>): t.Identifier | null {
   const first = fn.node.params[0];
   if (t.isIdentifier(first)) return first;
-  if (first && !t.isObjectPattern(first) && !t.isAssignmentPattern(first)) return null; // [a, b] or ...rest: leave it
+  if (first && !t.isObjectPattern(first) && !t.isAssignmentPattern(first)) return null;
   const id = fn.scope.generateUidIdentifier("ppProps");
   if (!first) {
     fn.node.params.push(id);
@@ -101,7 +82,6 @@ function propsName(fn: NodePath<t.Function>): t.Identifier | null {
   return id;
 }
 
-// Call once per function in a file that may run on the server.
 export function passUseIds(fn: NodePath<t.Function>, report: ServerUsesReport): void {
   const name = givenName(fn);
   if (name === null || !isComponentName(name)) return;
@@ -119,7 +99,6 @@ export function passUseIds(fn: NodePath<t.Function>, report: ServerUsesReport): 
   if (props === null) return;
   for (const tag of tags) {
     const value = chainValue({ a: t.cloneNode(props), b: t.cloneNode(props) });
-    // Last, after any {...props}, so a spread cannot overwrite it (D-026).
     tag.node.openingElement.attributes.push(t.jsxAttribute(t.jsxIdentifier(SERVER_CHAIN_ATTR), t.jsxExpressionContainer(value)));
   }
   report.components++;

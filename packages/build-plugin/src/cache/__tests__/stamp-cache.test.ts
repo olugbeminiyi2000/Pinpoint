@@ -19,7 +19,6 @@ const inputs: CacheInputs = {
 };
 
 describe("the cache key", () => {
-  // The only way the cache can give a wrong answer is an input left out of the key (D-017).
   const changes: { [K in keyof CacheInputs]: CacheInputs[K] } = {
     plugin: "p2",
     babel: "7.30.0",
@@ -80,7 +79,7 @@ describe("the stamping cache", () => {
       const t = new Date(Date.UTC(2026, 0, 1 + i));
       fs.utimesSync(entryPath(dir, key), t, t);
     });
-    readCache(dir, keys[0]!); // a hit makes "a" the most recent
+    readCache(dir, keys[0]!);
     const size = fs.statSync(entryPath(dir, keys[0]!)).size;
     expect(pruneCache(dir, size * 2)).toBe(1);
     expect(fs.existsSync(entryPath(dir, keys[1]!))).toBe(false);

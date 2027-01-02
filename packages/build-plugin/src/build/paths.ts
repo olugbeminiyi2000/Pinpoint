@@ -1,12 +1,5 @@
 import path from "node:path";
 
-// Where Pinpoint keeps its build files, inside the app's own folder (kept out of git by
-// .pinpoint/ in .gitignore, design.md 14.6):
-//   .pinpoint/build/settings.json    the withPinpoint settings, for the join after the build
-//   .pinpoint/build/file-codes.json  the file-code table (design.md 4.3)
-//   .pinpoint/build/manifest.json    the build's manifest, made by the join
-//   .pinpoint/build/store/           the pieces, once each, named by fingerprint
-//   .pinpoint/cache/                 the stamping cache (4.6)
 export type BuildPaths = {
   root: string;
   build: string;

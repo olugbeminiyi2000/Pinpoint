@@ -28,7 +28,6 @@ beforeEach(() => {
 });
 afterEach(() => fs.rmSync(paths.root, { recursive: true, force: true }));
 
-// Stands in for Next: writes the built app with the ids given.
 function builtApp(text: string): void {
   fs.mkdirSync(path.join(paths.root, ".next/server/app"), { recursive: true });
   fs.writeFileSync(path.join(paths.root, ".next/server/app/index.html"), text);
@@ -41,7 +40,6 @@ describe("the join", () => {
     expect(result).toMatchObject({ files: 2, ids: 3, idsInBuild: 3, noRoot: [{ file: "src/b.tsx", component: "Pass" }] });
     const manifest = JSON.parse(fs.readFileSync(paths.manifest, "utf8")) as BuildManifest;
     expect(manifest).toMatchObject({ project: "sample", commit: "60b66de2f1c3a4b5d6e7f8091a2b3c4d5e6f7a8b", changed: false, created_at: "2026-12-14T00:00:00.000Z", shared_folders: [] });
-    // A file with no stamped tag is left out.
     expect(Object.keys(manifest.files)).toEqual(["aaaaaaaa", "bbbbbbbb"]);
     const a = manifest.files.aaaaaaaa!;
     const stored = fs.readFileSync(path.join(paths.store, `${a.piece}.json`), "utf8");
@@ -57,7 +55,7 @@ describe("the join", () => {
     expect(entries()).toBe(1);
     builtApp(`<p data-pp="aaaaaaaa0">`);
     await joinBuild(inputs);
-    expect(entries()).toBe(3); // a.tsx found; b.tsx and n.tsx stamped and added
+    expect(entries()).toBe(3);
   });
 
   it("stops when the built app holds an id the manifest does not know", async () => {
@@ -87,7 +85,7 @@ describe("reading the ids in the built app", () => {
     fs.mkdirSync(path.join(dist, "cache"), { recursive: true });
     fs.writeFileSync(path.join(dist, "static/chunks/a.js"), `e("p",{className:"x","data-pp":"aaaaaaaa0"});self.__next_f.push([1,"{\\"data-pp-sc\\":\\"zzzzzzzz1 aaaaaaaa0\\"}"])`);
     fs.writeFileSync(path.join(dist, "cache/old.js"), `{"data-pp":"yyyyyyyy0"}`);
-    fs.writeFileSync(path.join(dist, "static/chunks/b.js"), `{"data-pp-at":[a?.["data-pp-at"]]}`); // the pass-on's code, not an id
+    fs.writeFileSync(path.join(dist, "static/chunks/b.js"), `{"data-pp-at":[a?.["data-pp-at"]]}`);
     const result = checkOutput(dist, pieces);
     expect(result.found).toBe(2);
     expect(result.unknown.map((u) => u.id)).toEqual(["zzzzzzzz1"]);

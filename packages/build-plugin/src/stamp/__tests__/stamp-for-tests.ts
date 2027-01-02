@@ -2,9 +2,6 @@ import { transformSync, type PluginObj } from "@babel/core";
 import { stampKind } from "../classify";
 import { isClientFile, passUseIds, type ServerUsesReport } from "../server-uses";
 
-// For tests: stamps a source the way the build plugin does, with readable ids "<tag>@<line>",
-// and, unless `passOn` is false, adds the server pass-on in files without "use client".
-// Used here and by the widget's tests, which run the result in real React.
 export function stampPlugin(report: ServerUsesReport, passOn: boolean): PluginObj {
   let client = false;
   return {

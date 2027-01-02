@@ -1,4 +1,3 @@
-// Babel plugin, withPinpoint for Next, manifest writer (design.md 4).
 export { withPinpoint, type PinpointOptions } from "./next/with-pinpoint";
 export { pinpointStampPlugin, type StampMode, type StampOptions } from "./stamp/plugin";
 export { stampFile } from "./stamp/stamp-file";

@@ -5,7 +5,6 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { gitCommit } from "../git-commit";
 
-// A review build records its commit and whether the folder had changes not in it (D-209).
 let repo: string;
 const git = (...args: string[]) => execFileSync("git", args, { cwd: repo, stdio: "ignore" });
 

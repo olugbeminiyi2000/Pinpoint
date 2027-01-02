@@ -1,6 +1,5 @@
 import { runBuild } from "./run-build";
 
-// The pinpoint-build command line (run-build.ts says what it does).
 runBuild(process.argv.slice(2)).then(
   ({ exitCode, join }) => {
     if (join) {

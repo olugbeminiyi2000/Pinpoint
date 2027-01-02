@@ -1,6 +1,3 @@
-// Run as its own Node process by write-atomic.test.ts, so several processes really write one
-// file at the same moment, as Turbopack's workers write one cache entry.
-//   <target> same|<writer> <times> keep|replace
 import { writeFileAtomic } from "../write-atomic";
 import { sameText, writerText } from "./write-text";
 

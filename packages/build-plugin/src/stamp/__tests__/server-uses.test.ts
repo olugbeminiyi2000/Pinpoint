@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { transform } from "./stamp-for-tests";
 
-// What the server pass-on writes into the code (D-029). How it behaves in real React, with a
-// stand-in for the server, is tested beside the chain reader:
-// packages/widget/src/chain/__tests__/server-components.test.ts
-
 describe("what the transform writes", () => {
   it("keeps destructured props, their defaults and their type", () => {
     const { code } = transform(
@@ -40,11 +36,8 @@ function Card({ title }: P = { title: "x" }) {
     const page = transform(`export default async function Page({ params }) { const { id } = await params; redirect("/x/" + id); }`);
     expect(page.report.noRoot).toEqual([]);
     expect(page.code).not.toContain("data-pp-sc");
-    // An empty return gives nothing either.
     expect(transform(`function Stop({ on }) { if (on) return; redirect("/"); }`).report.noRoot).toEqual([]);
-    // A return inside a callback is not the component's own.
     expect(transform(`function Gone() { const f = () => { return 1; }; notFound(); }`).report.noRoot).toEqual([]);
-    // One that returns a value on some path is still reported.
     expect(transform(`function Maybe({ children, on }) { if (!on) redirect("/"); return children; }`).report.noRoot).toEqual(["Maybe"]);
   });
 
@@ -52,6 +45,6 @@ function Card({ title }: P = { title: "x" }) {
     expect(transform(`"use client";\nfunction Card() { return <div />; }`).code).not.toContain("data-pp-sc");
     expect(transform(`function renderRow() { return <tr />; }`).code).not.toContain("data-pp-sc");
     const { code } = transform(`function List({ items }) { return <ul>{items.map((i) => <li key={i} />)}</ul>; }`);
-    expect(code.match(/data-pp-sc=/g)).toHaveLength(1); // on <ul>, not on the callback's <li>
+    expect(code.match(/data-pp-sc=/g)).toHaveLength(1);
   });
 });

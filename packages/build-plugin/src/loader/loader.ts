@@ -6,18 +6,12 @@ import type { FileCodeTable } from "../ids/file-code-table";
 import type { SourceMap } from "../stamp/stamp-file";
 import type { LoaderOptions } from "./loader-options";
 
-// The loader Turbopack runs on every .tsx and .jsx file of the source folders (design.md 4.7).
-// It stamps the file through the stamping cache and returns the stamped code. It writes no
-// manifest: Turbopack may reuse its output without running it (D-042), so the join after the
-// build makes the manifest from the source files instead.
-
 type LoaderContext = {
   resourcePath: string;
   getOptions(): LoaderOptions;
   async(): (error: Error | null, code?: string, map?: SourceMap) => void;
 };
 
-// Read once per process. The table is written before Next starts and does not change.
 const tables = new Map<string, FileCodeTable>();
 function fileCodes(root: string): FileCodeTable {
   let table = tables.get(root);
@@ -32,12 +26,10 @@ function fileCodes(root: string): FileCodeTable {
 
 export function codeFor(root: string, file: string): string {
   const code = fileCodes(root)[file];
-  // A file made during the build is not in the table: stop rather than risk a repeated id.
   if (code === undefined) throw new Error(`Pinpoint: ${file} is not in the file-code table. It was made after the build started; build again.`);
   return code;
 }
 
-// Async, so every failure, a missing table included, reaches Turbopack through `done` below.
 export async function stampForBuild(source: string, resourcePath: string, options: LoaderOptions, loaderFile: string, inputMap?: SourceMap | null) {
   const { root, mode } = options;
   const file = path.relative(root, resourcePath).split(path.sep).join("/");

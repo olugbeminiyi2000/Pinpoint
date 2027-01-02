@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { chartColours } from "@/dashboard/lib/chart-colours";
 
-// A small trend line drawn on a 2D canvas, sharp on any screen.
 export function VisitorsTrend({ points }: { points: number[] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
 

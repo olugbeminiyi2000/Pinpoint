@@ -13,7 +13,6 @@ import { announce } from "@/shell/lib/notice";
 
 const empty: ProductDraft = { name: "", price: "", category: "", stock: "" };
 
-// The add-product form in a Base UI dialog, checked as it is typed (D-039).
 export function AddProductDialog() {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<ProductDraft>(empty);

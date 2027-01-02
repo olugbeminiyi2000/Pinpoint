@@ -8,8 +8,6 @@ export interface Crumb {
   href?: string;
 }
 
-// Breadcrumbs go up the structure; the Back button first goes back to where the person came from.
-// Steps that open a page are links in the brand colour; the page you are on is dark (D-039).
 export function Breadcrumbs({ trail }: { trail: Crumb[] }) {
   return (
     <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-faint">

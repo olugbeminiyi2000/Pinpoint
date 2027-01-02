@@ -1,5 +1,3 @@
-// A failed read or save is said for a person (D-039): what could not be done, why in plain words
-// and what to do. Never an address or a status number on screen.
 export class ReadError extends Error {
   constructor(readonly status: number, message: string) {
     super(message);

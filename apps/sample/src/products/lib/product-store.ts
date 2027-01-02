@@ -1,6 +1,5 @@
 import { products, type Product } from "@/data/products";
 
-// Products as the app's API serves them. Added products are kept in memory while the app runs.
 const added: Product[] = [];
 
 export const listProducts = (): Product[] => [...added, ...products];

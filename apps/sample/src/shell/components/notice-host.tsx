@@ -4,8 +4,6 @@ import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { onNotice, type Notice } from "@/shell/lib/notice";
 
-// Messages sit in the browser's top layer as a manual popover, above every dialog. Each has a
-// close button; a good one clears after about 8 seconds, a bad one stays until closed (D-039).
 export function NoticeHost() {
   const box = useRef<HTMLDivElement>(null);
   const [notice, setNotice] = useState<Notice | null>(null);

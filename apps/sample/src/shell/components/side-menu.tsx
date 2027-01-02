@@ -1,8 +1,6 @@
 import { orders } from "@/data/orders";
 import { NavLink } from "./nav-link";
 
-// The side menu stays in place while the page scrolls (D-039). A server component, used on every
-// page, so the server-component pass-on is exercised on every build.
 export function SideMenu() {
   const toPack = orders.filter((order) => order.status === "Paid").length;
   return (

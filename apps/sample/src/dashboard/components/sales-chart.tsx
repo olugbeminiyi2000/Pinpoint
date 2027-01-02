@@ -9,7 +9,6 @@ import { chartColours } from "@/dashboard/lib/chart-colours";
 
 echarts.use([LineChart, GridComponent, TooltipComponent, SVGRenderer]);
 
-// A line chart drawn in SVG (ECharts, as many real apps draw theirs).
 export function SalesChart({ months, values, name, format }: { months: string[]; values: number[]; name: string; format: (value: number) => string }) {
   const box = useRef<HTMLDivElement>(null);
 

@@ -1,5 +1,3 @@
-// Checks for the refund form, run on each keystroke (D-039). Each message names the fault first,
-// then what to type.
 export const refundReasons = ["Damaged on the way", "Wrong item sent", "Changed their mind", "Something else"] as const;
 export type RefundReason = (typeof refundReasons)[number];
 

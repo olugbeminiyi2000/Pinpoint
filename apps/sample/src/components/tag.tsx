@@ -1,5 +1,3 @@
-// A short fact as a pill (D-039), never joined to others with a dot. Tone only where it means
-// something: good, bad, or waiting on someone.
 export type TagTone = "plain" | "good" | "bad" | "waiting";
 
 const tones: Record<TagTone, string> = {

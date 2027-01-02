@@ -67,8 +67,6 @@ export function OrdersList() {
           <EmptyState icon={ShoppingBag} title="No order matches" why={query ? `Nothing in this list matches "${query}".` : "There are no orders in this list."} fill="Try another word, or choose All." />
         ) : (
           <>
-            {/* relative: the hidden "Actions" label is placed against this box, so it scrolls with the
-                table instead of widening the page. */}
             <div className="relative overflow-x-auto">
               <table className="w-full min-w-[44rem] text-sm">
                 <thead>

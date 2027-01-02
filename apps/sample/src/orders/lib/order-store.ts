@@ -1,7 +1,5 @@
 import { orders, type Order, type OrderStatus } from "@/data/orders";
 
-// The orders as the app's API serves them. Status changes are kept in memory while the app runs,
-// so a demo can be tried and a restart puts every order back as made.
 const changed = new Map<string, OrderStatus>();
 
 const withChanges = (order: Order): Order => ({ ...order, status: changed.get(order.id) ?? order.status });

@@ -6,7 +6,6 @@ export interface ProductSold {
   units: number;
 }
 
-// Units sold per product across orders that were not refunded, most first.
 export function topProducts(orders: Order[], count: number): ProductSold[] {
   const sold = new Map<string, ProductSold>();
   for (const order of orders) {

@@ -1,4 +1,3 @@
-// A short message for the person, shown by NoticeHost. Any part of the app can announce one.
 export interface Notice {
   message: string;
   tone: "good" | "bad";

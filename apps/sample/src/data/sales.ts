@@ -1,5 +1,3 @@
-// Fernleaf Goods' made-up sales figures (D-038), fixed so pictures and tests repeat exactly.
-
 export interface MonthSales {
   month: string;
   revenue: number;
@@ -13,7 +11,6 @@ export const monthlySales: MonthSales[] = [
   { month: "Sep", revenue: 17100, orders: 38 }, { month: "Oct", revenue: 19600, orders: 43 }, { month: "Nov", revenue: 21200, orders: 46 },
 ];
 
-/** Visitors a day over the last 30 days, oldest first. */
 export const dailyVisitors: number[] = [
   412, 398, 455, 470, 433, 389, 360, 402, 488, 510, 497, 455, 430, 418, 476,
   520, 548, 531, 502, 468, 455, 490, 533, 571, 590, 564, 540, 602, 633, 618,

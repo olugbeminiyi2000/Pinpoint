@@ -2,7 +2,6 @@ import { Tag } from "@/components/tag";
 import { orders } from "@/data/orders";
 import { topProducts } from "@/dashboard/lib/top-products";
 
-// Bars drawn in plain HTML and CSS, the third way the dashboard draws a chart.
 export function TopProductsCard() {
   const top = topProducts(orders, 5);
   const most = top[0]?.units ?? 1;

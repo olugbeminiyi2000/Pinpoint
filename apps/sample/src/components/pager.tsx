@@ -3,8 +3,6 @@
 import type { Paging } from "@/hooks/use-paging";
 import { PageArrows } from "./page-arrows";
 
-// The foot of a paged list (D-039). It stays at the foot of the screen while the list scrolls,
-// and draws nothing when the list fits on its smallest page.
 export function Pager({ paging }: { paging: Paging }) {
   const { page, pages, size, sizes, total, first, last, setPage, setSize } = paging;
   if (total <= Math.min(...sizes)) return null;

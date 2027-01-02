@@ -10,7 +10,6 @@ import { SalesChart } from "./sales-chart";
 type View = "revenue" | "orders";
 const countOrders = (value: number) => String(Math.round(value));
 
-// Two views of the same months sit behind one switch, never one under the other (D-039).
 export function SalesCard({ months }: { months: MonthSales[] }) {
   const [view, setView] = useState<View>("revenue");
   const labels = useMemo(() => months.map((m) => m.month), [months]);

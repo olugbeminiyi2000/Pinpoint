@@ -10,8 +10,6 @@ export interface SegmentedOption<T extends string> {
   waiting?: boolean;
 }
 
-// One choice of a few (D-039): the pill slides to what is chosen, and the options never move.
-// Only as wide as its options; on a narrow screen it scrolls sideways rather than squeezing them.
 export function Segmented<T extends string>({ label, options, value, onChange }: {
   label: string;
   options: SegmentedOption<T>[];

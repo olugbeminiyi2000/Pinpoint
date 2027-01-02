@@ -1,5 +1,3 @@
-// A repeatable stream of numbers between 0 and 1 (the mulberry32 method): the same seed always
-// gives the same numbers, so the made-up data, the pictures and the tests are identical every run.
 export function seeded(seed: number): () => number {
   let state = seed >>> 0;
   return () => {

@@ -1,5 +1,3 @@
-// The pages opened in this tab, oldest first, so a page knows whether it has one to go back to.
-// A page is its path: changing a filter updates the step rather than adding one (D-039).
 const key = "fernleaf:trail";
 
 export function readTrail(): string[] {

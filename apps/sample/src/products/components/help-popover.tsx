@@ -2,7 +2,6 @@
 
 import { CircleHelp } from "lucide-react";
 
-// A note in the browser's own popover (popover="auto"): it closes on Esc or a click outside.
 export function HelpPopover() {
   return (
     <>

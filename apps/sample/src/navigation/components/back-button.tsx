@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { readTrail } from "@/navigation/lib/page-trail";
 
-// Goes back to the page this one was opened from, as it was left. Shows only when there is one.
 export function BackButton() {
   const router = useRouter();
   const [can, setCan] = useState(false);

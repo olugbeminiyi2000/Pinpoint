@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-// A page's title and the one line saying what the page is for. The title scrolls away with the
-// page; the top bar above stays (D-039).
 export function PageHeader({ title, line, above, actions }: { title: string; line: string; above?: ReactNode; actions?: ReactNode }) {
   return (
     <header className="flex flex-col gap-3">

@@ -15,8 +15,6 @@ export interface Paging {
   slice: <T>(rows: T[]) => T[];
 }
 
-// Paging for a list held whole in the browser. The page and its size live in the address, so a
-// list comes back as it was left (D-039). Changing the size goes back to the first page.
 export function usePaging(total: number, firstSize: number, key: string, sizes = [10, 25, 50, 100]): Paging {
   const [size, setSizeRaw] = useRememberedNumber(`${key}_rows`, firstSize);
   const [pageRaw, setPage] = useRememberedNumber(`${key}_page`, 1);

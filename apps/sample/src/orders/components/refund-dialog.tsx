@@ -9,7 +9,6 @@ import { changeStatus } from "@/orders/lib/order-api";
 import { refundProblems, refundReasons, type RefundDraft } from "@/orders/lib/refund-form";
 import { announce } from "@/shell/lib/notice";
 
-// The refund confirmation uses the browser's own modal dialog (showModal), in the top layer.
 export function RefundDialog({ order, onClose, onRefunded }: { order: Order | null; onClose: () => void; onRefunded: (order: Order) => void }) {
   const box = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState<RefundDraft>({ reason: "", note: "" });

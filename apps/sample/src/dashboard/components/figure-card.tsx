@@ -1,7 +1,5 @@
 import { Tag, type TagTone } from "@/components/tag";
 
-// A headline figure (D-039): what it is, the value, one line on what it is made of, and how it
-// moved, as a tag. A server component used four times on the dashboard.
 export function FigureCard({ label, value, madeOf, change, upIsGood = true }: {
   label: string;
   value: string;

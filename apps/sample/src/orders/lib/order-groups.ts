@@ -1,6 +1,5 @@
 import type { Order } from "@/data/orders";
 
-// The orders list's switch: each choice and which orders it holds.
 export type OrderGroup = "all" | "to-pack" | "on-the-way" | "delivered" | "refunded";
 
 export const groupHolds: Record<OrderGroup, (order: Order) => boolean> = {
@@ -13,5 +12,4 @@ export const groupHolds: Record<OrderGroup, (order: Order) => boolean> = {
 
 export const isGroup = (value: string): value is OrderGroup => value in groupHolds;
 
-/** The text a search looks through for one order: number, customer and every product. */
 export const orderSearchText = (order: Order): string => [order.id, order.customer, ...order.lines.map((l) => l.name)].join(" ");

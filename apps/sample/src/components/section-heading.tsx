@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-// A section's name sits outside its card (D-039), closer to its own card than to the section above.
 export function SectionHeading({ title, caption, children }: { title: string; caption?: string; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">

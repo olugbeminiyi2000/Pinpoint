@@ -1,4 +1,3 @@
-// Fernleaf Goods' made-up orders (D-038), made from a fixed seed so they are the same every run.
 import { seeded } from "@/lib/seeded";
 import { products } from "./products";
 
@@ -28,7 +27,6 @@ const customers = [
 ];
 const statuses: OrderStatus[] = ["Paid", "Packed", "Shipped", "Delivered", "Delivered", "Delivered", "Refunded"];
 
-// The last day of the made-up data. Orders go back from here, one or two a day.
 const lastDay = Date.UTC(2026, 10, 30);
 const dayMs = 24 * 60 * 60 * 1000;
 
@@ -56,5 +54,4 @@ function makeOrders(count: number): Order[] {
   return orders;
 }
 
-/** Newest first. */
 export const orders: Order[] = makeOrders(137);

@@ -1,5 +1,3 @@
-// Fernleaf Goods' made-up catalogue (D-038).
-
 export type Category = "Kitchen" | "Lighting" | "Linen" | "Garden" | "Stationery";
 
 export interface Product {

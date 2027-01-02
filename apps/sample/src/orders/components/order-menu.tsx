@@ -5,7 +5,6 @@ import { Copy, Eye, MoreVertical, Undo2 } from "lucide-react";
 import type { Order } from "@/data/orders";
 import { announce } from "@/shell/lib/notice";
 
-// A row's actions in one menu (D-039); the one that undoes a sale comes last, apart, in red.
 export function OrderMenu({ order, onView, onRefund }: { order: Order; onView: () => void; onRefund: () => void }) {
   const copy = async () => {
     try {

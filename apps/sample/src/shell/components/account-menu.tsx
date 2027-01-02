@@ -4,7 +4,6 @@ import { Menu } from "@base-ui/react/menu";
 import { ChevronDown, LogOut, Settings, User } from "lucide-react";
 import { announce } from "@/shell/lib/notice";
 
-// The account menu (a Base UI menu, drawn in a portal at the end of the page).
 export function AccountMenu() {
   return (
     <Menu.Root>

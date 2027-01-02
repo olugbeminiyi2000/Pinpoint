@@ -9,8 +9,6 @@ import { formatDay } from "@/lib/format";
 import { statusTone, statusWords } from "@/orders/lib/status-tone";
 import { OrderLines } from "./order-lines";
 
-// An order at a glance, in a Base UI dialog: a portal at the end of the page with a focus trap,
-// closed by Esc or a click outside, as dialog libraries do.
 export function OrderDialog({ order, onClose }: { order: Order | null; onClose: () => void }) {
   return (
     <Dialog.Root open={order !== null} onOpenChange={(open) => { if (!open) onClose(); }}>

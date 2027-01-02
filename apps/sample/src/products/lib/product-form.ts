@@ -1,7 +1,5 @@
 import { categories, type Category } from "@/data/products";
 
-// Checks for the add-product form, run on each keystroke (D-039). A number still being typed
-// ("12." or a lone "-") is checked once the box is left or the form is sent.
 export interface ProductDraft {
   name: string;
   price: string;

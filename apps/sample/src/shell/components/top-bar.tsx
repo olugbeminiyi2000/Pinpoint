@@ -1,7 +1,6 @@
 import { NavLink } from "./nav-link";
 import { AccountMenu } from "./account-menu";
 
-// The top bar stays in place (D-039). On a phone it also carries the menu as one thin row.
 export function TopBar() {
   return (
     <div className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">

@@ -2,7 +2,6 @@
 
 import { Search } from "lucide-react";
 
-// A search box says in full what it looks through; the placeholder is also its hint (D-039).
 export function SearchBox({ value, onChange, searches }: { value: string; onChange: (value: string) => void; searches: string }) {
   return (
     <label className="relative block w-full sm:w-80">

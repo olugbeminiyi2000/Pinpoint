@@ -2,7 +2,6 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-// Moving to the page before or after: two arrow buttons, each named by its hint (D-039).
 export function PageArrows({ page, pages, onPage }: { page: number; pages: number; onPage: (page: number) => void }) {
   return (
     <div className="flex items-center gap-1">

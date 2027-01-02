@@ -1,6 +1,3 @@
-// `pinpoint agent-safety` (D-221): Pinpoint's safety skill and Claude Code permission rules, written
-// into the app's folder beside what is there, renewed when run again, and never over a settings file
-// it cannot read.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

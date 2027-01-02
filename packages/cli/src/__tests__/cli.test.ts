@@ -1,5 +1,3 @@
-// The pinpoint command against a real server (in this process, on a fresh database) and a real
-// git folder holding the app's code (design.md 14.6, D-083).
 import { execFileSync, spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -41,7 +39,6 @@ afterAll(async () => {
 const fetcher = async (url: string, init?: RequestInit) => app.request(url, init);
 const client = (asAgent = false) => new ApiClient({ server: SERVER, asAgent, fetch: fetcher });
 
-// A comment on the server, made the way the widget makes one, with both pictures.
 async function comment(project: string, overrides: Partial<NewComment> = {}): Promise<Comment> {
   const send = (pathname: string, body: unknown) => app.request(pathname, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const made = commentSchema.parse(await (await send(`/api/projects/${project}/comments`, exampleNewComment({ client_id: crypto.randomUUID(), ...overrides }))).json());
@@ -54,7 +51,6 @@ async function comment(project: string, overrides: Partial<NewComment> = {}): Pr
   return made;
 }
 
-// The app's code in a git folder: the example comment's places, each moved down two lines since.
 function appFolder(project: string) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pinpoint-cli-app-"));
   made.push(dir);
@@ -78,7 +74,6 @@ function appFolder(project: string) {
 const read = (dir: string, ...parts: string[]) => fs.readFileSync(path.join(dir, ".pinpoint", "comments", ...parts), "utf8");
 
 describe("pinpoint pull", () => {
-  // Each test pulls its own project's comments, so tests do not see each other's.
   let project: string;
   beforeEach(async () => {
     project = `p${crypto.randomBytes(4).toString("hex")}`;
@@ -99,7 +94,7 @@ describe("pinpoint pull", () => {
     expect(commentSchema.parse(JSON.parse(read(folder.dir, a.number, "comment.json"))).text).toBe("Show refunds | too");
 
     const index = read(folder.dir, "index.md");
-    expect(index.indexOf(b.number)).toBeLessThan(index.indexOf(a.number)); // newest first
+    expect(index.indexOf(b.number)).toBeLessThan(index.indexOf(a.number));
     expect(index).toContain(`| [${a.number}](${a.number}/brief.md) | change | open | \`Text: $12,480\` | \`src/dashboard/components/sales-figures.tsx:22\` | \`Show refunds \\| too\` |`);
     expect(read(folder.dir, a.number, "thread.md")).toBe(`# ${a.number}: thread\n\nNo replies yet.\n`);
   });
@@ -112,11 +107,8 @@ describe("pinpoint pull", () => {
     const brief = read(folder.dir, a.number, "brief.md");
     expect(brief).toContain("- Used at: `src/dashboard/components/sales-figures.tsx:22` (today: line 24)");
     expect(brief).toContain("- Inside: `src/app/page.tsx:9` (today: line 9)");
-    // Without "Made by", a place with no tag of its own cannot be checked, and the commit is not
-    // in this repository: nothing is guessed.
     expect(read(folder.dir, bare.number, "brief.md")).toContain("- Used at: `src/dashboard/components/sales-figures.tsx:22`\n");
     expect(brief).toContain("- Drawn at: `src/components/figure-card.tsx:14` (`<p>`; shared folder; today: line 16)");
-    // Named from the app's folder, so the words also make sense printed in a terminal (D-085).
     expect(brief).toContain(`Pictures: close-up, whole screen (\`.pinpoint/comments/${a.number}/closeup.webp\` and \`.pinpoint/comments/${a.number}/screen.webp\`).`);
   });
 
@@ -126,7 +118,6 @@ describe("pinpoint pull", () => {
     expect(await brief(folder.ctx(), c.number)).toContain(`Pictures: close-up, whole screen (not on this computer yet: \`pinpoint pull ${c.number}\` fetches them).`);
     await pull(folder.ctx(), {});
     expect(await brief(folder.ctx(), c.number)).toContain(`(\`.pinpoint/comments/${c.number}/closeup.webp\` and \`.pinpoint/comments/${c.number}/screen.webp\`).`);
-    // One picture gone counts as not there.
     fs.rmSync(path.join(folder.dir, ".pinpoint", "comments", c.number, "screen.webp"));
     expect(await brief(folder.ctx(), c.number)).toContain(`(not on this computer yet: \`pinpoint pull ${c.number}\` fetches them).`);
   });
@@ -141,7 +132,6 @@ describe("pinpoint pull", () => {
     expect(fs.existsSync(path.join(folder.dir, ".pinpoint", "comments", other.number))).toBe(false);
     expect(read(folder.dir, "index.md")).toContain(c.number);
     expect(read(folder.dir, c.number, "brief.md")).toContain(`(\`.pinpoint/comments/${c.number}/closeup.webp\` and \`.pinpoint/comments/${c.number}/screen.webp\`)`);
-    // Asked for again, it is fetched again: a reply since shows.
     await reply(folder.ctx(), c.number, "Looking at it");
     fs.writeFileSync(path.join(folder.dir, ".pinpoint", "comments", c.number, "thread.md"), "old");
     await pullOne(folder.ctx(), c.number);
@@ -169,7 +159,7 @@ describe("pinpoint pull", () => {
     const again = await pull(folder.ctx(), {});
     expect(again).toMatchObject({ fetched: [b.number], unchanged: 1 });
     expect(read(folder.dir, b.number, "thread.md")).toContain("Local reviewer replied:");
-    expect(read(folder.dir, a.number, "brief.md")).toContain("figure-card.tsx:14` (`<p>`; shared folder; today: line 17)"); // not fetched, brief made again
+    expect(read(folder.dir, a.number, "brief.md")).toContain("figure-card.tsx:14` (`<p>`; shared folder; today: line 17)");
   });
 
   it("takes the list's filters", async () => {
@@ -177,7 +167,6 @@ describe("pinpoint pull", () => {
     const bug = await comment(project, { kind: "bug" });
     const folder = appFolder(project);
     expect((await pull(folder.ctx(), { kind: "bug" })).fetched).toEqual([bug.number]);
-    // --mine: only what whoever pulls has claimed (D-086).
     await client(true).changeStatus(bug.number, { action: "claim" });
     expect((await pull(appFolder(project).ctx(true), { mine: "true" })).fetched).toEqual([bug.number]);
     expect((await pull(appFolder(project).ctx(), { mine: "true" })).fetched).toEqual([]);
@@ -216,7 +205,6 @@ describe("acting on a comment", () => {
     expect((await fixed(folder.ctx(), c.number, "Done")).uncommitted).toBe(false);
   });
 
-  // Stay in the comment's files (D-220).
   it("names the files a fix changed that the comment is not on, and says nothing for a comment with no places", () => {
     const on = new Set(["src/components/figure-card.tsx"]);
     expect(outsideFiles(["src/components/figure-card.tsx", "package.json"], on)).toEqual(["package.json"]);
@@ -312,7 +300,7 @@ describe("text from outside in the index", () => {
     await pull(folder.ctx(), {});
     const row = read(folder.dir, "index.md").split("\n").find((line) => line.startsWith("| ["))!;
     expect(row).toContain("`Text: a \\| b \\| c`");
-    expect(row.split(/(?<!\\)\|/).length).toBe(8); // six cells between seven unescaped pipes
+    expect(row.split(/(?<!\\)\|/).length).toBe(8);
   });
 });
 
@@ -337,8 +325,6 @@ describe("on a team server, with a key (M3 step 4)", () => {
 });
 
 describe("uploading a review build (M3 step 7)", () => {
-  // A build's folder as pinpoint-build writes it: the manifest, and each piece's text under its
-  // fingerprint in the store.
   function buildFolder(commit: string | null, salt: string) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pinpoint-cli-build-"));
     made.push(dir);
@@ -373,7 +359,6 @@ describe("uploading a review build (M3 step 7)", () => {
       "1 comment made on it now has its places in the code.\n",
     ]);
     expect(await brief({ codeDir: dir, project: "sample", client: client() }, early.number)).toContain("- Used at: `src/app/page.tsx:9`");
-    // Sent again, nothing new goes.
     out.length = 0;
     expect(await upload(dir, out)).toBe(0);
     expect(out).toEqual([`Uploaded the build of ${commit.slice(0, 7)} to sample: 2 files, 0 new pieces, the rest already on the server.\n`]);
@@ -432,7 +417,6 @@ describe("the git hook: Fixes in a commit message (M3 step 6, D-113)", () => {
     const sha = git("rev-parse", "HEAD");
     const out: string[] = [];
     expect(await run(["hook", "run"], { cwd: dir, print: (s) => void out.push(s), fetch: fetcher, env: {} })).toBe(0);
-    // The server it spoke to is named, so a terminal pointing at an old one shows it (D-118).
     expect(out).toEqual([`Pinpoint at http://127.0.0.1:3475: ${c.number} is fixed in ${sha.slice(0, 7)}.\n`]);
     const now = commentSchema.parse(await (await app.request(`/api/comments/${c.number}`)).json());
     expect([now.status, now.fix_commit]).toEqual(["fixed", sha]);
@@ -446,7 +430,6 @@ describe("the git hook: Fixes in a commit message (M3 step 6, D-113)", () => {
     const counting = async (url: string, init?: RequestInit) => (asked.push(`${new URL(url).pathname} ${String(init?.body ?? "")}`), fetcher(url, init));
     const out: string[] = [];
     expect(await run(["hook", "run"], { cwd: dir, print: (s) => void out.push(s), fetch: counting, env: {} })).toBe(0);
-    // The message never leaves the computer; the changed file's name does, and no comment waits there.
     expect(asked).toEqual([`/api/projects/${project}/waiting-comments {"files":["src/app/page.tsx"]}`]);
     expect(out).toEqual([]);
   });
@@ -470,7 +453,6 @@ describe("the git hook: Fixes in a commit message (M3 step 6, D-113)", () => {
       `  ${second.number}${nameOf(second)}, open, in ${own}`,
       `If it fixes one, add "Fixes ${first.number}" to its message with: git commit --amend`,
     ]);
-    // Naming one leaves it out of the reminder; the other is still said.
     write(own, ["// again"]);
     git("commit", "-q", "-am", `Card spacing, see ${first.number}`);
     const after = await said();
@@ -480,7 +462,6 @@ describe("the git hook: Fixes in a commit message (M3 step 6, D-113)", () => {
       `  ${second.number}${nameOf(second)}, open, in ${own}`,
       `If it fixes one, add "Fixes ${second.number}" to its message with: git commit --amend`,
     ]);
-    // Nothing waits in a file no comment points to.
     write("notes.md", ["# notes"]);
     git("add", "notes.md");
     git("commit", "-q", "-m", "Notes");
@@ -490,7 +471,6 @@ describe("the git hook: Fixes in a commit message (M3 step 6, D-113)", () => {
   it("run reads the changed files from the app's own folder when the repository holds more (D-123)", async () => {
     const waiting = await comment(project);
     const own = waiting.code_location.leading!.file;
-    // The repository's root holds the app in apps/shop, as a repository with several apps does.
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "pinpoint-cli-repo-"));
     made.push(root);
     const dir = path.join(root, "apps", "shop");
@@ -525,11 +505,9 @@ describe("the git hook: Fixes in a commit message (M3 step 6, D-113)", () => {
     const c = await comment(project);
     const { dir, write, git } = appFolder(project);
     const before = git("rev-parse", "HEAD");
-    // The hook as installed, run by git itself, sending to a port nothing listens on.
     await run(["hook", "install", "--server", "http://127.0.0.1:9"], { cwd: dir, print: () => {}, env: {} });
     expect(fs.readFileSync(hookOf(dir), "utf8")).toContain(BIN.replace(/\\/g, "/"));
     write("src/app/page.tsx", ["// changed"]);
-    // Git shows what a hook prints on its error stream.
     const made = spawnSync("git", ["-c", "user.name=Test", "-c", "user.email=test@localhost", "-c", "commit.gpgsign=false", "commit", "-am", `Fixes ${c.number}`], { cwd: dir, encoding: "utf8" });
     expect(made.status).toBe(0);
     const said = made.stdout + made.stderr;
@@ -591,7 +569,6 @@ describe("reporting a deploy (M3 step 8, 12.3, D-118)", () => {
     write("src/app/page.tsx", ["// more"]);
     git("commit", "-q", "-am", "More");
     await deployIn(dir, "--env", "production");
-    // Linked by hand after that deploy: its commit is already out, so it is live at once.
     await changeStatus({ codeDir: dir, project, client: client() }, late.number, { action: "claim" });
     expect((await fixed({ codeDir: dir, project, client: client() }, late.number, "Done.", fix)).comment.status).toBe("live");
   });
@@ -605,7 +582,6 @@ describe("reporting a deploy (M3 step 8, 12.3, D-118)", () => {
     execFileSync("git", ["clone", "-q", "--depth", "1", `file://${dir.replace(/\\/g, "/")}`, copy]);
     const said = await deployIn(copy, "--env", "demo");
     expect(said).toContain(`${AT} this copy of the repository has only its newest commits, so fixes in older ones may be missed. Give the deploy the whole history (in GitHub Actions: fetch-depth: 0).`);
-    // The whole history gives no warning.
     expect((await deployIn(dir, "--env", "demo")).join("\n")).not.toContain("only its newest commits");
   });
 

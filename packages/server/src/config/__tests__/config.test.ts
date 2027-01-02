@@ -1,4 +1,3 @@
-// The server's settings that decide what it does at start (config.ts).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -59,8 +58,6 @@ describe("a setting written wrongly (D-143)", () => {
     expect([editDistance("MODE", "MODE"), editDistance("MOD", "MODE"), editDistance("DATABSE_URL", "DATABASE_URL"), editDistance("", "ABC"), editDistance("KITTEN", "SITTING")]).toEqual([0, 1, 1, 3, 3]);
   });
 
-  // A name some part of Pinpoint reads but the list does not know would stop the server wherever
-  // that part's setting is set beside it.
   it("knows every PINPOINT_ name Pinpoint's own code reads", () => {
     const known = new Set<string>([...SERVER_SETTINGS, ...OTHER_PINPOINT_NAMES]);
     const skip = new Set(["node_modules", "dist", "__tests__", "spikes", "site", "coverage"]);

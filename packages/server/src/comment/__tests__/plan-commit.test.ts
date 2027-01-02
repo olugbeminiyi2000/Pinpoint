@@ -1,4 +1,3 @@
-// What a commit naming a comment does to it (design.md 12.4, D-113): the same rules as by hand.
 import { describe, expect, it } from "vitest";
 import { planCommit, planDeployCommit } from "../status-rules";
 
@@ -44,7 +43,6 @@ describe("a commit that only names a comment", () => {
   });
 });
 
-// A commit that went out in a deploy (12.3, D-118): the code is shipped, so the fix counts.
 describe("a commit that went out in a deploy", () => {
   it("links the fix from open, reopened or in progress, whoever holds it, saying the deploy did", () => {
     for (const status of ["open", "reopened", "in_progress"] as const) {

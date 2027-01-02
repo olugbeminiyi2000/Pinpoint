@@ -1,17 +1,7 @@
-// SQLite through Kysely (D-126): the whole database is one file, opened by better-sqlite3 inside the
-// server's own process. One connection does every query, one at a time (the queue below), so two
-// changes always take turns: SQLite needs no row locks for that.
-//
-// SQLite keeps only text, numbers and blobs, so values are changed on the way in and out, here and
-// nowhere else, and the store sees the same values as on Postgres:
-//   in:  a time becomes its ISO text (UTC, milliseconds, "Z": it sorts in time order); true and
-//        false become 1 and 0; a list becomes JSON text.
-//   out: each column known to hold a time, a JSON document or list, or true/false is turned back.
 import Database from "better-sqlite3";
 import { Kysely, SqliteAdapter, SqliteDialect, type KyselyPlugin, type PluginTransformQueryArgs, type PluginTransformResultArgs, type QueryResult, type RootOperationNode, type UnknownRow } from "kysely";
 import type { Database as Tables } from "./tables";
 
-// Column names (as the store reads them, names given with "as" included) whose text is turned back.
 const TIMES = new Set([
   "created_at",
   "updated_at",
@@ -59,7 +49,6 @@ const valuesOut: KyselyPlugin = {
   transformResult: async (args: PluginTransformResultArgs): Promise<QueryResult<UnknownRow>> => ({ ...args.result, rows: args.result.rows.map(rowOut) }),
 };
 
-// better-sqlite3 with each value changed on its way in.
 function opened(file: string): Database.Database {
   const db = new Database(file);
   db.pragma("journal_mode = WAL");
@@ -72,7 +61,6 @@ function opened(file: string): Database.Database {
       get(target, name, receiver) {
         if (name === "all" || name === "run" || name === "iterate" || name === "get") {
           const original = Reflect.get(target, name, receiver) as (...args: unknown[]) => unknown;
-          // Kysely passes the values as one list: change each value in it, not the list itself.
           return (params: unknown[] = []) => original.call(target, params.map(valueIn));
         }
         const value = Reflect.get(target, name, receiver);
@@ -83,10 +71,6 @@ function opened(file: string): Database.Database {
   return db;
 }
 
-// The one connection is taken in turn, through a queue kept here rather than in Kysely, so the
-// tests can count who is waiting: they use it to know two changes arrived while it was busy
-// (sqlite-under-test.ts, holdComment). Kysely is told the dialect may share connections, so it
-// keeps no queue of its own; this one lets one query or transaction at a time through.
 class OneAtATimeAdapter extends SqliteAdapter {
   override get supportsMultipleConnections(): boolean {
     return true;

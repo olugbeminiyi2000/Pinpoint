@@ -1,6 +1,3 @@
-// The SQLite tables' own defaults (D-126). The store always writes every column it reads, so the
-// store suite never sees a default; but a row added another way (a later migration, a person fixing
-// their database by hand) gets them, and the store must still read it. SQLite only, needs no server.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";

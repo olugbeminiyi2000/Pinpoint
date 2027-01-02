@@ -40,7 +40,7 @@ describe("pictures on disk", () => {
     await storage.save(key, new Uint8Array([1, 2, 3]));
     await storage.save(key, new Uint8Array([9, 9, 9]));
     expect(await storage.read(key)).toEqual(new Uint8Array([1, 2, 3]));
-    expect(fs.readdirSync(path.join(dir, "sample", "1"))).toHaveLength(1); // no temp file left behind
+    expect(fs.readdirSync(path.join(dir, "sample", "1"))).toHaveLength(1);
   });
 
   it("never reads or writes outside its folder", async () => {

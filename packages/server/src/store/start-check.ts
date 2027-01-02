@@ -1,14 +1,3 @@
-// The start check (D-127, D-130): which database the server is connected to, and whether it does
-// what the store relies on. Pinpoint is tested on PostgreSQL, SQLite, MySQL and SQL Server, and on
-// TiDB, a look-alike that speaks MySQL's language; anyone may point it at another database that
-// speaks one of those languages (MariaDB, CockroachDB, Azure SQL, ...), and this is how it finds
-// out, at start, whether
-// that database will keep comments safe. It tries each thing on Pinpoint's own tables, inside
-// transactions it then cancels, and names in plain words what is missing.
-//
-// It runs in two parts: which database and version, before the migrations (a version too old to
-// take them is refused with a plain message, not the migration's own error); and what it does,
-// after them, as the tries use Pinpoint's tables.
 import { randomUUID } from "node:crypto";
 import { sql, type Kysely, type RawBuilder, type SqlBool, type Transaction } from "kysely";
 import type { Database } from "../db/tables";
@@ -19,17 +8,9 @@ export type Identity = { name: string; version: string; group: DatabaseGroup; to
 
 type Db = Kysely<Database>;
 
-// The oldest version of each tested program with everything Pinpoint's tables and queries use:
-// PostgreSQL 13 makes ids by itself (gen_random_uuid); MySQL 8.0.13 takes a default worked out
-// when a row is added (an id, an empty list); SQLite 3.33 changes rows from another table's
-// (UPDATE ... FROM, migration 0001); SQL Server 2016 (13.0) reads inside JSON text (openjson,
-// json_value). A look-alike counts as tested only from the version its round ran (D-127); an older
-// one is checked like any other database.
 const LEAST = { PostgreSQL: [13], MySQL: [8, 0, 13], SQLite: [3, 33], TiDB: [8, 5], "SQL Server": [13] } as const;
-// How a version is said when its number is not how people know it.
 const SAID: Partial<Record<keyof typeof LEAST, string>> = { "SQL Server": "2016 (13.0)" };
 
-// Which program the database's own words name, its version, and whether Pinpoint was tested on it.
 export function identify(family: Accent["family"], words: string): Identity {
   const text = words.trim();
   const found = (name: string, version: string | undefined, group: DatabaseGroup): Identity => ({ name, version: version ?? "", group, tooOld: null });
@@ -64,8 +45,6 @@ export function identify(family: Accent["family"], words: string): Identity {
   }
   if (family === "mssql") {
     const version = /\s-\s(\d+(?:\.\d+)+)/.exec(text)?.[1];
-    // Azure SQL (Database and Managed Instance) is SQL Server's engine run by Microsoft, always
-    // the newest, and names itself so; it has had no round of its own (D-131).
     if (/^Microsoft SQL Azure\b/.test(text)) return found("Azure SQL", version, "not tested");
     if (/Babelfish/i.test(text)) return found("Babelfish", /\(Babelfish (\d+(?:\.\d+)*)\)/i.exec(text)?.[1] ?? version, "not tested");
     if (/^Microsoft SQL Server\b/.test(text) && version) return known("SQL Server", version, "tested");
@@ -84,15 +63,11 @@ function atLeast(version: string, least: readonly number[]): boolean {
   return true;
 }
 
-// Which database this is, asked of the database itself. Run before the migrations.
 export async function identifyDatabase(db: Db, accent: Accent): Promise<Identity> {
   const { rows } = await sql<{ words: string }>`select ${accent.version()} as words`.execute(db);
   return identify(accent.family, String(rows[0]?.words ?? ""));
 }
 
-// The whole check, after the migrations: which database, then each thing the store relies on, one
-// after another. Each try leaves nothing behind. When cancelling does not work, the rest are not
-// tried, since each would leave what it wrote.
 export async function checkDatabase(db: Db, accent: Accent): Promise<DatabaseCheck> {
   const { tooOld, ...who } = await identifyDatabase(db, accent);
   if (tooOld) return { ...who, missing: [tooOld] };
@@ -112,7 +87,6 @@ export async function checkDatabase(db: Db, accent: Accent): Promise<DatabaseChe
   return { ...who, missing };
 }
 
-// The line the server says at start.
 export function startLine(check: DatabaseCheck): string {
   const named = `${check.name}${check.version ? ` ${check.version}` : ""}`;
   if (check.group === "tested") return `Database: ${named}, tested with Pinpoint.`;
@@ -120,7 +94,6 @@ export function startLine(check: DatabaseCheck): string {
   return `Database: ${named}, not tested with Pinpoint; checked at start, it does everything Pinpoint relies on.`;
 }
 
-// What the server says instead of starting, or null when nothing is missing.
 export function refusal(check: DatabaseCheck): string | null {
   if (check.missing.length === 0) return null;
   const named = `${check.name}${check.version ? ` ${check.version}` : ""}`;
@@ -132,12 +105,8 @@ export function refusal(check: DatabaseCheck): string | null {
   ].join("\n");
 }
 
-// ---------- The tries ----------
-
-// Thrown at the end of a try to cancel its transaction.
 class Cancelled extends Error {}
 
-// Runs `work` in a transaction that is then cancelled, and gives back what `work` gave.
 async function cancelled<T>(db: Db, work: (tx: Transaction<Database>) => Promise<T>): Promise<T> {
   let result!: T;
   try {
@@ -155,7 +124,6 @@ const probeKey = () => `pinpoint-start-check-${randomUUID()}`;
 const PROBE_NAME = "Pinpoint start check";
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-// A cancelled change leaves nothing. Without this, none of the rest can be tried safely.
 export async function transactionsCancel(db: Db): Promise<string | null> {
   const key = probeKey();
   try {
@@ -169,7 +137,6 @@ export async function transactionsCancel(db: Db): Promise<string | null> {
   }
 }
 
-// A row pointing at one that is not there is refused: a thread line for a comment that does not exist.
 export async function foreignKeysHold(db: Db, accent: Accent): Promise<string | null> {
   try {
     await cancelled(db, (tx) => tx.insertInto("event").values({ id: randomUUID(), comment_id: randomUUID(), type: "reply", seq: 1 }).execute());
@@ -182,8 +149,6 @@ export async function foreignKeysHold(db: Db, accent: Accent): Promise<string | 
 
 const place = (file: string) => ({ id: `${file}:1:1`, file, line: 1, col: 1, tag: "div", component: null, shared: false });
 
-// Reading inside JSON documents and lists, as the store does: a comment's code places (by file and
-// by folder, with _ read as itself, letter case kept), a role's permissions, the start of a page's address.
 export async function jsonWorks(db: Db, accent: Accent): Promise<string | null> {
   try {
     const found = await cancelled(db, async (tx) => {
@@ -225,7 +190,6 @@ export async function jsonWorks(db: Db, accent: Accent): Promise<string | null> 
           steps: accent.json([]) as never,
         })
         .execute();
-      // A yes or no is selected as 1 or 0: SQL Server selects no yes or no itself.
       const yesNo = (said: RawBuilder<SqlBool>) => sql<number>`case when ${said} then 1 else 0 end`;
       return tx
         .selectFrom("comment")
@@ -268,8 +232,6 @@ export async function jsonWorks(db: Db, accent: Accent): Promise<string | null> 
   }
 }
 
-// A row locked by one change is refused to a second that will not wait ("for update nowait"), and
-// taken at once when the first lets go: so the refusal was the lock, not the words.
 export async function rowLocksHold(db: Db): Promise<string | null> {
   const id = randomUUID();
   const lock = (tx: Transaction<Database>) => tx.selectFrom("project").select("id").where("id", "=", id).forUpdate().noWait().execute();
@@ -290,7 +252,6 @@ export async function rowLocksHold(db: Db): Promise<string | null> {
       await cancelled(db, lock);
       second = "row locks: a second change to a row went ahead while the first held it.";
     } catch {
-      // Refused while it was held, as it must be.
     }
     letGo();
     await holder;
@@ -304,9 +265,6 @@ export async function rowLocksHold(db: Db): Promise<string | null> {
   }
 }
 
-// A read is not kept waiting by a change still going on to the same row: it sees the row as it was
-// saved, as on Postgres. Where reads wait, two changes reading each other's rows can end up waiting
-// for each other, and one is stopped. The read is given two seconds.
 export async function readsDoNotWait(db: Db, accent: Accent): Promise<string | null> {
   const id = randomUUID();
   try {
@@ -337,9 +295,6 @@ export async function readsDoNotWait(db: Db, accent: Accent): Promise<string | n
   }
 }
 
-// Two first setups never run at once (the first Owner, design.md 11.6): a second waits until the
-// first has ended. The first holds for half a second, which a second without the lock would use to
-// come in.
 export async function oneTaskLockHolds(db: Db, accent: Accent): Promise<string | null> {
   const alone = (work: () => Promise<void>) =>
     accent
@@ -351,8 +306,6 @@ export async function oneTaskLockHolds(db: Db, accent: Accent): Promise<string |
         if (!(error instanceof Cancelled)) throw error;
       });
   try {
-    // Two connections open first, so the second setup is not slowed by opening one: a second that
-    // came late only because of that would look as if it had waited its turn.
     await Promise.all([1, 2].map(() => sql`select 1 as one`.execute(db)));
     let letGo!: () => void;
     const until = new Promise<void>((done) => (letGo = done));

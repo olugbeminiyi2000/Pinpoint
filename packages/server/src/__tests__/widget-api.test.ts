@@ -1,9 +1,3 @@
-// The widget signed in on an app's page (design.md 11.2, 11.5, M3 step 5, D-109): a person signed in
-// to the inbox gets a token for one project and one of its addresses; the widget sends it from that
-// page as `Authorization: Bearer ppw_...`, acting as its person, on that project only, never
-// managing anything, and only from the project's own addresses. It stops when they sign out of the
-// widget, run past 30 days, are removed, turned off or given a new password, or an Admin signs them
-// out. Against a real database, in team mode.
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -50,7 +44,6 @@ function send(who: Someone, method: string, pathname: string, body?: unknown) {
   return app.request(pathname, { method, headers, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
 }
 
-// What the widget sends from the app's page: its sign-in alone, no cookie, and the page's address.
 function fromPage(token: string, method: string, pathname: string, body?: unknown, origin: string | null = APP) {
   const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
   if (origin !== null) headers.Origin = origin;
@@ -148,7 +141,6 @@ describe("the widget signed in", () => {
     expect(made.status, await made.clone().text()).toBe(201);
     const comment = commentSchema.parse(await made.json());
     expect((await commentNow(comment.number)).author.name).toBe("Cora Comments");
-    // And reads back what it sent, by its number.
     const back = await fromPage(token, "GET", `/api/comments/${comment.number}`);
     expect(back.status, await back.clone().text()).toBe(200);
   });
@@ -162,7 +154,6 @@ describe("the widget signed in", () => {
       body: JSON.stringify(exampleNewComment({ client_id: crypto.randomUUID() })),
     });
     expect(made.status, await made.clone().text()).toBe(201);
-    // Without the token, the cookie from another site's page is still refused.
     const forged = await app.request("/api/projects/sample/comments", {
       method: "POST",
       headers: { Origin: APP, Cookie: `${SESSION_COOKIE}=${dev.cookie}`, "Content-Type": "application/json" },
@@ -181,7 +172,6 @@ describe("the widget signed in", () => {
     const bytes = new Uint8Array(64);
     bytes.set(new TextEncoder().encode("RIFF"), 0);
     bytes.set(new TextEncoder().encode("WEBP"), 8);
-    // The address is the permission; the cookie and the page's address do not matter.
     const stored = await app.request(new URL(ticket.upload_url).pathname, { method: "PUT", headers: { "Content-Type": "image/webp", Origin: APP, Cookie: `${SESSION_COOKIE}=${dev.cookie}` }, body: bytes });
     expect(stored.status, await stored.clone().text()).toBe(201);
   });
@@ -272,7 +262,6 @@ describe("when the widget is signed out", () => {
     expect((await fromPage(two.token, "GET", "/api/projects/sample", undefined, "http://127.0.0.1:3461")).status).toBe(401);
     const record = changesSchema.parse(await (await send(owner, "GET", "/api/projects/sample/changes?limit=10")).json());
     expect(record.items[0]).toMatchObject({ what: "widget_signed_out", about: { name: "Busy Bo" } });
-    // Nothing left to end: nothing recorded.
     expect(await (await send(owner, "DELETE", `/api/projects/sample/people/${dev.person.id}/widget`)).json()).toEqual({ ended: 0 });
   });
 
@@ -280,7 +269,6 @@ describe("when the widget is signed out", () => {
     const admin = await withRole("Ada Admin", "Admin");
     const ownerSignIn = await signIn(owner);
     const otherAdmin = await withRole("Abe Admin", "Admin");
-    // The Owner is not one of the project's people, so is not theirs to sign out.
     expect(await refusal(await send(admin, "DELETE", `/api/projects/sample/people/${owner.person.id}/widget`), 404)).toBe("This person is not on the project.");
     expect(await refusal(await send(admin, "DELETE", `/api/projects/sample/people/${otherAdmin.person.id}/widget`), 403)).toBe("Only an Owner may change or remove an Admin.");
     expect(await refusal(await send(admin, "DELETE", `/api/projects/sample/people/${admin.person.id}/widget`), 403)).toMatch(/^You cannot change your own role/);

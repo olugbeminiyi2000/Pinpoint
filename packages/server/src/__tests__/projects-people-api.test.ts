@@ -1,6 +1,3 @@
-// Projects and people (design.md 11.3, 11.6; M3 step 3, D-100, D-103): adding and deleting a
-// project, its people page, invites from making to joining, changing and removing people, the
-// project's own roles, its settings, and the limits on each. Against a real database, team mode.
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -73,7 +70,6 @@ async function refusal(response: Response, status: number): Promise<string> {
 const done = async (response: Response) => expect(response.status, await response.clone().text()).toBe(204);
 
 let made = 0;
-// A new project, added by the Owner, with a key no other test uses.
 async function newProject(name = "Corner Shop"): Promise<string> {
   const key = `shop-${++made}`;
   await ok(await send(owner, "POST", "/api/projects", { name, key, allowed_origins: [`http://localhost:${4000 + made}`], shared_folders: ["src/components"] }), { parse: (v) => v }, 201);
@@ -113,14 +109,12 @@ describe("adding a project", () => {
     const people = await peopleOf(owner, key);
     expect(people.project).toEqual({ key, name: "Fernleaf Bank" });
     expect(people.members.map((m) => [m.name, m.role, m.you])).toEqual([["Olu Owner", "Admin", true]]);
-    // Roles for keys are not offered for people.
     expect(people.roles.map((r) => r.name)).toEqual(["Admin", "Developer", "Reviewer"]);
     const record = await ok(await send(owner, "GET", `/api/projects/${key}/changes`), changesSchema);
     expect(record.items.map((c) => [c.what, c.role])).toEqual([
       ["role_given", "Admin"],
       ["project_made", null],
     ]);
-    // Its address may now call the API from a browser (CORS, design.md 11.5).
     const preflight = await app.request(`/api/projects/${key}/comments`, { method: "OPTIONS", headers: { Origin: `http://localhost:${4000 + made}`, "Access-Control-Request-Method": "POST" } });
     expect(preflight.headers.get("Access-Control-Allow-Origin")).toBe(`http://localhost:${4000 + made}`);
   });
@@ -182,7 +176,6 @@ describe("a project's people", () => {
     expect(await refusal(await send(admin, "PUT", `/api/projects/${key}/people/${owner.person.id}`, { role: "Reviewer" }), 403)).toBe("Only an Owner may change or remove an Admin.");
     expect(await refusal(await send(admin, "PUT", `/api/projects/${key}/people/${rita.person.id}`, { role: "Agent" }), 400)).toBe('This project has no role called "Agent" for people.');
     expect(await refusal(await send(admin, "PUT", `/api/projects/${key}/people/${crypto.randomUUID()}`, { role: "Developer" }), 404)).toBe("This person is not on the project.");
-    // An Owner may make an Admin.
     await done(await send(owner, "PUT", `/api/projects/${key}/people/${rita.person.id}`, { role: "Admin" }));
     const record = await ok(await send(owner, "GET", `/api/projects/${key}/changes`), changesSchema);
     expect(record.items.slice(0, 2).map((c) => [c.what, c.role, c.before, c.by?.name])).toEqual([
@@ -286,7 +279,6 @@ describe("invites", () => {
     const helper = await withRole("Hal Helper", "Helper", key);
     expect(await refusal(await send(helper, "POST", `/api/projects/${key}/invites`, { role: "Developer" }), 403)).toBe("The Developer role can do things your role cannot, so you cannot give it.");
     expect((await send(helper, "POST", `/api/projects/${key}/invites`, { role: "Helper" })).status).toBe(201);
-    // Nor changes or removes someone whose role can do more than theirs.
     const dev = await withRole("Dana Developer", "Developer", key);
     expect((await peopleOf(helper, key)).members.find((m) => m.id === dev.person.id)?.why_not).not.toBeNull();
     expect(await refusal(await send(helper, "DELETE", `/api/projects/${key}/people/${dev.person.id}`), 403)).toBe("This person's role can do things yours cannot, so you cannot change it.");
@@ -310,7 +302,6 @@ describe("a project's own roles", () => {
     const dee = await withRole("Dee Designer", "Designer", key);
     const comment = await (await send(owner, "POST", `/api/projects/${key}/comments`, exampleNewComment({ client_id: crypto.randomUUID() }))).json() as { number: string };
     expect((await send(dee, "POST", `/api/comments/${comment.number}/status`, { action: "claim" })).status).toBe(403);
-    // Renamed to the name of another of its roles: refused the same way, and nothing is changed or recorded.
     expect(await refusal(await send(admin, "PUT", `/api/projects/${key}/roles/${made.id}`, { name: "Reviewer", permissions: ["view"] }), 409)).toBe(
       'This project has a role called "Reviewer" already. Choose another name.',
     );
@@ -374,7 +365,6 @@ describe("a project's settings", () => {
       projectSettingsOutSchema,
     );
     expect(after).toEqual({ key, name: "Corner Shop 2", allowed_origins: [...before.allowed_origins, "https://shop.example.com"], shared_folders: ["src/components"], limits: before.limits, page_names: [], space_used_bytes: 0 });
-    // The same again changes and records nothing.
     await ok(await send(owner, "PUT", `/api/projects/${key}/settings`, { name: after.name, allowed_origins: after.allowed_origins, shared_folders: after.shared_folders }), projectSettingsOutSchema);
     const record = await ok(await send(owner, "GET", `/api/projects/${key}/changes`), changesSchema);
     expect(record.items.filter((c) => c.what === "settings_changed").map((c) => c.note)).toEqual(["name, app addresses"]);
@@ -403,8 +393,6 @@ describe("deleting a project", () => {
   });
 });
 
-// At every start the server saves the author and the projects of its config again (main.ts,
-// seed/seed-projects.ts): the saved ones take what changed, and none is added twice.
 describe("saved again at start", () => {
   it("keeps one person by email and one project by key, each with what was saved last", async () => {
     const email = `again-${crypto.randomUUID()}@example.com`;

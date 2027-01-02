@@ -1,7 +1,3 @@
-// Commits whose messages name comments (design.md 12.4, D-091, D-113): `Fixes SAMPLE-12` links the
-// fix as `pinpoint fixed` would, by the same rules; other numbers are mentions; nothing twice.
-// Local mode, acting as the agent or the author like the M2 tests; who may fix in team mode is in
-// roles-api.test.ts.
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -40,7 +36,6 @@ const post = (pathname: string, body: unknown, as: As = "agent") =>
 const make = async (project = "sample"): Promise<Comment> =>
   commentSchema.parse(await (await post(`/api/projects/${project}/comments`, exampleNewComment({ client_id: crypto.randomUUID() }), "author")).json());
 const read = async (number: string): Promise<Comment> => commentSchema.parse(await (await app.request(`/api/comments/${number}`)).json());
-// A new commit id each time, so tests never see each other's commits.
 const commitId = () => crypto.randomBytes(20).toString("hex");
 
 async function report(message: string, commit = commitId(), as: As = "agent", project = "sample"): Promise<CommitLink[]> {
@@ -64,8 +59,6 @@ describe("Fixes in a commit message", () => {
     ]);
   });
 
-  // Claimed and fixed are written in one transaction, often in the same millisecond, and on Postgres
-  // at exactly the same time: the thread keeps the order they were written in all the same (D-129).
   it("keeps every thread in the order its lines were written, even lines written at the same moment", async () => {
     const comments = await Promise.all(Array.from({ length: 10 }, () => make()));
     await report(`Totals count refunds\n\n${comments.map((c) => `Fixes ${c.number}`).join("\n")}`);
@@ -106,7 +99,6 @@ describe("other numbers in a message", () => {
     const elsewhere = await make("other");
     const commit = commitId();
     const links = await report(`Tidy the chart (see ${c.number}, ${elsewhere.number} and SAMPLE-99999)`, commit);
-    // Only this project's own numbers count (D-118): OTHER-1 is not one of its comments.
     expect(links.map((l) => [l.number, l.outcome])).toEqual([
       [c.number, "mentioned"],
       ["SAMPLE-99999", "not_found"],
@@ -174,12 +166,9 @@ describe("what is sent", () => {
   });
 });
 
-// The reminder after a commit (D-123): which comments still waiting for a fix point into the files
-// a commit changed. Each test has its own project, so the counts are its own.
 describe("comments waiting in a commit's files", () => {
   const fresh = async () => {
     const key = `wait${crypto.randomBytes(3).toString("hex")}`;
-    // A shared folder, so a comment's leading place (its page's own file) and where it was drawn differ.
     await db.store.saveProject({ key, name: "Waiting test", allowedOrigins: [], sharedFolders: ["src/components"] });
     return key;
   };
@@ -194,7 +183,6 @@ describe("comments waiting in a commit's files", () => {
     const [open, working, fixed, closed] = [await make(key), await make(key), await make(key), await make(key)];
     const lead = open.code_location.leading!.file;
     const drawn = open.code_location.drawn_at!.file;
-    // A file only passed through on the way to the page (its frame) is not the comment's own place.
     expect(lead).not.toBe(drawn);
     const frame = open.code_location.used_at.map((p) => p.file).find((f) => f !== lead && f !== drawn)!;
     expect(frame).toBeDefined();
@@ -213,7 +201,6 @@ describe("comments waiting in a commit's files", () => {
     expect(answer.comments[0]!.plain_name).toBe(open.plain_name);
     expect((await ask(key, [drawn])).total).toBe(2);
     expect(await ask(key, [frame, "README.md"])).toEqual({ comments: [], total: 0 });
-    // Another project's comments in the same files are not this project's.
     expect((await ask(await fresh(), [lead])).total).toBe(0);
   });
 

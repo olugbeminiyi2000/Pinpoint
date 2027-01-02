@@ -1,7 +1,3 @@
-// Review builds (design.md 4.6, D-018, M3 step 7): CI sends a build's list, then only the pieces
-// the server lacks; a comment made on that build gets its file and line from them, at once or, if
-// it came first, when the build is complete. Local mode, like the M2 tests; who may upload on a
-// team server is in keys-api.test.ts.
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -33,8 +29,6 @@ afterAll(async () => {
 const commitId = () => crypto.randomBytes(20).toString("hex");
 const sha = (text: string) => crypto.createHash("sha256").update(text).digest("hex");
 
-// Two files of a build, written as the build plugin writes them: one piece per file, its text JSON.
-// The shared card is in a shared folder of the seeded sample project (src/components).
 function pieces(salt = "") {
   const card: Piece = {
     file: "src/components/figure-card.tsx",
@@ -45,7 +39,6 @@ function pieces(salt = "") {
     ],
     noRoot: [],
   };
-  // `salt` makes each test's pieces its own, without moving any place.
   const page: Piece = { file: "src/app/page.tsx", code: "9fz0c3m7", elements: [{ line: 9, col: 4, tag: "FigureCard", kind: "usage", component: "DashboardPage" }], noRoot: salt ? [`Layout${salt}`] : [] };
   return [card, page].map((piece) => ({ piece, text: JSON.stringify(piece), fingerprint: sha(JSON.stringify(piece)) }));
 }
@@ -61,7 +54,6 @@ function manifest(commit: string, files: ReturnType<typeof pieces>, project = "s
   };
 }
 
-// Acting as this machine's owner (local mode), or as the agent, which may not upload.
 const call = (method: string, pathname: string, body: string | undefined, asAgent = false) =>
   app.request(pathname, {
     method,
@@ -87,7 +79,6 @@ async function refusal(response: Response, status: number): Promise<string> {
   return apiErrorSchema.parse(JSON.parse(text)).error.message;
 }
 
-// A comment on the shared card's <p>, used inside the page: ids as a stamped build writes them.
 const ON_BUILD = exampleAnchor({ pp_id: "h2k8w1q01", usage_chain: ["9fz0c3m70"] });
 async function commentOn(commit: string, project = "sample"): Promise<Comment> {
   const response = await call("POST", `/api/projects/${project}/comments`, JSON.stringify(exampleNewComment({ client_id: crypto.randomUUID(), commit, environment: "demo", anchor: ON_BUILD, tag: "p" })));
@@ -103,9 +94,7 @@ describe("uploading a build (D-018)", () => {
     expect(first.files).toBe(2);
     expect(first.missing.sort()).toEqual(files.map((f) => f.fingerprint).sort());
     for (const f of files) expect((await sendPiece(f.text)).stored).toBe(true);
-    // Sent again (a retry), it is already there.
     expect((await sendPiece(files[0]!.text)).stored).toBe(false);
-    // The next build of unchanged files asks for nothing.
     expect((await sendBuild(manifest(commitId(), files))).missing).toEqual([]);
   });
 
@@ -116,7 +105,6 @@ describe("uploading a build (D-018)", () => {
     expect(await refusal(wrong, 400)).toBe("The piece was not saved. Its text does not match its fingerprint.");
     const stray = JSON.stringify({ ...files[0]!.piece, file: "src/stray.tsx" });
     expect(await refusal(await call("PUT", `/api/projects/sample/pieces/${sha(stray)}`, stray), 404)).toBe("The piece was not saved. No build of this project lists it: send the build's list first.");
-    // Listed on another project's build only: still not this project's to send.
     expect(await refusal(await call("PUT", `/api/projects/other/pieces/${files[0]!.fingerprint}`, files[0]!.text), 404)).toMatch(/No build of this project lists it/);
     const notPiece = JSON.stringify({ file: "src/x.tsx" });
     await sendBuild({ ...manifest(commitId(), files), files: { zzzzzzzz: { file: "src/x.tsx", piece: sha(notPiece) } } });
@@ -146,7 +134,6 @@ describe("a comment made on a review build", () => {
     expect(made.code_location.drawn_at).toMatchObject({ file: "src/components/figure-card.tsx", line: 14, col: 6, tag: "p", shared: true });
     expect(made.code_location.used_at).toEqual([{ id: "9fz0c3m70", file: "src/app/page.tsx", line: 9, col: 4, tag: "FigureCard", component: "DashboardPage", shared: false }]);
     expect(made.code_location.leading?.file).toBe("src/app/page.tsx");
-    // The brief reads like a local one.
     const brief = await (await app.request(`/api/comments/${made.number}/brief`)).text();
     expect(brief).toContain("- Used at: `src/app/page.tsx:9` (`<FigureCard> in DashboardPage`)");
   });
@@ -157,7 +144,7 @@ describe("a comment made on a review build", () => {
     expect(made.code_location.source).toBe("none");
     const files = pieces(crypto.randomUUID());
     await sendBuild(manifest(commit, files));
-    expect((await read(made.number)).code_location.source).toBe("none"); // the list alone is not enough
+    expect((await read(made.number)).code_location.source).toBe("none");
     expect((await sendPiece(files[0]!.text)).placed).toBe(0);
     expect((await sendPiece(files[1]!.text)).placed).toBe(1);
     expect((await read(made.number)).code_location.leading?.file).toBe("src/app/page.tsx");
@@ -179,7 +166,6 @@ describe("a comment made on a review build", () => {
     await sendBuild(manifest(commit, files, "other"), "other");
     for (const f of files) await sendPiece(f.text, f.fingerprint, "other");
     expect((await commentOn(commit, "sample")).code_location.source).toBe("none");
-    // A local comment on the same commit has readable places; a build arriving never changes them.
     const local = commentSchema.parse(await (await call("POST", "/api/projects/sample/comments", JSON.stringify(exampleNewComment({ client_id: crypto.randomUUID(), commit })))).json());
     await sendBuild(manifest(commit, files));
     expect((await read(local.number)).code_location.source).toBe("readable");
@@ -190,7 +176,7 @@ describe("a comment made on a review build", () => {
     const files = pieces(crypto.randomUUID());
     await sendBuild(manifest(commit, files));
     for (const f of files) await sendPiece(f.text);
-    await sendBuild(manifest(commit, [files[1]!])); // the card's file is no longer listed
+    await sendBuild(manifest(commit, [files[1]!]));
     const made = await commentOn(commit);
     expect(made.code_location.drawn_at).toBeNull();
     expect(made.code_location.used_at.map((p) => p.file)).toEqual(["src/app/page.tsx"]);

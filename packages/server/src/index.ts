@@ -1,4 +1,3 @@
-// Hono API, database, storage; serves the widget and the inbox (design.md 9, 10).
 export { makeApp, type AppDeps, type PinpointApp } from "./api/app";
 export { configFrom, type ServerConfig } from "./config/config";
 export { checkReachable, connect, migrateUp } from "./db/connect";

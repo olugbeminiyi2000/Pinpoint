@@ -1,4 +1,3 @@
-// The saved-comments pages (D-057): what each comment saved, drawn by the server as plain HTML.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -71,8 +70,8 @@ describe("the list", () => {
     expect(body.indexOf(second.number)).toBeLessThan(body.indexOf(first.number));
     expect(body).toContain(`href="/saved/sample/${second.number}"`);
     expect(body).toContain("The second one.");
-    expect(body).not.toContain("With a second line."); // the first line only
-    expect(body).toContain("src/dashboard/components/sales-figures.tsx:22:8"); // where to start in the code
+    expect(body).not.toContain("With a second line.");
+    expect(body).toContain("src/dashboard/components/sales-figures.tsx:22:8");
   });
 
   it("shows a comment's title when it has one, and its first line under it (D-061)", async () => {
@@ -113,15 +112,14 @@ describe("one comment", () => {
     expect(body).toContain("Show this as revenue after refunds.");
     expect(body).toContain("Text: $12,480");
     expect(body).toContain("<mark>revenue after refunds</mark>");
-    expect(body).toContain("<code>src/components/figure-card.tsx</code>, line 14, column 6"); // drawn at
-    expect(body).toContain("<code>src/app/page.tsx</code>, line 9, column 4"); // used at
+    expect(body).toContain("<code>src/components/figure-card.tsx</code>, line 14, column 6");
+    expect(body).toContain("<code>src/app/page.tsx</code>, line 9, column 4");
     expect(body).toContain("1280 by 800");
     expect(body).toContain("http://localhost:3461/api/orders?page=1");
     expect(body).toContain("Everything as stored");
   });
 
   it("draws the picked box over the whole-screen picture where it was on the screen", async () => {
-    // Measured from the page's top: 280 down, with the page scrolled 100, so 180 down the screen.
     const c = await make({ anchor: exampleAnchor({ rect: { x: 320, y: 280, w: 96, h: 28 }, scroll: { x: 0, y: 100 }, area: { x: 8, y: 4, w: 40, h: 12 } }) });
     await addPicture(c, "screen");
     await addPicture(c, "close_up");
@@ -242,7 +240,6 @@ describe("where a comment stands, and its thread (M2 step 6)", () => {
     const thread = between(body, "<h2>Thread (3)</h2>", "</ol>");
     expect(thread.indexOf("made it.")).toBeLessThan(thread.indexOf("<strong>Agent</strong> claimed it."));
     expect(thread.indexOf("claimed it.")).toBeLessThan(thread.indexOf("<strong>Agent</strong> replied:"));
-    // What the agent wrote is kept as text, line breaks and all (text-block keeps them).
     expect(thread).toContain('<p class="text-block said">Which month?\n&lt;b&gt;Last&lt;/b&gt; &amp; this one</p>');
     expect(body).not.toContain("No replies or changes yet.");
   });

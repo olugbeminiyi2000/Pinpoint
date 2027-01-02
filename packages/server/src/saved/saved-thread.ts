@@ -1,13 +1,9 @@
-// Where a comment stands, and its thread, on the saved comment page (M2 step 6, D-089): so a
-// person sees what an agent did (claimed it, replied, marked it fixed) without opening a brief.
-// The words follow the brief's thread (format-brief.ts), so both say the same.
 import { STATUS_WORDS, type Comment, type ThreadEvent } from "@pinpointjs/shared";
 import { html, type Safe } from "./html";
 import { when } from "./saved-words";
 
 const sentence = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
 
-// The status as a coloured tag: open work, work going on, done, closed without a fix.
 const TONE: Record<Comment["status"], string> = {
   open: "open",
   reopened: "reopened",
@@ -23,10 +19,8 @@ export function statusTag(status: Comment["status"]): Safe {
   return html`<span class="tag status ${TONE[status]}">${sentence(STATUS_WORDS[status])}</span>`;
 }
 
-// The newest event of one of these types.
 const last = (c: Comment, type: ThreadEvent["type"]) => [...c.thread].reverse().find((e) => e.type === type) ?? null;
 
-// One line under the heading: who holds it, or how it ended.
 export function standing(c: Comment): Safe | null {
   if (c.status === "in_progress" && c.claimed_by) {
     const claimed = last(c, "claimed");
@@ -38,7 +32,6 @@ export function standing(c: Comment): Safe | null {
     const live = c.status === "fixed" ? null : last(c, "fix_live");
     return html`<p class="standing done">Fixed in <span class="mono">${c.fix_commit.slice(0, 7)}</span>${fix?.by ? html` by <strong>${fix.by.name}</strong>` : null}${fix ? `, ${when(fix.at)}` : ""}.${live ? ` Live on ${c.environment} since ${when(live.at)}.` : ""}</p>`;
   }
-  // Marked fixed with no commit (D-164).
   if (c.status === "fixed" || c.status === "accepted") {
     const fix = last(c, "fix_linked");
     if (fix) return html`<p class="standing done">Fixed${fix.by ? html` by <strong>${fix.by.name}</strong>` : null}, ${when(fix.at)}, with no commit linked.</p>`;
@@ -60,7 +53,6 @@ function eventWords(e: ThreadEvent, environment: string): Safe {
     case "fix_live":
       return html`The fix went live on ${environment}${e.commit ? html` in the deploy of <span class="mono">${e.commit.slice(0, 7)}</span>` : null}.`;
     case "passed":
-      // With no note, it was said as the comment was made (D-169).
       return e.text ? html`${who} passed it on to <strong>${e.to?.name ?? "someone"}</strong>:` : html`${who} made it for <strong>${e.to?.name ?? "someone"}</strong>.`;
     case "tagged":
       return html`${who} tagged <strong>${e.to?.name ?? "someone"}</strong>.`;
@@ -76,9 +68,7 @@ function eventWords(e: ThreadEvent, environment: string): Safe {
   }
 }
 
-// Every event, oldest first, each with who and when; what they wrote kept as they wrote it.
 export function threadCard(c: Comment): Safe {
-  // The author's own comment is cleared for agents as it is made (D-220): nothing to tell.
   const shown = c.thread.filter((e) => !(e.type === "cleared" && e.by?.name === c.author.name));
   const items = shown.map(
     (e) => html`<li class="event ${e.type}">

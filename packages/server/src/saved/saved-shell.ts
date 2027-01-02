@@ -1,5 +1,3 @@
-// The frame of every saved-comments page (D-057): its title, a plain style, and the way back to
-// the list. Drawn on the server; no script runs on these pages.
 import { html, raw, type Safe } from "./html";
 
 const STYLE = `

@@ -1,17 +1,3 @@
-// What the start check (D-130) says about databases that lack what the store relies on. Each case
-// is a real database made to lack one thing, as people's databases can:
-//   - SQLite with foreign keys off, which is SQLite's own default for a file opened by hand;
-//   - MySQL tables made with the old MyISAM engine, which keeps no transactions, no foreign keys and
-//     no row locks (it still takes the same SQL, so nothing else would notice);
-//   - SQL Server with READ_COMMITTED_SNAPSHOT off, its own default, where a read waits for a change
-//     still going on; and a database kept at an old compatibility level (as one moved up from an
-//     older SQL Server often is), which cannot read inside JSON;
-//   - a first setup run without its lock, on Postgres, MySQL and SQL Server;
-//   - a single MongoDB server, not a replica set, as a plain `docker run mongo` starts, which
-//     cannot do transactions; and a MongoDB database missing a unique rule;
-//   - JSON read the wrong way.
-// And how it names databases from their own words, which needs none. Each database's cases run in
-// its own round.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -39,7 +25,6 @@ afterAll(async () => {
   for (const undo of later.reverse()) await undo();
 });
 
-// A first setup with no lock around it: only a transaction.
 const unlocked = (accent: Accent): Accent => ({ ...accent, firstSetupAlone: (db, work) => db.transaction().execute(work) });
 
 describe("naming a database from its own words (D-130)", () => {
@@ -75,7 +60,6 @@ describe("naming a database from its own words (D-130)", () => {
     const at = ["cluster0.ab1cd.mongodb.net:27017"];
     expect(identifyMongo({ version: "8.0.4" }, at)).toEqual({ name: "MongoDB", version: "8.0.4", group: "tested", tooOld: null });
     expect(identifyMongo({ version: "4.2.0" }, at).tooOld).toBeNull();
-    // Atlas adds its build's own mark after the numbers.
     expect(identifyMongo({ version: "8.0.40-patch-1d3ae863dea" }, at)).toEqual({ name: "MongoDB", version: "8.0.40-patch-1d3ae863dea", group: "tested", tooOld: null });
     expect(identifyMongo({ version: "4.0.28-patch-1d3ae863dea" }, at).tooOld).toBe("the version: MongoDB 4.2 or later is needed, and this is 4.0.28-patch-1d3ae863dea.");
     expect(identifyMongo({ version: "4.0.28" }, at).tooOld).toBe("the version: MongoDB 4.2 or later is needed, and this is 4.0.28.");
@@ -141,8 +125,6 @@ describe.runIf(kind === "sqlite")("the start check on SQLite lacking something (
     expect(check.missing).toEqual(["foreign keys: a thread line for a comment that does not exist was kept."]);
   });
 
-  // A version too old stops the check before anything is tried: its tables may not be what the
-  // tries expect.
   it("refuses a version too old, and tries nothing more", async () => {
     const db = await sqliteFile();
     const check = await checkDatabase(db, { ...sqliteAccent, version: () => sql<string>`'3.31.1'`, listHas: () => sql`no_such_function(1)` });
@@ -161,7 +143,6 @@ describe.runIf(kind === "sqlite")("the start check on SQLite lacking something (
 });
 
 describe.runIf(kind === "mysql")("the start check on MySQL lacking something (D-130)", () => {
-  // Pinpoint's tables made with MyISAM, in one-byte text so its shorter keys fit; the rest as Pinpoint makes them.
   async function myisamDatabase() {
     const name = `${TEST_DATABASE_PREFIX}myisam_${crypto.randomBytes(6).toString("hex")}`;
     const admin = connectMysql(MYSQL_ADMIN_URL, 1);
@@ -186,7 +167,6 @@ describe.runIf(kind === "mysql")("the start check on MySQL lacking something (D-
     const db = await myisamDatabase();
     const check = await checkDatabase(db, mysqlAccent);
     expect(check).toMatchObject({ name: "MySQL", group: "tested", missing: ["transactions: a change that was cancelled was kept."] });
-    // What it wrote to find that out is gone.
     expect((await sql<{ n: number }>`select count(*) as n from project`.execute(db)).rows[0]!.n).toBe(0);
   });
 
@@ -210,16 +190,13 @@ describe.runIf(kind === "postgres")("the start check on Postgres lacking somethi
     later.push(() => database.drop());
     expect(await oneTaskLockHolds(database.connection.db, unlocked(postgresAccent))).toBe("the one-task lock: two first setups ran at the same time.");
     expect(await oneTaskLockHolds(database.connection.db, postgresAccent)).toBeNull();
-    // The whole check tries it too, and finds nothing else missing.
     expect((await checkDatabase(database.connection.db, unlocked(postgresAccent))).missing).toEqual(["the one-task lock: two first setups ran at the same time."]);
   });
 });
 
 describe.runIf(kind === "mssql")("the start check on SQL Server lacking something (D-131)", () => {
-  // Each case makes its own database and its tables, which takes a setup's time (vitest.config.ts).
   const MAKES_A_DATABASE = 120_000;
 
-  // A database with Pinpoint's tables, as SQL Server makes one by default, changed by `setUp` first.
   async function mssqlDatabase(setUp: (name: string, admin: ReturnType<typeof connectMssql>) => Promise<void> = async () => {}) {
     const name = `${TEST_DATABASE_PREFIX}mssql_${crypto.randomBytes(6).toString("hex")}`;
     const admin = connectMssql(MSSQL_ADMIN_URL, 1);
@@ -265,7 +242,6 @@ describe.runIf(kind === "mssql")("the start check on SQL Server lacking somethin
 describe.runIf(kind === "mongodb")("the start check on MongoDB lacking something (D-133)", () => {
   const SINGLE_URL = process.env.PINPOINT_TEST_MONGO_SINGLE_URL ?? "mongodb://127.0.0.1:27019/?directConnection=true";
 
-  // A fresh database with Pinpoint's collections, on the server the address names.
   async function fresh(address: string): Promise<Mongo> {
     const url = new URL(address);
     url.pathname = `/${TEST_DATABASE_PREFIX}check_${crypto.randomBytes(6).toString("hex")}`;

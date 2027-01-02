@@ -1,15 +1,8 @@
-// Requests made with a key (design.md 11.4, 11.6, M3 step 4): an agent or CI sends
-// `Authorization: Bearer ppk_...`. The key is found by its SHA-256, and what it may do is worked out
-// now, on every request: its role's permissions that its person still holds on its project, never
-// one that manages who may do what. A key that is turned off, past its end date, or whose person is
-// turned off or no longer on the project, is refused with the reason, so whoever set it up knows
-// what to do.
 import { KEY_PATTERN } from "@pinpointjs/shared";
 import { EVERYTHING, keyHolds, type Held } from "../access/permissions";
 import type { AccountRecord, Store } from "../store/store";
 import { tokenHash } from "./tokens";
 
-// A request's key, once it is known to work.
 export type KeyContext = { id: string; projectKey: string; person: AccountRecord; held: Held };
 
 export type KeyRead = { key: KeyContext } | { refused: string };
@@ -17,7 +10,6 @@ export type KeyRead = { key: KeyContext } | { refused: string };
 const BEARER = /^Bearer\s+(\S+)$/i;
 const MAKE_ANOTHER = "Make a new one in the inbox, on the project's Keys page.";
 
-// The key a request carries, or null when it carries none.
 export function keyOf(authorization: string | undefined): string | null {
   if (authorization === undefined) return null;
   return BEARER.exec(authorization.trim())?.[1] ?? "";

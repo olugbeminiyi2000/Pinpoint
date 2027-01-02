@@ -1,6 +1,3 @@
-// Who a project's comments may be passed on to (D-155), worked out the same way for every store:
-// its people whose role lets them see comments, and the Owners, who see every project; each once,
-// by name.
 import type { PassTarget } from "./store";
 
 export function passTargetsOf(members: { id: string; name: string; permissions: readonly string[] }[], owners: { id: string; name: string }[]): PassTarget[] {

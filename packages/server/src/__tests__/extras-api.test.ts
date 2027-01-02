@@ -1,7 +1,3 @@
-// Extras on a comment (design.md 13.1, D-108, D-156): links and small images anyone who may reply
-// adds after the comment was made, up to the project's most (5 to start, 0 to 20). A link is kept as
-// written, only http or https; an image comes through a short-lived upload address, is seen through
-// another, and counts toward the project's space. Against a real database, in team mode.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -68,7 +64,6 @@ async function linked(who: Caller, number: string, url: string, label: string | 
   return commentSchema.parse(await r.json());
 }
 
-// The smallest valid-looking WebP: the 12-byte header, then filler.
 const webp = (size: number) => {
   const bytes = new Uint8Array(size);
   bytes.set(new TextEncoder().encode("RIFF"), 0);
@@ -172,7 +167,6 @@ describe("an image on a comment", () => {
     expect(seen.status).toBe(200);
     expect(seen.headers.get("content-type")).toBe("image/webp");
     expect(new Uint8Array(await seen.arrayBuffer())).toEqual(webp(80));
-    // A made-up address is not one the server gave out.
     expect((await app.request("/files/extras/nonsense")).status).toBe(403);
   });
 
@@ -220,14 +214,12 @@ describe("the project's most extras on one comment", () => {
     await setLimits("sample", { extras_most: 2 });
     try {
       await linked(dev, c.number, "https://a.example.com");
-      // Asked while there is room; another fills it before the bytes arrive.
       const late = uploadTicketSchema.parse(await (await askImage(dev, c.number)).json());
       await linked(dev, c.number, "https://b.example.com");
       expect(await refusal(await put(late.upload_url, webp(64)), 409)).toBe(`${c.number} has 2 links and images, the most SAMPLE allows on one comment.`);
       expect(await refusal(await link(dev, c.number, "https://c.example.com"), 409)).toBe(`${c.number} has 2 links and images, the most SAMPLE allows on one comment.`);
       expect(await refusal(await askImage(dev, c.number), 409)).toBe(`${c.number} has 2 links and images, the most SAMPLE allows on one comment.`);
       expect(commentSchema.parse(await (await send(owner, "GET", `/api/comments/${c.number}`)).json()).extras).toHaveLength(2);
-      // The refused image's file was not kept.
       const folder = path.join(pictureDir, "sample", c.number.split("-")[1]!);
       expect(fs.existsSync(folder) ? fs.readdirSync(folder) : []).toEqual([]);
       await setLimits("sample", { extras_most: 0 });
@@ -261,7 +253,6 @@ describe("the project's most extras on one comment", () => {
       const good = await send(owner, "PUT", "/api/projects/sample/settings", { ...base, limits: { ...project.limits, extras_most: 0 } });
       expect(good.status, await good.clone().text()).toBe(200);
       expect((await db.store.findProject("sample"))!.limits.extras_most).toBe(0);
-      // The inbox learns it from the project's access answer, to offer adding only while there is room.
       expect(((await (await send(dev, "GET", "/api/projects/sample/access")).json()) as { extras_most: number }).extras_most).toBe(0);
       const changes = changesSchema.parse(await (await send(owner, "GET", "/api/projects/sample/changes")).json());
       expect(JSON.stringify(changes.items[0])).toMatch(/most extras/);
@@ -286,7 +277,6 @@ describe("who may add and see extras", () => {
     const elsewhere = await withRole("Efe Elsewhere", "Developer", "other");
     expect((await send(elsewhere, "GET", `/api/extras/${id}`)).status).toBe(404);
     expect((await send(owner, "GET", `/api/extras/${crypto.randomUUID()}`)).status).toBe(404);
-    // A link's id is not an image's.
     const withLink = await linked(dev, c.number, "https://b.example.com");
     expect((await send(owner, "GET", `/api/extras/${withLink.extras.find((x) => x.kind === "link")!.id}`)).status).toBe(404);
   });

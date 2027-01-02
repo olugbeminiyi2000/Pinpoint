@@ -1,8 +1,3 @@
-// Keys (design.md 11.4, 11.6, M3 step 4, D-105): made by a person for one project, shown once and
-// kept only as a hash; an agent or CI sends one as `Authorization: Bearer`. A key works on its
-// project's comments as "Ada's agent", never holds more than its person holds today, never manages
-// anything, and stops when it is turned off, runs out, or its person leaves. Against a real
-// database, in team mode.
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -49,7 +44,6 @@ function send(who: Someone, method: string, pathname: string, body?: unknown) {
   return app.request(pathname, { method, headers, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
 }
 
-// What an agent or CI sends: the key alone, no cookie.
 function withKey(token: string, method: string, pathname: string, body?: unknown, extra: Record<string, string> = {}) {
   const headers: Record<string, string> = { Authorization: `Bearer ${token}`, ...extra };
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -102,8 +96,6 @@ beforeAll(async () => {
   owner = { person: made.person, cookie };
 });
 
-// The clock always reads 1 ms past a whole second, so a store keeping times less exactly than the
-// millisecond gives a different end date (SQL Server's older time type keeps 1/300 s, D-131).
 beforeEach(() => {
   clock = Math.floor(Date.now() / 1000) * 1000 + 1;
 });
@@ -119,7 +111,6 @@ describe("making a key", () => {
     expect(token).toMatch(KEY_PATTERN);
     expect(key).toMatchObject({ name: "Agent key", role: "Agent", hint: token.slice(0, 8), yours: true, state: "working", last_used_at: null, ends_at: null });
     expect(await db.arrange.keyHash(key.id)).toBe(tokenHash(token));
-    // The list never carries the key itself.
     const listed = await send(dana, "GET", "/api/projects/sample/keys");
     const text = await listed.text();
     expect(text).not.toContain(token);
@@ -190,12 +181,10 @@ describe("working with a key", () => {
       ["reply", "Dana's agent"],
       ["claimed", "Dana's agent"],
     ]);
-    // "Claimed by me" is its person's claims, which the person shares.
     const mine = pageOf(commentSummarySchema).parse(await (await withKey(token, "GET", "/api/projects/sample/comments?limit=5&mine=true")).json());
     expect(mine.items.map((c) => c.number)).toEqual([comment.number]);
     const theirs = pageOf(commentSummarySchema).parse(await (await send(dana, "GET", "/api/projects/sample/comments?limit=5&mine=true")).json());
     expect(theirs.items.map((c) => c.number)).toEqual([comment.number]);
-    // Its person may let go of what their agent holds.
     expect((await send(dana, "POST", `/api/comments/${comment.number}/status`, { action: "unclaim" })).status).toBe(200);
     const listed = keysSchema.parse(await (await send(dana, "GET", "/api/projects/sample/keys")).json());
     expect(listed.keys.find((k) => k.id === key.id)?.last_used_at).not.toBeNull();
@@ -218,7 +207,6 @@ describe("working with a key", () => {
     await db.store.giveRole({ projectKey: "sample", personId: dev.person.id, roleName: "Reviewer", by: owner.person.id });
     const second = await newComment(owner);
     expect(await refusal(await withKey(token, "POST", `/api/comments/${second.number}/status`, { action: "claim" }), 403)).toBe("An agent may not claim comments or let go of them.");
-    // What both still hold works.
     expect((await withKey(token, "GET", `/api/comments/${second.number}`)).status).toBe(200);
   });
 
@@ -234,7 +222,6 @@ describe("working with a key", () => {
       "An agent may not change this project's settings.",
     );
 
-    // A role can be changed after a key has it: the key still never gains what manages.
     await send(owner, "POST", "/api/projects/sample/roles", { name: "Helper", permissions: ["view", "reply"] });
     const helper = await makeKey(owner, "Helper");
     const roles = await (await send(owner, "GET", "/api/projects/sample/roles")).json();
@@ -289,18 +276,14 @@ describe("a CI key (11.1, M3 step 7)", () => {
     expect(sent.status, await sent.clone().text()).toBe(200);
     const put = await app.request(`/api/projects/sample/pieces/${fingerprint}`, { method: "PUT", headers: { Authorization: `Bearer ${token}` }, body: piece });
     expect(put.status, await put.clone().text()).toBe(200);
-    // A Developer, signed in or through a key, may not upload.
     const dana = await withRole("Dana Upload", "Developer");
     expect(await refusal(await send(dana, "POST", "/api/projects/sample/builds", list), 403)).toMatch(/report builds and deploys/);
     expect((await withKey((await makeKey(dana)).token, "POST", "/api/projects/sample/builds", list)).status).toBe(403);
-    // And a CI key sees nothing of the project: to it, the comments are not there.
     expect((await withKey(token, "GET", "/api/projects/sample/comments?limit=5")).status).toBe(404);
-    // It reports deploys too (12.3, M3 step 8), which a Developer may not.
     expect((await withKey(token, "GET", "/api/projects/sample/environments/demo")).status).toBe(200);
     const deployed = { commit, previous: null, commits: [], contains: [] };
     expect((await withKey(token, "POST", "/api/projects/sample/environments/demo/deploys", deployed)).status).toBe(200);
     expect(await refusal(await send(dana, "POST", "/api/projects/sample/environments/demo/deploys", deployed), 403)).toMatch(/report builds and deploys/);
-    // An Owner need not be on the project: their keys hold the role's permissions there.
     expect(await db.store.memberAccess(owner.person.id, "sample")).toBeNull();
     const ownerCi = await makeKey(owner, "CI");
     expect((await withKey(ownerCi.token, "POST", "/api/projects/sample/builds", { ...list, commit: crypto.randomBytes(20).toString("hex") })).status).toBe(200);
@@ -333,7 +316,7 @@ describe("when a key stops working", () => {
   it("no longer counts among its person's working keys once it has run out", async () => {
     const dev = await withRole("Run Out Rae", "Developer");
     clock = Date.now() - 2 * DAY_MS;
-    await makeKey(dev, "Agent", "sample", 1); // ran out yesterday
+    await makeKey(dev, "Agent", "sample", 1);
     clock = Date.now();
     for (let n = 0; n < KEYS_PER_PERSON; n++) await makeKey(dev);
   });
@@ -365,8 +348,6 @@ describe("when a key stops working", () => {
     expect(theirs.keys.find((k) => k.id === key.id)?.state).toBe("turned_off");
   });
 
-  // Removing a person and deleting a role both turn the key off or are refused first, so these are
-  // reached only if a row goes another way; the key must still stop.
   it("stops when its person is no longer on the project, or its role is gone, however that came about", async () => {
     const left = await withRole("Quiet Quinn", "Developer");
     const away = await makeKey(left);
@@ -397,7 +378,6 @@ describe("seeing and turning off keys", () => {
     const amySees = keysSchema.parse(await (await send(amy, "GET", "/api/projects/sample/keys")).json());
     expect(amySees.everyone).toBe(false);
     expect(amySees.keys.map((k) => k.id)).toEqual([amys.key.id]);
-    // Someone else's key is not there for Amy.
     expect(await refusal(await send(amy, "DELETE", `/api/projects/sample/keys/${bobs.key.id}`), 404)).toBe("There is no key by that id on this project.");
     const adminSees = keysSchema.parse(await (await send(admin, "GET", "/api/projects/sample/keys")).json());
     expect(adminSees.everyone).toBe(true);
@@ -435,7 +415,6 @@ describe("seeing and turning off keys", () => {
     expect(await refusal(await send(owner, "DELETE", `/api/projects/sample/roles/${bot.id}`), 409)).toBe("1 working key has the Bot role. To delete it, turn the key off first.");
     expect((await send(owner, "DELETE", `/api/projects/sample/keys/${key.id}`)).status).toBe(204);
     expect((await send(owner, "DELETE", `/api/projects/sample/roles/${bot.id}`)).status).toBe(204);
-    // The turned-off key still says which role it had.
     const keys = keysSchema.parse(await (await send(owner, "GET", "/api/projects/sample/keys")).json());
     expect(keys.keys.find((k) => k.id === key.id)).toMatchObject({ role: "Bot", state: "turned_off" });
   });

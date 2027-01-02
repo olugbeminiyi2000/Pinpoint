@@ -1,7 +1,3 @@
-// The pins of one page (design.md 6.6, D-112, D-157): the widget asks for the comments made on the
-// page it is on, in the place it runs in, to draw a pin at each one's part of the page. Every status
-// comes, newest first, with what finds the part again, the close-up for one that cannot be placed,
-// and the asker's own part in each for the "mine" filter. Against a real database, in team mode.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -55,7 +51,6 @@ async function refusal(response: Response, status: number): Promise<string> {
   return apiErrorSchema.parse(JSON.parse(text)).error.message;
 }
 
-// A comment made on `url` in `environment`.
 async function madeOn(who: Someone, url: string, environment: "demo" | "production" = "demo", title: string | null = null): Promise<Comment> {
   const base = exampleNewComment();
   const made = await send(who, "POST", "/api/projects/sample/comments", exampleNewComment({ client_id: crypto.randomUUID(), environment, title, page: { ...base.page, url } }));
@@ -130,7 +125,6 @@ describe("the pins of one page", () => {
     expect(got.items.map((p) => p.title)).toEqual(["With a query", "First"]);
     expect(got.more).toBe(false);
     expect(got.items[1]).toMatchObject({ number: first.number, status: "wont_do", author: { name: "Rita Reviewer" }, claimed_by: { name: "Dele Developer" }, commit: first.commit, plain_name: first.plain_name });
-    // What finds the part again comes as it was saved.
     expect(got.items[0]!.anchor).toEqual(queried.anchor);
     expect((await pins(dev, "/orders/7", "production")).items.map((p) => p.title)).toEqual(["Another place"]);
     expect((await pins(dev, "/nothing-here")).items).toEqual([]);
@@ -156,7 +150,6 @@ describe("the pins of one page", () => {
     expect((await send(owner, "POST", `/api/comments/${passed.number}/pass`, { to: dev.person.id, note: "Yours, Dele." })).status).toBe(200);
     const seen = (await pins(dev, "/mine")).items;
     const mine = Object.fromEntries(seen.map((p) => [p.title, p.mine]));
-    // Who holds it and who it was passed to are said by name, as the panel shows them.
     expect(Object.fromEntries(seen.map((p) => [p.title, [p.claimed_by?.name ?? null, p.passed_to?.name ?? null]]))).toEqual({
       "Made by Dele": [null, null],
       "Held by Dele": ["Dele Developer", null],
@@ -169,7 +162,6 @@ describe("the pins of one page", () => {
       "Passed to Dele": { made: false, claimed: false, passed: true, tagged: false },
       "Nothing to Dele": { made: false, claimed: false, passed: false, tagged: false },
     });
-    // The same pins, asked by someone else, are theirs or not by the same rule.
     const ritas = Object.fromEntries((await pins(rita, "/mine")).items.map((p) => [p.title, p.mine.made]));
     expect(ritas).toEqual({ "Made by Dele": false, "Held by Dele": true, "Passed to Dele": true, "Nothing to Dele": true });
     expect(made.number).toBeTruthy();

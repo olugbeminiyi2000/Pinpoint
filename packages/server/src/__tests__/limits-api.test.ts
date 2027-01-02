@@ -1,6 +1,3 @@
-// The limits of design.md 9.5 (D-037, D-119, M3 step 9): comments per person per day, comment
-// length, space per project, and how long whole-screen pictures of fixed comments are kept. Local
-// mode, like the M2 tests: the local person holds `settings`.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -53,7 +50,6 @@ async function refusal(response: Response, status: number): Promise<{ code: stri
   return apiErrorSchema.parse(JSON.parse(text)).error;
 }
 
-// A project of its own for each test, with these limits.
 async function projectWith(limits: Partial<ProjectLimits>): Promise<string> {
   const key = `lim${crypto.randomBytes(3).toString("hex")}`;
   await db.store.saveProject({ key, name: "Limits test", allowedOrigins: ["http://localhost:3461"], sharedFolders: [] });
@@ -85,7 +81,6 @@ describe("comments per person per day (9.5)", () => {
     const refused = await refusal(await send(key), 429);
     expect(refused.code).toBe("daily_limit");
     expect(refused.message).toMatch(new RegExp(`^The comment was not saved\\. You have sent 2 comments to ${key.toUpperCase()} today, the most it takes from one person in a day\\. You can send more in \\d+ (hours?|minutes?)\\.$`));
-    // The widget sending the first again (its answer was lost) gets it back, not a refusal.
     await ok(await send(key, first), 200);
   });
 
@@ -115,14 +110,12 @@ describe("the longest comment (9.5)", () => {
 describe("space per project (9.5)", () => {
   it("keeps the comment and its close-up at the limit, leaving out only the whole-screen picture", async () => {
     const key = await projectWith({});
-    // Below what the settings allow, so a test can reach it.
     const project = (await db.store.findProject(key))!;
     await db.store.updateSettings(key, { name: project.name, allowedOrigins: project.allowedOrigins, sharedFolders: [], limits: { ...project.limits, space_limit_bytes: 3000 } }, (await db.store.savePerson("reviewer@localhost", "Local reviewer")).id);
     const made = commentSchema.parse(await ok(await send(key), 201));
     expect((await upload(made.number, "close_up", 2000)).status).toBe(201);
     const left = await refusal(await upload(made.number, "screen", 2000), 409);
     expect(left).toEqual({ code: "no_space", message: `The whole-screen picture was not kept: ${key.toUpperCase()} has used all its space. The comment and its close-up are saved.` });
-    // Over the limit, a close-up is still kept: no feedback is lost.
     const next = commentSchema.parse(await ok(await send(key), 201));
     expect((await upload(next.number, "close_up", 2000)).status).toBe(201);
 
@@ -130,7 +123,6 @@ describe("space per project (9.5)", () => {
     expect(saved.pictures.map((p) => p.kind)).toEqual(["close_up"]);
     expect(saved.screen_left_out).toBe("no_space");
     expect(formatBrief(saved)).toContain("The whole-screen picture was not kept: the project had used all its space when it was sent.");
-    // Read as it is: the limit set here is below what the settings take.
     const settings = (await ok(await call("GET", `/api/projects/${key}/settings`))) as ProjectSettingsOut;
     expect(settings.space_used_bytes).toBe(4000);
     expect(projectAccessSchema.parse(await ok(await call("GET", `/api/projects/${key}/access`))).space).toEqual({ used_bytes: 4000, limit_bytes: 3000 });
@@ -160,15 +152,12 @@ describe("whole-screen pictures of fixed comments (9.5)", () => {
     expect(await removeExpiredPictures(db.store, storage, Date.now() + DAY_MS / 2)).toBe(0);
     expect(await removeExpiredPictures(db.store, storage, Date.now() + 2 * DAY_MS)).toBe(1);
     expect(await storage.read(file!.storageKey)).toBeNull();
-    // A removed picture no longer takes the project's space.
     expect(await spaceUsed()).toBe(used - screen.bytes);
     const after = await read(fixed.number);
     expect(after.pictures.map((p) => p.kind)).toEqual(["close_up"]);
     expect(after.screen_left_out).toBe("removed");
     expect((await call("GET", `/api/files/${screen.id}`)).status).toBe(404);
-    // Not fixed: kept.
     expect((await read(open.number)).pictures.map((p) => p.kind)).toEqual(["screen"]);
-    // Done once: nothing more to remove.
     expect(await removeExpiredPictures(db.store, storage, Date.now() + 2 * DAY_MS)).toBe(0);
   });
 
@@ -190,7 +179,6 @@ describe("changing the limits", () => {
     const limits = { ...before.limits, comments_per_day: null, fixed_pictures_keep_days: 30 };
     const after: ProjectSettingsOut = projectSettingsOutSchema.parse(await ok(await call("PUT", `/api/projects/${key}/settings`, { ...base, limits })));
     expect(after.limits).toEqual(limits);
-    // Without limits, a settings change keeps them as they are.
     expect(projectSettingsOutSchema.parse(await ok(await call("PUT", `/api/projects/${key}/settings`, { ...base, name: "Renamed" }))).limits).toEqual(limits);
     const changes = (await ok(await call("GET", `/api/projects/${key}/changes`))) as { items: { what: string; note: string | null }[] };
     expect(changes.items.map((c) => c.note)).toContain("comments a day, days pictures are kept");

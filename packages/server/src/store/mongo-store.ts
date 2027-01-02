@@ -1,17 +1,3 @@
-// The store on MongoDB (design.md 9.2, 10, D-076, D-133): the first store outside the SQL family,
-// passing the same store suite (D-124). It keeps what the SQL store keeps, in one collection per SQL
-// table with the same field names (db/mongo.ts), and does what the SQL store does, in the same
-// steps and with the same answers; where they differ, it is said where it happens:
-//
-// - Holding. Where SQL locks a row until its transaction ends, this store writes a new `held_by`
-//   into the document (`hold`). A second change that writes the same document is turned away and
-//   runs again from the start (inTransaction), so it reads what the first one left.
-// - Foreign keys. MongoDB has none, so what they did is done here: deleting a project deletes all it
-//   holds; a role still given to someone, or to a working key, is not deleted; a turned-off key keeps
-//   only its role's name. Every change that gives a role holds the role, as deleting it does.
-// - Numbering. The record of changes is numbered from a counter document; a thread's lines from a
-//   count kept on their comment, raised by each new line, which also holds the comment.
-// - Time. Times are this server's clock, as the store alone writes them.
 import { randomUUID } from "node:crypto";
 import { KEYS_PER_PERSON, PERMISSIONS, appearanceOut, pageGroupOf, type Appearance, type Change, type CodeLocation, type Comment, type CommentFacets, type CommentKind, type CommentStatus, type CommentSummary, type DeployedEnvironment, type EnvironmentName, type Extra, type PageName, type PageOf, type Permission, type Picture, type Pin, type Pins, type Piece, type ProjectCard, type ProjectLimits, type ThreadEvent, type WaitingForFix } from "@pinpointjs/shared";
 import { DEFAULT_COMMENT_MAX_CHARS, DEFAULT_COMMENTS_PER_DAY, DEFAULT_EXTRAS_MOST, DEFAULT_SPACE_LIMIT_BYTES } from "@pinpointjs/shared/limits";
@@ -105,11 +91,9 @@ import {
   type WidgetAuth,
 } from "./store";
 
-// A SQL row as a document: its id is `_id`. `held_by` is the last change that held it.
 type Doc<T> = Omit<Selectable<T>, "id"> & { _id: string; held_by?: string };
 type ProjectDoc = Doc<ProjectTable>;
 type EnvironmentDoc = Doc<EnvironmentTable>;
-// Appearance (D-180) is missing on people kept before it: read as the defaults.
 type PersonDoc = Omit<Doc<PersonTable>, "theme" | "accent" | "tint"> & { theme?: string | null; accent?: string | null; tint?: boolean };
 type SessionDoc = Doc<SessionTable>;
 type ResetDoc = Doc<PasswordResetTable>;
@@ -121,10 +105,8 @@ type WidgetTokenDoc = Doc<WidgetTokenTable>;
 type BuildDoc = Doc<BuildTable>;
 type DeployDoc = Doc<DeployTable>;
 type EventDoc = Doc<EventTable>;
-// What a person or an app wrote is kept as JSON text (db/mongo.ts); `events` counts the thread's lines.
 type CommentText = "viewport" | "app_context" | "anchor" | "requests" | "errors" | "steps";
 type CommentDoc = Omit<Doc<CommentTable>, CommentText> & Record<CommentText, string> & { events: number };
-// Pictures and build files also carry their project, for the reads that SQL made through a join.
 type PictureDoc = Doc<PictureTable> & { project_id: string };
 type ExtraDoc = Doc<ExtraTable> & { project_id: string };
 type PieceDoc = Omit<Selectable<PieceTable>, "fingerprint" | "elements"> & { _id: string; elements: string };
@@ -163,12 +145,9 @@ type Collections = {
 const now = () => new Date();
 const minuteAgo = () => new Date(Date.now() - 60_000);
 const isId = (text: string) => /^[0-9a-f-]{36}$/i.test(text);
-// The order SQL's byte-for-byte text sorts in.
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-// Text matched from its start, every sign in it taken as itself.
 const startingWith = (start: string) => new RegExp(`^${start.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
 
-// "Ada's agent" from the person's whole name, when the work was done through a key (11.6).
 function shownName(name: string | null, keyId: string | null): string | null {
   if (name === null) return null;
   return keyId === null ? name : `${name.split(" ")[0]}'s agent`;
@@ -186,14 +165,14 @@ function projectRecord(p: ProjectDoc): ProjectRecord {
     comment_max_chars: p.comment_max_chars,
     shared_folders: p.shared_folders,
     allowedOrigins: p.allowed_origins,
-    pageNames: p.page_names ?? [], // none on a project made before page names (D-150)
+    pageNames: p.page_names ?? [],
     limits: {
       comments_per_day: p.comments_per_day,
       comment_max_chars: p.comment_max_chars,
       space_limit_bytes: p.space_limit_bytes,
       fixed_pictures_keep_days: p.fixed_pictures_keep_days,
-      passes_most: p.passes_most ?? null, // none on a project made before passing on (D-155)
-      extras_most: p.extras_most ?? DEFAULT_EXTRAS_MOST, // the start on a project made before extras (D-156)
+      passes_most: p.passes_most ?? null,
+      extras_most: p.extras_most ?? DEFAULT_EXTRAS_MOST,
     },
   };
 }
@@ -216,11 +195,9 @@ function keyOut(k: KeyDoc, person: PersonDoc): KeyRecord {
   };
 }
 
-// A key that works now: not turned off, and not past its end date.
 const keyWorks = (): Filter<KeyDoc> => ({ turned_off_at: null, $or: [{ ends_at: null }, { ends_at: { $gt: now() } }] });
 const works = (k: KeyDoc) => k.turned_off_at === null && (k.ends_at === null || k.ends_at > now());
 
-// The cursors are the SQL store's: the place of the last change, the number of the last comment.
 function fromChangeCursor(cursor: string | undefined): number | null {
   if (cursor === undefined) return null;
   const m = /^c([1-9][0-9]{0,15})$/.exec(cursor);
@@ -234,9 +211,7 @@ function fromCursor(cursor: string | undefined): number | null {
   return Number(m[1]);
 }
 
-// Many values asked at once go in slices of this many.
 const SLICE = 1000;
-// Comments grouped again at a time when page names change (D-150).
 const REGROUP_SLICE = 500;
 function slices<T>(all: T[]): T[][] {
   const out: T[][] = [];
@@ -287,14 +262,11 @@ export class MongoStore implements Store {
     return inTransaction(this.client, work);
   }
 
-  // Holds the document until the transaction ends, as "select ... for update" holds a row, and
-  // answers it as it is now; null when no document fits.
   private hold<T extends { _id: unknown; held_by?: string }>(collection: Collection<T>, filter: Filter<T>, s: ClientSession, call: string): Promise<T | null> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- held_by is a field of every collection held
     return collection.findOneAndUpdate(filter, { $set: { held_by: call } } as any, { session: s, returnDocument: "after" }) as Promise<T | null>;
   }
 
-  // Adds an entry to the record of changes, inside the change's own transaction (sql-store.ts record).
   private async record(s: ClientSession, entry: NewChange): Promise<void> {
     const counted = await this.c.meta.findOneAndUpdate({ _id: "change_record" }, { $inc: { n: 1 } }, { session: s, returnDocument: "after" });
     if (!counted?.n) throw new Error("Pinpoint: the record of changes has no counter; the database was not set up.");
@@ -304,7 +276,6 @@ export class MongoStore implements Store {
     );
   }
 
-  // Adds a line to a comment's thread in the next place after its last one, and holds the comment.
   private async addEvent(s: ClientSession, line: Omit<EventDoc, "_id" | "seq" | "created_at" | "actor_person_id" | "actor_key_id" | "text" | "from_status" | "to_status" | "commit" | "to_person_id"> & Partial<EventDoc>, touch = false): Promise<void> {
     const raised = await this.c.comment.findOneAndUpdate(
       { _id: line.comment_id },
@@ -316,11 +287,9 @@ export class MongoStore implements Store {
       { _id: randomUUID(), actor_person_id: null, actor_key_id: null, text: null, from_status: null, to_status: null, commit: null, to_person_id: null, ...line, seq: raised.events, created_at: now() },
       { session: s },
     );
-    // What the line says finds the comment too (a reply, an answer, a reason, a fix's note).
     if (line.text) await this.addWords(s, line.comment_id, raised.project_id, laterWords(line.text), false);
   }
 
-  // Adds words to a comment's index (D-151), those it has not got yet; a word it has keeps its weight.
   private async addWords(s: ClientSession | undefined, commentId: string, projectId: string, words: WeightedWord[], fresh: boolean): Promise<void> {
     let missing = words;
     if (!fresh && words.length > 0) {
@@ -332,7 +301,6 @@ export class MongoStore implements Store {
     try {
       await this.c.comment_word.insertMany(rows, { session: s, ordered: false });
     } catch (error) {
-      // Added by another change at the same moment: kept as it is (outside a transaction only).
       if (s !== undefined || brokenUnique(error) === null) throw error;
     }
   }
@@ -348,11 +316,8 @@ export class MongoStore implements Store {
     return found;
   }
 
-  // ---------- Projects and people ----------
-
   async saveProject(input: NewProject): Promise<ProjectRecord> {
     return this.tx(async (s, call) => {
-      // Held as it is written, so two saves at once are made one after the other.
       const row = await this.c.project.findOneAndUpdate(
         { key: input.key },
         {
@@ -362,7 +327,6 @@ export class MongoStore implements Store {
         { session: s, upsert: true, returnDocument: "after" },
       );
       if (!row) throw new Error(`Pinpoint: project ${input.key} was not saved.`);
-      // A project with no roles gets the default ones: a new project, or one made before roles.
       const some = await this.c.role.findOne({ project_id: row._id }, { session: s, projection: { _id: 1 } });
       if (!some) await this.addDefaultRoles(s, row._id);
       return projectRecord(row);
@@ -407,13 +371,9 @@ export class MongoStore implements Store {
 
   async createFirstOwner({ email, name, passwordHash }: NewOwner): Promise<FirstOwnerResult> {
     return this.tx(async (s, call) => {
-      // One setup at a time: the setup's own document is held, so a second runs after the first and
-      // sees its Owner.
       await this.hold(this.c.meta, { _id: "first_owner" }, s, call);
       if (await this.c.person.findOne({ owner: true }, { session: s, projection: { _id: 1 } })) return { refused: "owner_exists" as const };
       const existing = await this.c.person.findOne({ email }, { session: s });
-      // Local mode's people (no password) may become the Owner; someone who can sign in already is
-      // not taken over.
       if (existing?.password_hash) return { refused: "email_taken" as const };
       const id = existing?._id ?? randomUUID();
       if (existing) await this.c.person.updateOne({ _id: id }, { $set: { name, password_hash: passwordHash, owner: true } }, { session: s });
@@ -464,14 +424,12 @@ export class MongoStore implements Store {
 
   async usePasswordReset(tokenHash: string, passwordHash: string): Promise<boolean> {
     return this.tx(async (s, call) => {
-      // Used up in the same step that checks it, so a link used twice at once works once.
       const used = await this.c.password_reset.findOneAndUpdate({ token_hash: tokenHash, used_at: null, expires_at: { $gt: now() } }, { $set: { used_at: now() } }, { session: s });
       if (!used) return false;
       const who = await this.hold(this.c.person, { _id: used.person_id, disabled_at: null }, s, call);
       if (!who) throw new ResetRefused();
       await this.c.person.updateOne({ _id: who._id }, { $set: { password_hash: passwordHash } }, { session: s });
       await this.c.session.deleteMany({ person_id: who._id }, { session: s });
-      // A new password signs them out everywhere, the widget on every app included (11.2).
       await this.c.widget_token.updateMany({ person_id: who._id, ended_at: null }, { $set: { ended_at: now() } }, { session: s });
       return true;
     }).catch((error: unknown) => {
@@ -480,8 +438,6 @@ export class MongoStore implements Store {
     });
   }
 
-  // What waits on a person (D-175, FOR_ME_OPEN), for the list's filter and the home's cards: the
-  // comments tagging them are read first, by the person (event_to_person).
   private async forMe(me: string): Promise<Filter<CommentDoc>> {
     const tagging = await this.c.event.distinct("comment_id", { to_person_id: me, type: "tagged" });
     return {
@@ -494,7 +450,6 @@ export class MongoStore implements Store {
   }
 
   async projectCards(viewer: Viewer): Promise<ProjectCard[]> {
-    // The viewer's own role on each project: one at most.
     const memberships = await this.c.membership.find({ person_id: viewer.personId }).toArray();
     const roles = new Map((await this.c.role.find({ _id: { $in: memberships.map((m) => m.role_id) } }).toArray()).map((r) => [r._id, r]));
     const roleOn = new Map(memberships.map((m) => [m.project_id, roles.get(m.role_id) ?? null]));
@@ -516,7 +471,6 @@ export class MongoStore implements Store {
       ])
       .toArray();
     const counts = new Map(counted.map((c) => [c._id, c]));
-    // What waits on the viewer in each (D-175).
     const forMe = new Map(
       (
         await this.c.comment
@@ -546,8 +500,6 @@ export class MongoStore implements Store {
       });
   }
 
-  // ---------- Roles ----------
-
   async memberAccess(personId: string, projectKey: string): Promise<MemberAccess | null> {
     const project = await this.c.project.findOne({ key: projectKey }, { projection: { _id: 1 } });
     if (!project) return null;
@@ -561,11 +513,8 @@ export class MongoStore implements Store {
     return this.tx(async (s, call) => {
       const found = await this.c.project.findOne({ key: projectKey }, { session: s, projection: { _id: 1 } });
       if (!found) return "no_project" as const;
-      // Held, as deleting it holds it: a role is never given while it is deleted.
       const given = await this.hold(this.c.role, { project_id: found._id, name: roleName }, s, call);
       if (!given) return "no_role" as const;
-      // They are on the project already: their membership is held until this ends, so two changes
-      // at once are made one after the other and both recorded.
       const had = await this.hold(this.c.membership, { project_id: found._id, person_id: personId }, s, call);
       if (!had) {
         await this.c.membership.insertOne({ _id: randomUUID(), project_id: found._id, person_id: personId, role_id: given._id, created_at: now() }, { session: s });
@@ -586,9 +535,7 @@ export class MongoStore implements Store {
       if (!found) return false;
       const gone = await this.c.membership.findOneAndDelete({ project_id: found._id, person_id: personId }, { session: s });
       if (!gone) return false;
-      // Their keys stop with them (11.6, limit 2), and stay off if they are invited back.
       await this.c.access_key.updateMany({ project_id: found._id, person_id: personId, turned_off_at: null }, { $set: { turned_off_at: now(), turned_off_by: by } }, { session: s });
-      // So is the widget on the app's pages (11.2): they sign in again if they come back.
       await this.c.widget_token.updateMany({ project_id: found._id, person_id: personId, ended_at: null }, { $set: { ended_at: now() } }, { session: s });
       const had = await this.c.role.findOne({ _id: gone.role_id }, { session: s, projection: { name: 1 } });
       await this.record(s, { what: "removed", project_id: found._id, by_person_id: by, about_person_id: personId, role: had?.name ?? null });
@@ -637,8 +584,6 @@ export class MongoStore implements Store {
     return this.tx(async (s) => {
       if (await this.c.project.findOne({ key: input.key }, { session: s, projection: { _id: 1 } })) return "key_taken" as const;
       const row: ProjectDoc = { _id: randomUUID(), key: input.key, name: input.name, ...newProjectDefaults(), allowed_origins: input.allowedOrigins, shared_folders: input.sharedFolders };
-      // Another project made with the key at this moment turns this one away; it then runs again
-      // and finds the key taken.
       await this.c.project.insertOne(row, { session: s });
       await this.addDefaultRoles(s, row._id);
       const admin = (await this.c.role.findOne({ project_id: row._id, key: "admin" }, { session: s }))!;
@@ -691,7 +636,6 @@ export class MongoStore implements Store {
         if (!project) return "not_found" as const;
         const was = await this.c.role.findOne({ _id: roleId, project_id: project._id }, { session: s });
         if (!was) return "not_found" as const;
-        // A refusal by the unique rule on names ends the transaction; it is caught below.
         await this.c.role.updateOne({ _id: roleId }, { $set: { name: change.name, permissions: change.permissions, held_by: call } }, { session: s });
         await this.record(s, { what: "role_edited", project_id: project._id, by_person_id: by, role: change.name, before: was.name === change.name ? null : was.name, note: change.permissions.join(", ") });
         return "done" as const;
@@ -707,13 +651,10 @@ export class MongoStore implements Store {
     return this.tx(async (s, call) => {
       const project = await this.c.project.findOne({ key: projectKey }, { session: s, projection: { _id: 1 } });
       if (!project) return "not_found" as const;
-      // Held, as giving it and making a key with it hold it, so one given at this moment is counted.
       const was = await this.hold(this.c.role, { _id: roleId, project_id: project._id }, s, call);
       if (!was) return "not_found" as const;
-      // Refused while anyone has it (SQL's foreign key from memberships), or a working key does.
       if (await this.c.membership.findOne({ role_id: roleId }, { session: s, projection: { _id: 1 } })) return "in_use" as const;
       if (await this.c.access_key.findOne({ role_id: roleId, ...keyWorks() }, { session: s, projection: { _id: 1 } })) return "in_use" as const;
-      // Turned-off keys let go of the role, keeping its name; its waiting invites go with it.
       await this.c.access_key.updateMany({ role_id: roleId }, { $set: { role_id: null } }, { session: s });
       await this.c.invite.deleteMany({ role_id: roleId }, { session: s });
       await this.c.role.deleteOne({ _id: roleId }, { session: s });
@@ -748,14 +689,11 @@ export class MongoStore implements Store {
       const names = change.pageNames ? { page_names: change.pageNames } : {};
       await this.c.project.updateOne({ _id: was._id }, { $set: { name: change.name, allowed_origins: change.allowedOrigins, shared_folders: change.sharedFolders, ...limits, ...names } }, { session: s });
       await this.record(s, { what: "settings_changed", project_id: was._id, by_person_id: by, note: changed.join(", ") });
-      // New page names group the project's comments again, in this same change.
       if (changed.includes("page names")) await this.regroup(s, was._id, change.pageNames!, false);
       return true;
     });
   }
 
-  // Works out the page group of every comment of the project (or only those that have none yet),
-  // a slice at a time, writing only the ones that change.
   private async regroup(s: ClientSession | undefined, projectId: string, names: PageName[], onlyMissing: boolean): Promise<void> {
     let after = 0;
     const missing: Filter<CommentDoc> = { $or: [{ page_group: "" }, { page_group: { $exists: false } }] };
@@ -786,7 +724,6 @@ export class MongoStore implements Store {
     return this.tx(async (s, call) => {
       const gone = await this.hold(this.c.project, { key: projectKey }, s, call);
       if (!gone) return false;
-      // All it holds goes with it, as SQL's "delete it too" rules do.
       const id = gone._id;
       const o = { session: s };
       const comments = (await this.c.comment.find({ project_id: id }, { ...o, projection: { _id: 1 } }).toArray()).map((c) => c._id);
@@ -808,7 +745,6 @@ export class MongoStore implements Store {
       await this.c.role.deleteMany({ project_id: id }, o);
       await this.c.change_record.deleteMany({ project_id: id }, o);
       await this.c.project.deleteOne({ _id: id }, o);
-      // Above projects: the project's own record goes with it.
       await this.record(s, { what: "project_deleted", by_person_id: by, note: `${gone.name} (${gone.key})` });
       return true;
     });
@@ -839,8 +775,6 @@ export class MongoStore implements Store {
       })
       .sort((a, b) => byText(a.name, b.name) || byText(a.email, b.email));
   }
-
-  // ---------- Invites ----------
 
   async pendingInvites(projectKey: string): Promise<InviteRecord[]> {
     const project = await this.c.project.findOne({ key: projectKey }, { projection: { _id: 1 } });
@@ -897,17 +831,14 @@ export class MongoStore implements Store {
 
   async acceptInvite({ tokenHash, as }: AcceptInvite): Promise<AcceptResult> {
     return this.tx(async (s, call) => {
-      // Held until this ends: the same link used twice at once is used once.
       const found = await this.hold(this.c.invite, { token_hash: tokenHash, used_at: null, cancelled_at: null, expires_at: { $gt: now() } }, s, call);
       if (!found) return { refused: "link_used" as const };
       const place = (await this.c.project.findOne({ _id: found.project_id }, { session: s }))!;
-      // Held, as deleting it holds it.
       const givenRole = await this.hold(this.c.role, { _id: found.role_id }, s, call);
       if (!givenRole) return { refused: "link_used" as const };
       let account: AccountRecord;
       if ("personId" in as) {
         const had = await this.c.membership.findOne({ project_id: found.project_id, person_id: as.personId }, { session: s });
-        // Already on the project: the link is kept for whoever it was meant for.
         if (had) {
           const role = await this.c.role.findOne({ _id: had.role_id }, { session: s, projection: { name: 1 } });
           return { refused: "already_member" as const, role: role?.name ?? "", projectName: place.name };
@@ -915,8 +846,6 @@ export class MongoStore implements Store {
         account = accountOut((await this.c.person.findOne({ _id: as.personId }, { session: s }))!);
       } else {
         const existing = await this.c.person.findOne({ email: as.email }, { session: s });
-        // Local mode's people (no password) may take the email; someone who can sign in already
-        // signs in first and opens the link again.
         if (existing?.password_hash) return { refused: "email_taken" as const };
         const id = existing?._id ?? randomUUID();
         if (existing) await this.c.person.updateOne({ _id: id }, { $set: { name: as.name, password_hash: as.passwordHash } }, { session: s });
@@ -930,16 +859,12 @@ export class MongoStore implements Store {
     });
   }
 
-  // ---------- Keys ----------
-
   async createKey({ projectKey, personId, roleName, name, hint, tokenHash, endsAt, by }: NewKey): Promise<NewKeyResult> {
     return this.tx(async (s, call) => {
       const project = await this.c.project.findOne({ key: projectKey }, { session: s, projection: { _id: 1 } });
       if (!project) return "no_project" as const;
-      // Held, so the role cannot be deleted while its key is made (deleteRole).
       const given = await this.hold(this.c.role, { project_id: project._id, name: roleName }, s, call);
       if (!given) return "no_role" as const;
-      // The person is held for the count, so two keys made at once count each other.
       const person = await this.hold(this.c.person, { _id: personId }, s, call);
       const working = await this.c.access_key.countDocuments({ project_id: project._id, person_id: personId, ...keyWorks() }, { session: s });
       if (working >= KEYS_PER_PERSON) return "too_many" as const;
@@ -1075,8 +1000,6 @@ export class MongoStore implements Store {
     });
   }
 
-  // ---------- Comments ----------
-
   async createComment({ projectId, author, data, codeLocation, clearedByAuthor }: CreateComment): Promise<CreateCommentResult> {
     const earlier = await this.idByClient(projectId, data.client_id);
     if (earlier) return { comment: (await this.byId(earlier))!, created: false };
@@ -1086,14 +1009,10 @@ export class MongoStore implements Store {
         const commentId = randomUUID();
         const env = await this.environment(s, projectId, data.environment);
         const at = now();
-        // The thread's first line, before the number: raising it holds the project until this
-        // transaction ends, so every comment sent at the same moment waits for it, and the less
-        // that comes after it, the sooner the next one runs.
         await this.c.event.insertOne(
           { _id: randomUUID(), comment_id: commentId, seq: 1, actor_person_id: author.personId, actor_key_id: author.keyId, type: "created", text: null, from_status: null, to_status: "open", commit: null, to_person_id: null, created_at: at },
           { session: s },
         );
-        // Raises the project's next number and reads the one taken.
         const raised = await this.c.project.findOneAndUpdate({ _id: projectId }, { $inc: { next_comment_number: 1 } }, { session: s, projection: { next_comment_number: 1, page_names: 1 } });
         if (!raised) throw new Error(`Pinpoint: project ${projectId} vanished while a comment was made.`);
         const row: CommentDoc = {
@@ -1134,7 +1053,6 @@ export class MongoStore implements Store {
           events: 1,
         };
         await this.c.comment.insertOne(row, { session: s });
-        // Who it is for, then each person named with @ (D-169), checked by the route beforehand.
         const by = { comment_id: commentId, actor_person_id: author.personId, actor_key_id: author.keyId };
         if (data.for_person) await this.addEvent(s, { ...by, type: "passed", to_person_id: data.for_person });
         for (const person of data.tagged ?? []) await this.addEvent(s, { ...by, type: "tagged", to_person_id: person });
@@ -1144,7 +1062,6 @@ export class MongoStore implements Store {
       });
       return { comment: (await this.byId(id))!, created: true };
     } catch (error) {
-      // Two sends of the same comment at the same moment: the second finds the first.
       if (brokenUnique(error) === "comment_project_client") {
         const id = await this.idByClient(projectId, data.client_id);
         if (id) return { comment: (await this.byId(id))!, created: false };
@@ -1153,7 +1070,6 @@ export class MongoStore implements Store {
     }
   }
 
-  // The environment's id, made the first time it is used.
   private async environment(s: ClientSession, projectId: string, name: EnvironmentName): Promise<string> {
     const env = await this.c.environment.findOneAndUpdate(
       { project_id: projectId, name },
@@ -1177,8 +1093,6 @@ export class MongoStore implements Store {
     return row ? { id: row._id, number: formatNumber(parsed.projectKey, parsed.n), projectKey: parsed.projectKey } : null;
   }
 
-  // A project's comments narrowed by a filter, all of it or all but one part (the counts leave out
-  // the part they count); null when the project, or the environment asked for, has none.
   private async commentMatch(
     projectKey: string,
     f: CommentFilter,
@@ -1190,9 +1104,6 @@ export class MongoStore implements Store {
       const env = await this.c.environment.findOne({ project_id: project._id, name: f.environment }, { projection: { _id: 1 } });
       envId = env?._id ?? "none";
     }
-    // Search (D-151): the comments holding every word, as itself or a word close to it, each with
-    // its score: for each word, the weight of the best place it was found in, doubled when it is the
-    // word itself.
     let scores: Map<string, number> | null = null;
     for (const w of f.words ?? []) {
       const rows = await this.c.comment_word.find({ project_id: project._id, word: { $in: w.close } }, { projection: { comment_id: 1, word: 1, weight: 1 } }).toArray();
@@ -1217,7 +1128,6 @@ export class MongoStore implements Store {
       if (f.until !== undefined) all.push({ created_at: { $lt: f.until } });
       if (f.forMe === true && forMe !== null) all.push(forMe);
       if (f.page !== undefined) all.push({ $or: [{ page_path: f.page }, { page_path: { $regex: startingWith(`${f.page}?`) } }] });
-      // The file itself, or anything inside the folder, in any of its places: drawn at, used at, leading.
       if (f.file !== undefined) {
         const inFolder = startingWith(`${f.file}/`);
         all.push({ $or: ["leading", "drawn_at", "used_at"].flatMap((place) => [{ [`code_location.${place}.file`]: f.file }, { [`code_location.${place}.file`]: { $regex: inFolder } }]) });
@@ -1235,9 +1145,7 @@ export class MongoStore implements Store {
     const shown = rows.slice(0, limit);
     const [people, closeUps, tagged] = await Promise.all([
       this.peopleById(shown.flatMap((r) => [r.author_id, r.claimed_by, r.passed_to ?? null])),
-      // Each one's close-up, for a pin that cannot be placed (8.3).
       this.c.picture.find({ comment_id: { $in: shown.map((r) => r._id) }, kind: "close_up", removed_at: null }, { projection: { _id: 1, comment_id: 1 } }).toArray(),
-      // Those that tag the asker (D-169), for the "mine" filter.
       this.c.event.find({ comment_id: { $in: shown.map((r) => r._id) }, type: "tagged", to_person_id: me }, { projection: { comment_id: 1 } }).toArray(),
     ]);
     const taggedMe = new Set(tagged.map((e) => e.comment_id));
@@ -1280,8 +1188,6 @@ export class MongoStore implements Store {
     let rows: WithId<CommentDoc>[];
     const scoreOf = (id: string) => match.scores?.get(id) ?? 0;
     if (ranked) {
-      // Ranked by score, then number: the matching comments' numbers are read, ordered here, and only
-      // the page's own comments read in full.
       const order = (await this.c.comment.find({ $and: all }, { projection: { _id: 1, number: 1 } }).toArray())
         .map((r) => ({ id: r._id, number: r.number, score: scoreOf(r._id) }))
         .sort((a, b) => b.score - a.score || b.number - a.number)
@@ -1295,7 +1201,6 @@ export class MongoStore implements Store {
     const shown = rows.slice(0, page.limit);
     const people = await this.peopleById(shown.flatMap((r) => [r.author_id, r.claimed_by, r.passed_to ?? null]));
     const environments = new Map((await this.c.environment.find({ _id: { $in: [...new Set(shown.map((r) => r.environment_id))] } }).toArray()).map((e) => [e._id, e.name]));
-    // When each one being worked on was last claimed: the newest "claimed" line of its thread.
     const working = shown.filter((r) => r.status === "in_progress").map((r) => r._id);
     const claimedAt = new Map(
       working.length === 0
@@ -1307,7 +1212,6 @@ export class MongoStore implements Store {
           ).map((r) => [r._id, r.at]),
     );
     const items = shown.map((row) => {
-      // Being worked on, or reopened for whoever worked on it last (D-166).
       const claimer = (row.status === "in_progress" || row.status === "reopened") && row.claimed_by !== null ? shownName(people.get(row.claimed_by)?.name ?? null, row.claimed_key_id) : null;
       return {
         number: formatNumber(projectKey, row.number),
@@ -1337,7 +1241,6 @@ export class MongoStore implements Store {
     const empty: CommentFacets = { total: 0, status: [], kind: [], environment: [], group: [], author: [], claimed: [], for_me: 0 };
     const match = await this.commentMatch(projectKey, f);
     if (!match) return empty;
-    // Every part in one read: the project's comments, then each count with its own filter.
     const by = (except: FacetName | undefined, field: string, more: Filter<CommentDoc>[] = []) => [{ $match: { $and: [...match.parts(except), ...more] } }, { $group: { _id: `$${field}`, n: { $sum: 1 } } }];
     type Counted = { _id: string | null; n: number }[];
     const [found] = await this.c.comment
@@ -1352,7 +1255,6 @@ export class MongoStore implements Store {
             group: by("group", "page_group"),
             author: by("author", "author_id"),
             claimed: by("claimed", "claimed_by", [{ claimed_by: { $ne: null } }]),
-            // What picking For you gives: everything else as it is, and only what waits on whoever asks.
             for_me: [{ $match: { $and: [...match.parts(), match.forMe ?? { _id: { $in: [] } }] } }, { $group: { _id: null, n: { $sum: 1 } } }],
           },
         },
@@ -1393,7 +1295,6 @@ export class MongoStore implements Store {
 
   async clearForAgents(commentId: string, actor: Actor): Promise<boolean> {
     return this.tx(async (s, call) => {
-      // Held until this transaction ends, so two clears at once add one line.
       const row = await this.hold(this.c.comment, { _id: commentId }, s, call);
       if (!row) throw new Error(`Pinpoint: comment ${commentId} vanished while it was cleared.`);
       if (await this.c.event.findOne({ comment_id: commentId, type: "cleared" }, { session: s, projection: { _id: 1 } })) return false;
@@ -1414,13 +1315,10 @@ export class MongoStore implements Store {
 
   async moveComment(commentId: string, actor: Actor, move: Move): Promise<MoveRefused | null> {
     return this.tx(async (s, call) => {
-      // Held until this transaction ends: a second change at the same moment runs after, and reads
-      // the status this one left.
       const row = await this.hold(this.c.comment, { _id: commentId }, s, call);
       if (!row) throw new Error(`Pinpoint: comment ${commentId} vanished while it was changed.`);
       const claimedByActor = row.claimed_by === actor.personId;
       const authoredByActor = row.author_id === actor.personId;
-      // Works on it, or it was passed on to them (D-177).
       const holdsIt = claimedByActor || (row.passed_to ?? null) === actor.personId;
       const fits = move.from.includes(row.status) && (move.onlyKind === null || row.kind === move.onlyKind) && (!move.onlyClaimer || claimedByActor) && (!move.onlyAuthor || authoredByActor) && (!move.onlyHolder || row.status !== "in_progress" || holdsIt);
       if (!fits) return { status: row.status, kind: row.kind, claimedByActor, authoredByActor, holdsIt };
@@ -1445,10 +1343,8 @@ export class MongoStore implements Store {
         from_status: row.status,
         to_status: move.to,
         commit: move.event.commit,
-        // A claim of a comment someone else last held names them: "took it over from" (D-166).
         to_person_id: move.claim === "set" ? takenFrom(row.claimed_by, actor.personId) : null,
       });
-      // A fix whose commit is already deployed where the comment was made is live at once.
       if (move.to === "fixed") await this.liveIfShipped(s, commentId);
       return null;
     });
@@ -1462,7 +1358,6 @@ export class MongoStore implements Store {
     return this.addExtra(image.commentId, image.actor, most, { kind: "image", url: null, label: null, storage_key: image.storageKey, width: image.width, height: image.height, bytes: image.bytes }, null, image.id);
   }
 
-  // One extra and its thread line, counted with the comment held (D-156).
   private async addExtra(commentId: string, actor: Actor, most: number, extra: Pick<ExtraDoc, "kind" | "url" | "label" | "storage_key" | "width" | "height" | "bytes">, line: string | null, id: string = randomUUID()): Promise<ExtraRefused | null> {
     return this.tx(async (s, call) => {
       const row = await this.hold(this.c.comment, { _id: commentId }, s, call);
@@ -1484,7 +1379,6 @@ export class MongoStore implements Store {
 
   async passComment(commentId: string, actor: Actor, to: string, note: string, most: number | null, anyone: boolean): Promise<PassRefused | null> {
     return this.tx(async (s, call) => {
-      // Held like a status change, so two passes at the same moment are counted one after the other.
       const row = await this.hold(this.c.comment, { _id: commentId }, s, call);
       if (!row) throw new Error(`Pinpoint: comment ${commentId} vanished while it was passed on.`);
       if (row.status === "accepted" || row.status === "wont_do") return { why: "closed" as const, status: row.status };
@@ -1519,11 +1413,8 @@ export class MongoStore implements Store {
     plan: (state: CommitState) => CommitPlan,
   ): Promise<"fixed" | "live" | "mentioned" | "already"> {
     return this.tx(async (s, call) => {
-      // Held like a status change, so a hook and a deploy report sending the same commit at the
-      // same moment link it once.
       const row = await this.hold(this.c.comment, { _id: commentId }, s, call);
       if (!row) throw new Error(`Pinpoint: comment ${commentId} vanished while a commit was linked.`);
-      // Every link and mention is a thread line holding its commit (a fix linked by hand too).
       const seen = await this.c.event.findOne({ comment_id: commentId, commit: named.commit, type: { $in: ["fix_linked", "commit_mentioned"] } }, { session: s, projection: { _id: 1 } });
       if (seen) return "already";
       const who = { comment_id: commentId, actor_person_id: actor.personId, actor_key_id: actor.keyId };
@@ -1534,7 +1425,6 @@ export class MongoStore implements Store {
         return "mentioned";
       }
       if (planned.claimFirst) await this.addEvent(s, { ...who, type: "claimed", from_status: row.status, to_status: "in_progress", to_person_id: takenFrom(row.claimed_by, actor.personId) });
-      // From in progress, or straight from open or reopened when a deploy links it (D-118).
       const from = planned.claimFirst ? "in_progress" : row.status;
       const said = planned.note ? `${named.line}\n\n${planned.note}` : named.line;
       await this.addEvent(s, { ...who, type: "fix_linked", text: said, from_status: from, to_status: "fixed", commit: named.commit });
@@ -1547,8 +1437,6 @@ export class MongoStore implements Store {
     });
   }
 
-  // A fixed comment whose fix commit is deployed where it was made becomes live, with a thread line
-  // naming the deploy that first held the commit (12.3). Called inside the comment's own transaction.
   private async liveIfShipped(s: ClientSession, commentId: string): Promise<boolean> {
     const comment = await this.c.comment.findOne({ _id: commentId, status: "fixed" }, { session: s, projection: { environment_id: 1, fix_commit: 1 } });
     if (!comment || comment.fix_commit === null) return false;
@@ -1561,12 +1449,9 @@ export class MongoStore implements Store {
     return true;
   }
 
-  // ---------- Pictures ----------
-
   async addPicture(input: NewPicture): Promise<{ picture: PictureRecord; created: boolean }> {
     const comment = await this.c.comment.findOne({ _id: input.commentId }, { projection: { project_id: 1 } });
     if (!comment) throw new Error(`Pinpoint: comment ${input.commentId} is not there for its picture.`);
-    // One per comment and kind: a second of the same kind finds the first and keeps it.
     const tried = await this.c.picture.updateOne(
       { comment_id: input.commentId, kind: input.kind },
       {
@@ -1596,8 +1481,6 @@ export class MongoStore implements Store {
     const projectKey = await this.projectKeyOf(row.project_id);
     return projectKey === null ? null : pictureOut(row, projectKey);
   }
-
-  // ---------- Review builds (design.md 4.6, D-018, M3 step 7) ----------
 
   async saveBuild(projectId: string, list: BuildList): Promise<string[]> {
     return this.tx(async (s) => {
@@ -1669,8 +1552,6 @@ export class MongoStore implements Store {
   }
 
   async placeComment(commentId: string, location: CodeLocation): Promise<void> {
-    // Only while its places are still unknown: a comment never loses places it already has. Its
-    // files then find it too.
     await this.tx(async (s) => {
       const placed = await this.c.comment.findOneAndUpdate({ _id: commentId, "code_location.source": "none" }, { $set: { code_location: location } }, { session: s, projection: { project_id: 1 } });
       if (placed) await this.addWords(s, commentId, placed.project_id, laterWords(filesOf(location).join(" ")), false);
@@ -1704,8 +1585,6 @@ export class MongoStore implements Store {
     return project ? ((await this.c.comment_word.distinct("word", { project_id: project._id })) as string[]) : [];
   }
 
-  // ---------- Deploys (design.md 12.3, M3 step 8) ----------
-
   async environmentState(projectId: string, name: DeployedEnvironment): Promise<EnvironmentStanding> {
     const env = await this.c.environment.findOne({ project_id: projectId, name });
     if (!env) return { liveCommit: null, liveSince: null, waitingFixes: [] };
@@ -1717,13 +1596,10 @@ export class MongoStore implements Store {
 
   async recordDeploy(projectId: string, name: DeployedEnvironment, input: NewDeploy, actor: Actor): Promise<void> {
     await this.tx(async (s) => {
-      // Made the first time it is used, as when a comment is made on it.
       const env = await this.environment(s, projectId, name);
       await this.c.environment.updateOne({ _id: env }, { $set: { live_commit: input.commit, live_since: now() } }, { session: s });
       const deployId = randomUUID();
       await this.c.deploy.insertOne({ _id: deployId, environment_id: env, commit: input.commit, previous_commit: input.previous, by_person_id: actor.personId, by_key_id: actor.keyId, deployed_at: now() }, { session: s });
-      // A commit keeps the first deploy that held it, so its comments say when it first went out.
-      // A refusal by the unique rule would end the transaction, so those held already are left out first.
       const included = [...new Set([input.commit, ...input.included])];
       for (const slice of slices(included)) {
         const there = new Set(await this.c.deployed_commit.distinct("commit", { environment_id: env, commit: { $in: slice } }, { session: s }));
@@ -1741,15 +1617,12 @@ export class MongoStore implements Store {
       const live: number[] = [];
       for (const row of fixed) {
         if (!(await this.c.deployed_commit.findOne({ environment_id: env._id, commit: row.fix_commit! }, { session: s, projection: { _id: 1 } }))) continue;
-        // Held, as a status change holds it.
         await this.hold(this.c.comment, { _id: row._id }, s, call);
         if (await this.liveIfShipped(s, row._id)) live.push(row.number);
       }
       return live;
     });
   }
-
-  // ---------- Limits (design.md 9.5, M3 step 9) ----------
 
   async commentsSince(projectId: string, personId: string, since: Date): Promise<number> {
     return this.c.comment.countDocuments({ project_id: projectId, author_id: personId, created_at: { $gte: since } });
@@ -1789,7 +1662,6 @@ export class MongoStore implements Store {
 
   async spaceUsed(projectId: string): Promise<number> {
     const [row] = await this.c.picture.aggregate<{ bytes: number }>([{ $match: { project_id: projectId, removed_at: null } }, { $group: { _id: null, bytes: { $sum: "$bytes" } } }]).toArray();
-    // Images added to comments count too (D-156).
     const [extras] = await this.c.extra.aggregate<{ bytes: number }>([{ $match: { project_id: projectId, kind: "image" } }, { $group: { _id: null, bytes: { $sum: "$bytes" } } }]).toArray();
     return (row?.bytes ?? 0) + (extras?.bytes ?? 0);
   }
@@ -1805,7 +1677,6 @@ export class MongoStore implements Store {
       const screens = await this.c.picture.find({ project_id: project._id, kind: "screen", removed_at: null }, { projection: { comment_id: 1, storage_key: 1 } }).toArray();
       if (screens.length === 0) continue;
       const done = new Set(await this.c.comment.distinct("_id", { _id: { $in: screens.map((p) => p.comment_id) }, status: { $in: ["fixed", "live", "accepted"] } }));
-      // Counted from when the fix was linked: the newest fix_linked line of the comment.
       const fixedAt = await this.c.event
         .aggregate<{ _id: string; at: Date }>([{ $match: { comment_id: { $in: [...done] }, type: "fix_linked" } }, { $group: { _id: "$comment_id", at: { $max: "$created_at" } } }])
         .toArray();
@@ -1887,7 +1758,6 @@ export class MongoStore implements Store {
     };
   }
 
-  // The six default roles (access/permissions.ts) for a project that has none.
   private async addDefaultRoles(s: ClientSession, projectId: string): Promise<void> {
     const there = new Set(await this.c.role.distinct("name", { project_id: projectId }, { session: s }));
     const roles = DEFAULT_ROLES.filter((r) => !there.has(r.name)).map((r): RoleDoc => ({ _id: randomUUID(), project_id: projectId, key: r.key, name: r.name, permissions: [...r.permissions], created_at: now() }));
@@ -1895,7 +1765,6 @@ export class MongoStore implements Store {
   }
 }
 
-// A new project's settings that are not given: the SQL tables' defaults.
 function newProjectDefaults() {
   return {
     next_comment_number: 1,
@@ -1910,7 +1779,6 @@ function newProjectDefaults() {
   };
 }
 
-// Which limits a settings change alters, named for the record of changes.
 function limitsChanged(was: ProjectDoc, limits: ProjectLimits | undefined): (string | null)[] {
   if (!limits) return [];
   return [
@@ -1923,5 +1791,4 @@ function limitsChanged(was: ProjectDoc, limits: ProjectLimits | undefined): (str
   ];
 }
 
-// Rolls back a password reset whose person was turned off after the link was made.
 class ResetRefused extends Error {}

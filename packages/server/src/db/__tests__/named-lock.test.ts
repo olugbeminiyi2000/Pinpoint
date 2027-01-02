@@ -1,7 +1,3 @@
-// MySQL's named lock (D-129), on the tests' MySQL and TiDB: Pinpoint holds it while the first Owner
-// is made and while a database is brought up to date. MySQL makes everyone asking wait in line;
-// TiDB turns away some of five or more asking at once, and withNamedLock asks again for them. Runs
-// in the MySQL and TiDB rounds only.
 import crypto from "node:crypto";
 import { sql } from "kysely";
 import { describe, expect, it } from "vitest";
@@ -28,7 +24,6 @@ describe.runIf(kind === "mysql" || kind === "tidb")("MySQL's named lock (D-129)"
             withNamedLock(one, name, 30, async () => {
               inside += 1;
               most = Math.max(most, inside);
-              // Held a while, as a migration holds it, so the others really wait.
               await new Promise((done) => setTimeout(done, 100));
               inside -= 1;
               finished += 1;
@@ -43,10 +38,6 @@ describe.runIf(kind === "mysql" || kind === "tidb")("MySQL's named lock (D-129)"
     expect(most).toBe(1);
   });
 
-  // Eight servers starting at once, each bringing its own database up to date. Kysely's own lock
-  // has one name for the whole database server, so they all ask for it together, and the eight
-  // run one after another. On a hosted database (PINPOINT_TEST_REMOTE) one takes about a minute,
-  // so the eight get fifteen.
   const limit = process.env.PINPOINT_TEST_REMOTE === "1" ? 900_000 : 120_000;
   it("brings eight databases up to date at the same moment", { timeout: limit }, async () => {
     const admin = connectMysql(ADMIN_URL, 1);

@@ -1,7 +1,3 @@
-// The SQLite store under test (D-126): a fresh database file per test file, in this computer's
-// temporary folder, and the situations no route makes, written in SQLite's SQL. They go through the
-// store's own connection, which does one thing at a time, so they never meet the store half-way
-// through a change. The only test code besides postgres-under-test.ts that speaks to a database.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -73,8 +69,6 @@ export async function sqliteUnderTest(): Promise<StoreUnderTest> {
       await sql`update comment set status = ${status} where number = ${number} and project_id = ${projectId(projectKey)}`.execute(db);
     },
     async holdComment(projectKey, number) {
-      // SQLite has no lock on one row: the store's one connection is held instead, in a
-      // transaction that has read the comment, so every change arriving now waits for it.
       let letGo!: () => void;
       const until = new Promise<void>((done) => (letGo = done));
       let holding!: () => void;
@@ -100,7 +94,6 @@ export async function sqliteUnderTest(): Promise<StoreUnderTest> {
       };
     },
     async warmUp() {
-      // One connection, opened with the store: nothing to open in advance.
     },
   };
 

@@ -1,13 +1,3 @@
-// The store on SQL databases, through Kysely (design.md 9.2, 10, D-076, D-125). One store for the
-// SQL family: Kysely writes each query in the accent of the database it is connected to, and the
-// few things the databases really do differently come from the store's `Accent` (sql-accent.ts).
-// Postgres (M3 step 11, part 1), SQLite (part 2, D-126) and MySQL (part 3, D-128); SQL Server
-// follows, each checked by the same store suite (D-124).
-//
-// Written so every database can run it (D-128): no write hands its row back ("returning", which
-// MySQL lacks). A new row's id is made here (randomUUID), and a row is read after it is written,
-// inside the same transaction; "add unless it is there" and "add or change" go through
-// unlessThere and orUpdate, which say it in the database's own words.
 import { randomUUID } from "node:crypto";
 import { KEYS_PER_PERSON, PERMISSIONS, appearanceOut, pageGroupOf, type Appearance, type Change, type CodeLocation, type Comment, type CommentFacets, type CommentSummary, type DeployedEnvironment, type EnvironmentName, type Extra, type PageName, type PageOf, type Permission, type Picture, type Pin, type Pins, type Piece, type ProjectCard, type ProjectLimits, type ThreadEvent, type WaitingForFix } from "@pinpointjs/shared";
 import { sql, type Expression, type ExpressionBuilder, type Insertable, type Kysely, type SqlBool, type UpdateResult } from "kysely";
@@ -153,7 +143,6 @@ function pictureOut(row: PictureRow, projectKey: string): PictureRecord {
   };
 }
 
-// The record's cursor is the place of its last entry on the page; the next page holds earlier ones.
 function changeCursorFor(seq: number): string {
   return `c${seq}`;
 }
@@ -164,8 +153,6 @@ function fromChangeCursor(cursor: string | undefined): number | null {
   return Number(m[1]);
 }
 
-// The cursor is the number of the last comment on the page; the next page holds smaller ones.
-// Comments are never renumbered, so a page never skips or repeats one when new comments arrive.
 function cursorFor(n: number): string {
   return `n${n}`;
 }
@@ -178,18 +165,9 @@ function fromCursor(cursor: string | undefined): number | null {
 
 const isId = (text: string) => /^[0-9a-f-]{36}$/i.test(text);
 
-// Every table, as one helper writing to any of them sees it.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- one helper for every table
 type AnyDb = Kysely<any>;
 
-// Adds the rows, leaving out each whose unique value is there already; says whether any was added.
-// `column` is any column of the table: MySQL's way is to set it to itself.
-//
-// SQL Server has no words for it. One row is tried, and a refusal by a unique rule means it was
-// there. Many rows go in one query adding those whose `key` (the columns of the unique rule they may
-// meet) is not there yet; only if a unique rule still refuses them, because another change added
-// one of them at the same moment, is each tried on its own. (A refused statement leaves its
-// transaction going there, db/mssql.ts.)
 async function addUnlessThere<T extends keyof Database & string>(db: Db, accent: Accent, table: T, rows: Insertable<Database[T]>[], column: string, key: string[] = []): Promise<boolean> {
   const into = () => (db as AnyDb).insertInto(table as string);
   if (accent.clash !== "try") {
@@ -221,7 +199,6 @@ async function addUnlessThere<T extends keyof Database & string>(db: Db, accent:
   return any;
 }
 
-// "insert ... select ... where not exists": the rows whose `key` is not in the table yet, in one query.
 async function addWhereMissing(db: Db, table: string, rows: Record<string, unknown>[], key: string[]): Promise<number> {
   const columns = Object.keys(rows[0]!);
   const list = sql.join(columns.map((c) => sql.id(c)));
@@ -234,8 +211,6 @@ async function addWhereMissing(db: Db, table: string, rows: Record<string, unkno
   return Number(added.numAffectedRows ?? 0);
 }
 
-// Adds the row, or changes `set` in the one already there with the same `columns` (a unique rule).
-// On SQL Server the row is tried, and changed when the rule refuses it.
 async function addOrUpdate<T extends keyof Database & string>(db: Db, accent: Accent, table: T, row: Insertable<Database[T]>, columns: (keyof Database[T] & string)[], set: Record<string, unknown>): Promise<void> {
   const into = () => (db as AnyDb).insertInto(table as string).values(row);
   if (accent.clash === "on_duplicate_key") return void (await into().onDuplicateKeyUpdate(set).execute());
@@ -249,13 +224,10 @@ async function addOrUpdate<T extends keyof Database & string>(db: Db, accent: Ac
   }
 }
 
-// How many rows of `columns` values go in one query, under the database's limit on values.
 const rowsAtOnce = (accent: Accent, columns: number) => Math.min(1000, Math.floor(accent.mostValues / columns));
 const changed = (result: UpdateResult) => Number(result.numUpdatedRows);
-// Comments grouped again at a time when page names change (D-150).
 const REGROUP_SLICE = 500;
 
-// "IN" a list. An empty list matches nothing (SQL has no "IN ()").
 function inList(column: string, values: readonly string[]): Expression<SqlBool> {
   return values.length === 0 ? sql<SqlBool>`1 = 0` : sql<SqlBool>`${sql.ref(column)} in (${sql.join(values)})`;
 }
@@ -276,13 +248,10 @@ export class SqlStore implements Store {
     return checkDatabase(this.db, this.accent);
   }
 
-  // The name a person's work is shown under: theirs, or "Ada's agent" when it was done through one
-  // of their keys (design.md 11.6, step 4). Null when there is no person.
   private shownName(name: string, keyId: string) {
     return sql<string>`case when ${sql.ref(keyId)} is null then ${sql.ref(name)} else ${this.accent.agentName(sql.ref(name))} end`;
   }
 
-  // A key that works now: not turned off, and not past its end date.
   private keyWorks() {
     return sql<SqlBool>`(access_key.turned_off_at is null and (access_key.ends_at is null or access_key.ends_at > ${this.accent.now()}))`;
   }
@@ -293,14 +262,12 @@ export class SqlStore implements Store {
       name: input.name,
       allowed_origins: input.allowedOrigins,
       shared_folders: input.sharedFolders,
-      page_names: this.accent.json([]), // written, not left to a default: see migrations/mysql/0002
+      page_names: this.accent.json([]),
       ...(input.commentMaxChars ? { comment_max_chars: input.commentMaxChars } : {}),
     };
     return this.db.transaction().execute(async (tx) => {
       await addOrUpdate(tx, this.accent, "project", { id: randomUUID(), ...values }, ["key"], { name: values.name, allowed_origins: values.allowed_origins, shared_folders: values.shared_folders });
       const row = await tx.selectFrom("project").selectAll().where("key", "=", values.key).executeTakeFirstOrThrow();
-      // A project with no roles gets the default ones: a new project, or one made before roles.
-      // Two saves at once both add them; the second's are already there and are skipped.
       const some = await tx.selectFrom("role").select("id").where("project_id", "=", row.id).limit(1).executeTakeFirst();
       if (!some) await addDefaultRoles(tx, this.accent, row.id);
       return projectRecord(row);
@@ -348,13 +315,10 @@ export class SqlStore implements Store {
   }
 
   async createFirstOwner({ email, name, passwordHash }: NewOwner): Promise<FirstOwnerResult> {
-    // One setup at a time: a second waits, then sees the first one's Owner.
     return this.accent.firstSetupAlone(this.db, async (tx) => {
       const owner = await tx.selectFrom("person").select("id").where("owner", "=", true).limit(1).executeTakeFirst();
       if (owner) return { refused: "owner_exists" as const };
       const existing = await tx.selectFrom("person").select(["id", "password_hash"]).where("email", "=", email).executeTakeFirst();
-      // Local mode's people (no password) may become the Owner; someone who can sign in already is
-      // not taken over.
       if (existing?.password_hash) return { refused: "email_taken" as const };
       const id = existing?.id ?? randomUUID();
       if (existing) await tx.updateTable("person").set({ name, password_hash: passwordHash, owner: true }).where("id", "=", id).execute();
@@ -419,7 +383,6 @@ export class SqlStore implements Store {
     return this.db
       .transaction()
       .execute(async (tx) => {
-        // Used up in the same statement that checks it, so a link used twice at once works once.
         const used = await tx
           .updateTable("password_reset")
           .set({ used_at: this.accent.now() })
@@ -439,7 +402,6 @@ export class SqlStore implements Store {
         if (!who) throw new ResetRefused();
         await tx.updateTable("person").set({ password_hash: passwordHash }).where("id", "=", who.id).execute();
         await tx.deleteFrom("session").where("person_id", "=", reset.person_id).execute();
-        // A new password signs them out everywhere, the widget on every app included (11.2).
         await tx.updateTable("widget_token").set({ ended_at: this.accent.now() }).where("person_id", "=", reset.person_id).where("ended_at", "is", null).execute();
         return true;
       })
@@ -453,7 +415,6 @@ export class SqlStore implements Store {
     const counted = (statuses: string[]) => sql<number>`sum(case when ${inList("comment.status", statuses)} then 1 else 0 end)`;
     const rows = await this.db
       .selectFrom("project")
-      // The viewer's own role on each project: one at most, so it adds no rows.
       .leftJoin("membership", (join) => join.onRef("membership.project_id", "=", "project.id").on("membership.person_id", "=", viewer.personId))
       .leftJoin("role", "role.id", "membership.role_id")
       .leftJoin("comment", "comment.project_id", "project.id")
@@ -471,11 +432,9 @@ export class SqlStore implements Store {
         "project.allowed_origins",
       ])
       .$if(!viewer.owner, (qb) => qb.where(this.accent.listHas("role.permissions", "view")))
-      // Every column shown is named, not only the ids: SQL Server asks it (D-131).
       .groupBy(["project.id", "project.key", "project.name", "project.allowed_origins", "role.id", "role.name", "role.permissions"])
       .orderBy("project.name", "asc")
       .execute();
-    // What waits on the viewer in each (D-175): its own read, as SQL Server sums no subquery.
     const forMe = new Map(
       (
         await this.db
@@ -526,8 +485,6 @@ export class SqlStore implements Store {
         await record(tx, { what: "role_given", project_id: found.id, by_person_id: by, about_person_id: personId, role: given.name });
         return "given" as const;
       }
-      // They are on the project already: their row stays locked until this ends, so two changes at
-      // once are made one after the other and both recorded.
       const had = await tx
         .selectFrom("membership")
         .innerJoin("role", "role.id", "membership.role_id")
@@ -556,7 +513,6 @@ export class SqlStore implements Store {
         .executeTakeFirst();
       if (!gone) return false;
       await tx.deleteFrom("membership").where("id", "=", gone.id).execute();
-      // Their keys stop with them (11.6, limit 2), and stay off if they are invited back.
       await tx
         .updateTable("access_key")
         .set({ turned_off_at: this.accent.now(), turned_off_by: by })
@@ -564,7 +520,6 @@ export class SqlStore implements Store {
         .where("person_id", "=", personId)
         .where("turned_off_at", "is", null)
         .execute();
-      // So is the widget on the app's pages (11.2): they sign in again if they come back.
       await tx
         .updateTable("widget_token")
         .set({ ended_at: this.accent.now() })
@@ -702,8 +657,6 @@ export class SqlStore implements Store {
           .$if(this.accent.rowLocks, (qb) => qb.forUpdate("role"))
           .executeTakeFirst();
         if (!was) return "not_found" as const;
-        // A working key keeps its role; a turned-off one keeps only the role's name. The role row is
-        // locked, as making a key locks it, so a key made with it at this moment is counted here.
         const keys = await tx
           .selectFrom("access_key")
           .select((eb) => eb.fn.countAll<number>().as("n"))
@@ -711,11 +664,7 @@ export class SqlStore implements Store {
           .where(this.keyWorks())
           .executeTakeFirstOrThrow();
         if (Number(keys.n) > 0) return "in_use" as const;
-        // Turned-off keys let go of the role first, keeping its name (on SQL Server the database
-        // does not do it by itself, migrations/mssql/0000_init.sql).
         await tx.updateTable("access_key").set({ role_id: null }).where("role_id", "=", roleId).execute();
-        // The membership table refuses to lose a role in use (no action), so someone given the role
-        // at this moment stops the delete rather than being left without one.
         await tx.deleteFrom("role").where("id", "=", roleId).execute();
         await record(tx, { what: "role_deleted", project_id: was.project_id, by_person_id: by, role: was.name });
         return "done" as const;
@@ -755,14 +704,11 @@ export class SqlStore implements Store {
         .where("id", "=", was.id)
         .execute();
       await record(tx, { what: "settings_changed", project_id: was.id, by_person_id: by, note: changed.join(", ") });
-      // New page names group the project's comments again, in this same change.
       if (changed.includes("page names")) await this.regroup(tx, was.id, change.pageNames!, false);
       return true;
     });
   }
 
-  // Works out the page group of every comment of the project (or only those that have none yet),
-  // a slice at a time, writing only the ones that change.
   private async regroup(tx: Db, projectId: string, names: PageName[], onlyMissing: boolean): Promise<void> {
     let after = 0;
     for (;;) {
@@ -794,7 +740,6 @@ export class SqlStore implements Store {
       const gone = await tx.selectFrom("project").select(["id", "name", "key"]).where("key", "=", projectKey).$if(this.accent.rowLocks, (qb) => qb.forUpdate()).executeTakeFirst();
       if (!gone) return false;
       await tx.deleteFrom("project").where("id", "=", gone.id).execute();
-      // Above projects: the project's own record goes with it.
       await record(tx, { what: "project_deleted", by_person_id: by, note: `${gone.name} (${gone.key})` });
       return true;
     });
@@ -879,7 +824,6 @@ export class SqlStore implements Store {
 
   async acceptInvite({ tokenHash, as }: AcceptInvite): Promise<AcceptResult> {
     return this.db.transaction().execute(async (tx) => {
-      // Locked until this ends: the same link used twice at once is used once.
       const found = await tx
         .selectFrom("invite")
         .select(["id", "project_id", "role_id"])
@@ -901,14 +845,11 @@ export class SqlStore implements Store {
           .where("membership.project_id", "=", found.project_id)
           .where("membership.person_id", "=", as.personId)
           .executeTakeFirst();
-        // Already on the project: the link is kept for whoever it was meant for.
         if (had) return { refused: "already_member" as const, role: had.role, projectName: place.name };
         const me = await tx.selectFrom("person").select(accountColumns).where("id", "=", as.personId).executeTakeFirstOrThrow();
         account = accountOut(me);
       } else {
         const existing = await tx.selectFrom("person").select(["id", "password_hash"]).where("email", "=", as.email).executeTakeFirst();
-        // Local mode's people (no password) may take the email; someone who can sign in already
-        // signs in first and opens the link again.
         if (existing?.password_hash) return { refused: "email_taken" as const };
         const id = existing?.id ?? randomUUID();
         if (existing) await tx.updateTable("person").set({ name: as.name, password_hash: as.passwordHash }).where("id", "=", id).execute();
@@ -927,10 +868,8 @@ export class SqlStore implements Store {
     return this.db.transaction().execute(async (tx) => {
       const found = await tx.selectFrom("project").select("id").where("key", "=", projectKey).executeTakeFirst();
       if (!found) return "no_project" as const;
-      // Locked, so the role cannot be deleted while its key is made (deleteRole).
       const given = await tx.selectFrom("role").select(["id", "name"]).where("project_id", "=", found.id).where("name", "=", roleName).$if(this.accent.rowLocks, (qb) => qb.forUpdate()).executeTakeFirst();
       if (!given) return "no_role" as const;
-      // The person's row is locked for the count, so two keys made at once count each other.
       await tx.selectFrom("person").select("id").where("id", "=", personId).$if(this.accent.rowLocks, (qb) => qb.forUpdate()).execute();
       const working = await tx
         .selectFrom("access_key")
@@ -1095,11 +1034,6 @@ export class SqlStore implements Store {
     const json = this.accent.json;
     try {
       const id = await this.db.transaction().execute(async (tx) => {
-        // First, raises the project's next number and reads the one taken. The raise locks the
-        // project's row until this transaction ends, so a second comment waits here and gets the
-        // number after. It comes first: on MySQL, adding a row that points at the project (the
-        // environment below) takes a shared lock on the project's row, and two comments each holding
-        // that and then both waiting to raise the number would be a deadlock (D-128).
         const raised = await tx
           .updateTable("project")
           .set((eb) => ({ next_comment_number: eb("next_comment_number", "+", 1) }))
@@ -1107,7 +1041,6 @@ export class SqlStore implements Store {
           .executeTakeFirstOrThrow();
         const taken = changed(raised) ? await tx.selectFrom("project").select([sql<number>`next_comment_number - 1`.as("n"), "page_names"]).where("id", "=", projectId).executeTakeFirst() : undefined;
         if (!taken) throw new Error(`Pinpoint: project ${projectId} vanished while a comment was made.`);
-        // The environment is made the first time it is used.
         await addUnlessThere(tx, this.accent, "environment", [{ id: randomUUID(), project_id: projectId, name: data.environment }], "id");
         const env = await tx.selectFrom("environment").select("id").where("project_id", "=", projectId).where("name", "=", data.environment).executeTakeFirstOrThrow();
         const row = { id: randomUUID() };
@@ -1145,7 +1078,6 @@ export class SqlStore implements Store {
           .execute();
         const by = { comment_id: row.id, actor_person_id: author.personId, actor_key_id: author.keyId };
         await addEvent(tx, this.accent, { ...by, type: "created", to_status: "open" });
-        // Who it is for, then each person named with @ (D-169), checked by the route beforehand.
         if (data.for_person) await addEvent(tx, this.accent, { ...by, type: "passed", to_person_id: data.for_person });
         for (const person of data.tagged ?? []) await addEvent(tx, this.accent, { ...by, type: "tagged", to_person_id: person });
         if (clearedByAuthor) await addEvent(tx, this.accent, { ...by, type: "cleared" });
@@ -1154,7 +1086,6 @@ export class SqlStore implements Store {
       });
       return { comment: (await this.byId(id))!, created: true };
     } catch (error) {
-      // Two sends of the same comment at the same moment: the second finds the first.
       if (this.accent.brokenUnique(error) === "comment_project_client") {
         const id = await this.idByClient(projectId, data.client_id);
         if (id) return { comment: (await this.byId(id))!, created: false };
@@ -1181,8 +1112,6 @@ export class SqlStore implements Store {
     return row ? { id: row.id, number: formatNumber(parsed.projectKey, parsed.n), projectKey: parsed.projectKey } : null;
   }
 
-  // A project's comments narrowed by a filter, all of it or all but one part (the counts leave out
-  // the part they count). The list and the counts read from it, so they never disagree.
   private filtered(projectKey: string, f: CommentFilter, except?: FacetName) {
     return this.db
       .selectFrom("comment")
@@ -1197,9 +1126,6 @@ export class SqlStore implements Store {
       .$if(f.author !== undefined && except !== "author", (qb) => qb.where(inList("comment.author_id", f.author!)))
       .$if(f.group !== undefined && except !== "group", (qb) => qb.where("comment.page_group", "=", f.group!))
       .$if(f.number !== undefined, (qb) => qb.where("comment.number", "=", f.number!))
-      // Every searched word, as itself or a word close to it (D-151).
-      // Each a list of the project's comments holding it, read from the index alone: no subquery
-      // looks back at the comment (TiDB cannot), and the (project, word) index answers it.
       .$if(f.words !== undefined, (qb) =>
         f.words!.reduce(
           (q, w) =>
@@ -1216,16 +1142,10 @@ export class SqlStore implements Store {
       .$if(f.page !== undefined, (qb) =>
         qb.where((eb) => eb.or([eb("comment.page_path", "=", f.page!), this.accent.startsWith("comment.page_path", `${f.page!}?`)])),
       )
-      // The file itself, or anything inside the folder, in any of its places: drawn at, used at,
-      // leading.
       .$if(f.file !== undefined, (qb) => qb.where(this.accent.placeIn("comment.code_location", f.file!)))
-      // What waits on whoever asks (D-175, FOR_ME_OPEN).
       .$if(f.forMe === true && f.me !== undefined, (qb) => qb.where(this.forMe(f.me!)));
   }
 
-  // What waits on a person (D-175, FOR_ME_OPEN), for the list's filter and the home's cards. The
-  // comments tagging them are read from the events on their own, by the person (event_to_person):
-  // no subquery looks back at the comment.
   private forMe(me: string) {
     const tagging = this.db.selectFrom("event").select("event.comment_id").where("event.to_person_id", "=", me).where("event.type", "=", "tagged");
     return (eb: ExpressionBuilder<Database, "comment">) =>
@@ -1236,9 +1156,6 @@ export class SqlStore implements Store {
       ]);
   }
 
-  // How well a comment fits a search: for each word, the weight of the best place it was found in,
-  // doubled when it is the word itself rather than a word close to it (D-151).
-  // One table of comment and score, joined to the list: each word's best per comment, added up.
   private scores(projectKey: string, words: SearchedWord[]) {
     const project = this.projectIdOf(projectKey);
     const each = words.map(
@@ -1278,12 +1195,10 @@ export class SqlStore implements Store {
         "comment.page_url",
         "comment.page_group",
         "comment.code_location",
-        // When it was last claimed: the newest "claimed" line of its thread.
         eb.selectFrom("event").select((e) => e.fn.max("event.created_at").as("at")).whereRef("event.comment_id", "=", "comment.id").where("event.type", "=", "claimed").as("claimed_at"),
         score.as("score"),
       ])
       .$if(before !== null, (qb) => qb.where("comment.number", "<", before!))
-      // Ranked: after the last one given, by score, then number.
       .$if(after !== null, (qb) => qb.where((eb) => eb.or([eb(score, "<", after!.score), eb.and([eb(score, "=", after!.score), eb("comment.number", "<", after!.number)])])))
       .$if(ranked, (qb) => qb.orderBy(score, "desc"))
       .orderBy("comment.number", "desc")
@@ -1303,7 +1218,6 @@ export class SqlStore implements Store {
       page_url: row.page_url,
       page_group: row.page_group,
       leading: row.code_location.leading,
-      // Being worked on, or reopened for whoever worked on it last (D-166).
       claimed_by: (row.status === "in_progress" || row.status === "reopened") && row.claimer_name !== null ? { name: row.claimer_name } : null,
       claimed_at: row.status === "in_progress" && row.claimed_at ? new Date(row.claimed_at).toISOString() : null,
       passed_to: row.passee_name === null ? null : { name: row.passee_name },
@@ -1340,7 +1254,6 @@ export class SqlStore implements Store {
       .limit(limit + 1)
       .execute();
     const shown = rows.slice(0, limit);
-    // Each one's close-up, for a pin that cannot be placed (8.3).
     const closeUps = shown.length
       ? await this.db
           .selectFrom("picture")
@@ -1351,7 +1264,6 @@ export class SqlStore implements Store {
           .execute()
       : [];
     const closeUpOf = new Map(closeUps.map((p) => [p.comment_id, p.id]));
-    // Those that tag the asker (D-169), for the "mine" filter.
     const taggedMe = shown.length
       ? new Set(
           (await this.db.selectFrom("event").select("comment_id").where(inList("comment_id", shown.map((r) => r.id))).where("type", "=", "tagged").where("to_person_id", "=", me).execute()).map((e) => e.comment_id),
@@ -1382,7 +1294,6 @@ export class SqlStore implements Store {
     let after: string | null = null;
     for (;;) {
       let query = this.db.selectFrom("comment").select(["id", "project_id", "title", "text", "plain_name", "page_path", "code_location"]);
-      // Paged by id; the first page has no id to start after ("" is no uuid to Postgres).
       if (after !== null) query = query.where("id", ">", after);
       const comments = await query
         .where((eb) => eb.not(eb.exists(eb.selectFrom("comment_word").select("comment_word.word").whereRef("comment_word.comment_id", "=", "comment.id"))))
@@ -1395,7 +1306,6 @@ export class SqlStore implements Store {
       for (const c of comments) {
         const words = new Map(commentWords({ title: c.title, text: c.text, plainName: c.plain_name, pagePath: c.page_path, codeLocation: c.code_location }).map((w) => [w.word, w]));
         for (const line of lines) if (line.comment_id === c.id) for (const w of laterWords(line.text ?? "")) if (!words.has(w.word)) words.set(w.word, w);
-        // A comment with no word at all ("!!!") has nothing to add, now or at the next start.
         if (words.size === 0) continue;
         await this.db.transaction().execute((tx) => addWords(tx, this.accent, c.id, [...words.values()], { projectId: c.project_id }));
       }
@@ -1433,7 +1343,6 @@ export class SqlStore implements Store {
         .select((eb) => ["person.id as id", "person.name as name", eb.fn.countAll<number>().as("count")])
         .groupBy(["person.id", "person.name"])
         .execute(),
-      // What picking For you gives: everything else as it is, and only what waits on whoever asks.
       f.me === undefined ? Promise.resolve({ count: 0 }) : this.filtered(projectKey, { ...f, forMe: true }).select((eb) => eb.fn.countAll<number>().as("count")).executeTakeFirst(),
     ]);
     const values = <V>(rows: { value: V; count: unknown }[]) => byCount(rows.map((r) => ({ value: r.value, count: count(r.count) })), (r) => String(r.value));
@@ -1464,7 +1373,6 @@ export class SqlStore implements Store {
 
   async addReply(commentId: string, actor: Actor, text: string): Promise<void> {
     await this.db.transaction().execute(async (tx) => {
-      // The comment changed first, so this transaction holds its row while the reply takes its place.
       await tx.updateTable("comment").set({ updated_at: this.accent.now() }).where("id", "=", commentId).execute();
       await addEvent(tx, this.accent, { comment_id: commentId, actor_person_id: actor.personId, actor_key_id: actor.keyId, type: "reply", text });
     });
@@ -1472,7 +1380,6 @@ export class SqlStore implements Store {
 
   async clearForAgents(commentId: string, actor: Actor): Promise<boolean> {
     return this.db.transaction().execute(async (tx) => {
-      // The comment changed first, so this transaction holds its row: two clears at once add one line.
       await tx.updateTable("comment").set({ updated_at: this.accent.now() }).where("id", "=", commentId).execute();
       const seen = await tx.selectFrom("event").select("id").where("comment_id", "=", commentId).where("type", "=", "cleared").executeTakeFirst();
       if (seen) return false;
@@ -1499,13 +1406,10 @@ export class SqlStore implements Store {
 
   async moveComment(commentId: string, actor: Actor, move: Move): Promise<MoveRefused | null> {
     return this.db.transaction().execute(async (tx) => {
-      // The row stays locked until this transaction ends: a second change at the same moment
-      // waits here, then reads the status this one left.
       const row = await tx.selectFrom("comment").select(["status", "kind", "claimed_by", "author_id", "passed_to"]).where("id", "=", commentId).$if(this.accent.rowLocks, (qb) => qb.forUpdate()).executeTakeFirst();
       if (!row) throw new Error(`Pinpoint: comment ${commentId} vanished while it was changed.`);
       const claimedByActor = row.claimed_by === actor.personId;
       const authoredByActor = row.author_id === actor.personId;
-      // Works on it, or it was passed on to them (D-177).
       const holdsIt = claimedByActor || row.passed_to === actor.personId;
       const fits = move.from.includes(row.status) && (move.onlyKind === null || row.kind === move.onlyKind) && (!move.onlyClaimer || claimedByActor) && (!move.onlyAuthor || authoredByActor) && (!move.onlyHolder || row.status !== "in_progress" || holdsIt);
       if (!fits) return { status: row.status, kind: row.kind, claimedByActor, authoredByActor, holdsIt };
@@ -1528,10 +1432,8 @@ export class SqlStore implements Store {
         from_status: row.status,
         to_status: move.to,
         commit: move.event.commit,
-        // A claim of a comment someone else last held names them: "took it over from" (D-166).
         to_person_id: move.claim === "set" ? takenFrom(row.claimed_by, actor.personId) : null,
       });
-      // A fix whose commit is already deployed where the comment was made is live at once.
       if (move.to === "fixed") await liveIfShipped(tx, this.accent, commentId);
       return null;
     });
@@ -1539,7 +1441,6 @@ export class SqlStore implements Store {
 
   async passComment(commentId: string, actor: Actor, to: string, note: string, most: number | null, anyone: boolean): Promise<PassRefused | null> {
     return this.db.transaction().execute(async (tx) => {
-      // Locked like a status change, so two passes at the same moment are counted one after the other.
       const row = await tx.selectFrom("comment").select(["status", "claimed_by", "passed_to"]).where("id", "=", commentId).$if(this.accent.rowLocks, (qb) => qb.forUpdate()).executeTakeFirst();
       if (!row) throw new Error(`Pinpoint: comment ${commentId} vanished while it was passed on.`);
       if (row.status === "accepted" || row.status === "wont_do") return { why: "closed", status: row.status };
@@ -1561,7 +1462,6 @@ export class SqlStore implements Store {
     return this.addExtra(image.commentId, image.actor, most, { kind: "image", url: null, label: null, storage_key: image.storageKey, width: image.width, height: image.height, bytes: image.bytes }, null, image.id);
   }
 
-  // One extra and its thread line, counted with the comment's row locked (D-156).
   private async addExtra(commentId: string, actor: Actor, most: number, extra: Pick<Insertable<ExtraTable>, "kind" | "url" | "label" | "storage_key" | "width" | "height" | "bytes">, line: string | null, id: string = randomUUID()): Promise<ExtraRefused | null> {
     return this.db.transaction().execute(async (tx) => {
       const row = await tx.selectFrom("comment").select("id").where("id", "=", commentId).$if(this.accent.rowLocks, (qb) => qb.forUpdate()).executeTakeFirst();
@@ -1610,11 +1510,8 @@ export class SqlStore implements Store {
     plan: (state: CommitState) => CommitPlan,
   ): Promise<"fixed" | "live" | "mentioned" | "already"> {
     return this.db.transaction().execute(async (tx) => {
-      // Locked like a status change, so a hook and a deploy report sending the same commit at the
-      // same moment link it once.
       const row = await tx.selectFrom("comment").select(["status", "claimed_by", "passed_to"]).where("id", "=", commentId).$if(this.accent.rowLocks, (qb) => qb.forUpdate()).executeTakeFirst();
       if (!row) throw new Error(`Pinpoint: comment ${commentId} vanished while a commit was linked.`);
-      // Every link and mention is a thread line holding its commit (a fix linked by hand too).
       const seen = await tx
         .selectFrom("event")
         .select("id")
@@ -1633,7 +1530,6 @@ export class SqlStore implements Store {
         return "mentioned";
       }
       if (planned.claimFirst) await addEvent(tx, this.accent, { ...who, type: "claimed", from_status: row.status, to_status: "in_progress", to_person_id: takenFrom(row.claimed_by, actor.personId) });
-      // From in progress, or straight from open or reopened when a deploy links it (D-118).
       const from = planned.claimFirst ? "in_progress" : row.status;
       const said = planned.note ? `${named.line}\n\n${planned.note}` : named.line;
       await addEvent(tx, this.accent, { ...who, type: "fix_linked", text: said, from_status: from, to_status: "fixed", commit: named.commit });
@@ -1677,7 +1573,6 @@ export class SqlStore implements Store {
     return row ? pictureOut(row, row.project_key) : null;
   }
 
-  // ---------- Review builds (design.md 4.6, D-018, M3 step 7) ----------
   async saveBuild(projectId: string, list: BuildList): Promise<string[]> {
     return this.db.transaction().execute(async (tx) => {
       const builtAt = new Date(list.builtAt);
@@ -1688,7 +1583,6 @@ export class SqlStore implements Store {
       });
       const row = await tx.selectFrom("build").select("id").where("project_id", "=", projectId).where("commit", "=", list.commit).executeTakeFirstOrThrow();
       await tx.deleteFrom("build_file").where("build_id", "=", row.id).execute();
-      // In slices, so a build of many thousand files stays under the database's limit on values.
       const slice = rowsAtOnce(this.accent, 4);
       for (let i = 0; i < list.files.length; i += slice) {
         await tx
@@ -1772,8 +1666,6 @@ export class SqlStore implements Store {
   }
 
   async placeComment(commentId: string, location: CodeLocation): Promise<void> {
-    // Only while its places are still unknown: a comment never loses places it already has. Its
-    // files then find it too.
     await this.db.transaction().execute(async (tx) => {
       const placed = await tx
         .updateTable("comment")
@@ -1785,7 +1677,6 @@ export class SqlStore implements Store {
     });
   }
 
-  // ---------- Deploys (design.md 12.3, M3 step 8) ----------
   async environmentState(projectId: string, name: DeployedEnvironment): Promise<EnvironmentStanding> {
     const env = await this.db
       .selectFrom("environment")
@@ -1808,7 +1699,6 @@ export class SqlStore implements Store {
 
   async recordDeploy(projectId: string, name: DeployedEnvironment, input: NewDeploy, actor: Actor): Promise<void> {
     await this.db.transaction().execute(async (tx) => {
-      // Made the first time it is used, as when a comment is made on it.
       await addUnlessThere(tx, this.accent, "environment", [{ id: randomUUID(), project_id: projectId, name }], "id");
       await tx.updateTable("environment").set({ live_commit: input.commit, live_since: this.accent.now() }).where("project_id", "=", projectId).where("name", "=", name).execute();
       const env = await tx.selectFrom("environment").select("id").where("project_id", "=", projectId).where("name", "=", name).executeTakeFirstOrThrow();
@@ -1817,7 +1707,6 @@ export class SqlStore implements Store {
         .insertInto("deploy")
         .values({ id: made.id, environment_id: env.id, commit: input.commit, previous_commit: input.previous, by_person_id: actor.personId, by_key_id: actor.keyId })
         .execute();
-      // A commit keeps the first deploy that held it, so its comments say when it first went out.
       const included = [...new Set([input.commit, ...input.included])];
       const slice = rowsAtOnce(this.accent, 3);
       for (let i = 0; i < included.length; i += slice) {
@@ -1846,7 +1735,6 @@ export class SqlStore implements Store {
     });
   }
 
-  // ---------- Limits (design.md 9.5, M3 step 9) ----------
   async commentsSince(projectId: string, personId: string, since: Date): Promise<number> {
     const row = await this.db
       .selectFrom("comment")
@@ -1902,7 +1790,6 @@ export class SqlStore implements Store {
       .where("comment.project_id", "=", projectId)
       .where("picture.removed_at", "is", null)
       .executeTakeFirst();
-    // Images added to comments count too (D-156).
     const extras = await this.db
       .selectFrom("extra")
       .innerJoin("comment", "comment.id", "extra.comment_id")
@@ -1917,7 +1804,6 @@ export class SqlStore implements Store {
   }
 
   async expiredScreens(now: Date): Promise<{ id: string; storageKey: string }[]> {
-    // Counted from when the fix was linked: the newest fix_linked line of the comment.
     const fixedAt = sql<Date>`(select max(event.created_at) from event where event.comment_id = comment.id and event.type = 'fix_linked')`;
     const rows = await this.db
       .selectFrom("picture")
@@ -2058,14 +1944,11 @@ export class SqlStore implements Store {
   }
 }
 
-// The six default roles (access/permissions.ts) for a project that has none.
 async function addDefaultRoles(tx: Tx, accent: Accent, projectId: string): Promise<void> {
   const roles = DEFAULT_ROLES.map((r) => ({ id: randomUUID(), project_id: projectId, key: r.key, name: r.name, permissions: [...r.permissions] }));
   await addUnlessThere(tx, accent, "role", roles, "id", ["project_id", "name"]);
 }
 
-// A fixed comment whose fix commit is deployed where it was made becomes live, with a thread line
-// naming the deploy that first held the commit (12.3). Called inside the comment's own transaction.
 async function liveIfShipped(tx: Tx, accent: Accent, commentId: string): Promise<boolean> {
   const shipped = await tx
     .selectFrom("comment")
@@ -2081,20 +1964,12 @@ async function liveIfShipped(tx: Tx, accent: Accent, commentId: string): Promise
   return true;
 }
 
-// Adds a line to a comment's thread in the next place after its last one, and the thread is read in
-// that order (D-129). Time alone left lines written in one transaction in any order: they can carry
-// the same time, and on Postgres always do, as "now" there is when the transaction began. Called only
-// while the transaction holds the comment's row (it changed or locked it first, or made it), so two
-// writers never take the same place; the unique rule on (comment_id, seq) refuses one that would.
 async function addEvent(tx: Tx, accent: Accent, line: Omit<Insertable<EventTable>, "seq">): Promise<void> {
   const last = await tx.selectFrom("event").select((eb) => eb.fn.max("seq").as("seq")).where("comment_id", "=", line.comment_id).executeTakeFirst();
   await tx.insertInto("event").values({ ...line, seq: Number(last?.seq ?? 0) + 1 }).execute();
-  // What the line says finds the comment too (a reply, an answer, a reason, a fix's note).
   if (line.text) await addWords(tx, accent, line.comment_id, laterWords(line.text));
 }
 
-// Adds words to a comment's index (D-151), those it has not got yet; a word it has keeps its weight.
-// `fresh`: the comment was just made, with no words yet, inside this transaction.
 async function addWords(tx: Tx, accent: Accent, commentId: string, words: WeightedWord[], fresh?: { projectId: string }): Promise<void> {
   if (words.length === 0) return;
   let projectId = fresh?.projectId;
@@ -2111,7 +1986,6 @@ async function addWords(tx: Tx, accent: Accent, commentId: string, words: Weight
   for (let i = 0; i < rows.length; i += slice) await addUnlessThere(tx, accent, "comment_word", rows.slice(i, i + slice), "weight", ["comment_id", "word"]);
 }
 
-// Which limits a settings change alters, named for the record of changes.
 function limitsChanged(was: ProjectRow, limits: ProjectLimits | undefined): (string | null)[] {
   if (!limits) return [];
   return [
@@ -2124,11 +1998,8 @@ function limitsChanged(was: ProjectRow, limits: ProjectLimits | undefined): (str
   ];
 }
 
-// Adds an entry to the record of changes, inside the change's own transaction: a change is never
-// made without its entry, nor recorded without being made.
 async function record(tx: Tx, entry: NewChange): Promise<void> {
   await tx.insertInto("change_record").values(entry).execute();
 }
 
-// Rolls back a password reset whose person was turned off after the link was made.
 class ResetRefused extends Error {}

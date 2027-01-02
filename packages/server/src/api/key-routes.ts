@@ -1,7 +1,3 @@
-// Keys (design.md 11.4, 11.6, M3 step 4): anyone on a project makes keys for their agents and CI,
-// and turns their own off; those with `keys` see and turn off everyone's. A key's role is never one
-// that manages, nor one that can do more than its maker. Its full text is shown once, now; the
-// server keeps only its SHA-256. Keys are for people to make: a key cannot list or make keys.
 import { KEY_PREFIX, keyInputSchema, type Key, type KeyMade, type Keys } from "@pinpointjs/shared";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -24,7 +20,6 @@ export type KeyDeps = {
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-// How many characters of a key are kept to tell it apart: "ppk_" and four more.
 const HINT_LENGTH = KEY_PREFIX.length + 4;
 
 async function jsonBody(c: Context): Promise<unknown> {
@@ -40,7 +35,6 @@ const small = bodyLimit({ maxSize: 16 * 1024, onError: (c) => refuse(c, 413, "to
 export function keyRoutes({ route, store, mode, byKey, actorOf, isOwner, now }: KeyDeps): void {
   const changer = (c: Context<Env>): Changer => ({ personId: actorOf(c).id, owner: isOwner(c), held: c.get("held") });
   const localOnly = (c: Context) => refuse(c, 409, "local_mode", "This server runs in local mode, without sign-in, so it has no keys: the agent needs none. Start it in team mode to use keys.");
-  // Anyone on the project: each sees their own keys, those with `keys` everyone's.
   const ON_PROJECT = { ...byKey, needs: "view", notByKey: true } as const;
 
   const keyOut = (key: KeyRecord, me: string): Key => ({
@@ -66,7 +60,6 @@ export function keyRoutes({ route, store, mode, byKey, actorOf, isOwner, now }: 
       project: { key: project.key, name: project.name },
       keys: keys.map((k) => keyOut(k, me.personId)),
       everyone,
-      // Only the roles a key may ever have: none that manages. `givable`: within the maker's own.
       roles: roles
         .filter(keyMayHave)
         .map((r) => ({ name: r.name, givable: whyNotKeyRole(me, r) === null, suggested: r.key === "agent" })),
@@ -103,7 +96,6 @@ export function keyRoutes({ route, store, mode, byKey, actorOf, isOwner, now }: 
     return c.json(answer, 201);
   });
 
-  // Turning a key off: one's own, or anyone's with `keys`. A key one may not see is not there.
   route.delete("/api/projects/:key/keys/:keyId", ON_PROJECT, async (c) => {
     if (mode === "local") return localOnly(c);
     const project = c.get("project");

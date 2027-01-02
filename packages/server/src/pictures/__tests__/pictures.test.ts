@@ -1,7 +1,3 @@
-// Picture storage (M3 step 14, D-137): what every storage does, on the one this round keeps pictures
-// in (a folder, or the tests' MinIO when PINPOINT_TEST_PICTURES=s3); the bucket setting read from
-// the environment; and the check at start, which says in plain words what is wrong before anyone's
-// picture is lost.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -96,7 +92,6 @@ describe("the bucket setting", () => {
         AWS_ENDPOINT_URL: "https://example.r2.cloudflarestorage.com",
       }),
     ).toEqual({ kind: "bucket", bucket: "team-pictures", prefix: "pinpoint//reviews/", endpoint: "https://example.r2.cloudflarestorage.com", region: "auto", keys: { accessKeyId: "id", secretAccessKey: "secret" } });
-    // The S3 address wins over the one for every Amazon service; a session's token is passed on.
     expect(bucketSetting({ PINPOINT_PICTURE_BUCKET: "s3://b", AWS_ENDPOINT_URL: "https://all", AWS_ENDPOINT_URL_S3: "https://s3-only", AWS_DEFAULT_REGION: "eu-west-1", AWS_ACCESS_KEY_ID: "id", AWS_SECRET_ACCESS_KEY: "secret", AWS_SESSION_TOKEN: "t" })).toMatchObject({
       endpoint: "https://s3-only",
       region: "eu-west-1",
@@ -104,7 +99,6 @@ describe("the bucket setting", () => {
     });
   });
 
-  // A storage reached by its own address takes the bucket's name in the path; Amazon S3 itself, in the host.
   it("puts the bucket's name in the path for a storage reached by its own address, and in the host for Amazon S3", async () => {
     const own = s3Client({ ...TEST_S3, endpoint: "https://storage.example.com" });
     const amazon = s3Client({ ...TEST_S3, endpoint: null });
@@ -113,8 +107,6 @@ describe("the bucket setting", () => {
     amazon.destroy();
   });
 
-  // Some storages that speak S3 refuse the checksums Amazon's library adds to every upload by default
-  // (D-142). The upload is stopped just before it would leave, and its headers read.
   it("asks no checksum of a storage reached by its own address, sending or reading, and keeps Amazon's default for Amazon S3", async () => {
     const headersOf = async (endpoint: string | null, command: PutObjectCommand | GetObjectCommand) => {
       const client = s3Client({ ...TEST_S3, endpoint });

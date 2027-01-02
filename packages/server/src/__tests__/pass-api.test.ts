@@ -1,8 +1,3 @@
-// Passing a comment on (design.md 13.1, D-108, D-155): it goes to someone who can see the project,
-// with a note. The status and the claim stay; the thread says who passed it to whom; `passed_to`
-// says who has it now. Refused when closed, past the project's limit, to oneself, to someone who
-// cannot see the project, by a role without `pass_on`, and by an agent whatever its key holds.
-// Against a real database, like every server test, in team mode.
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -116,9 +111,7 @@ describe("passing a comment on", () => {
     expect(after).toMatchObject({ status: "in_progress", claimed_by: { name: "Dele Developer" } });
     const line = after.thread.at(-1)!;
     expect(line).toMatchObject({ type: "passed", by: { name: "Dele Developer" }, to: { name: "Dana Developer" }, text: "Dana knows the cart code." });
-    // Every other kind of line says no one it went to.
     expect(after.thread.slice(0, -1).every((e) => e.to === null)).toBe(true);
-    // Passed on again, the newest one has it.
     const again = await passed(dana, c.number, rita.person.id);
     expect(again.passed_to).toEqual({ name: "Rita Reviewer" });
     expect(again.thread.filter((e) => e.type === "passed").map((e) => e.to?.name)).toEqual(["Dana Developer", "Rita Reviewer"]);
@@ -177,7 +170,6 @@ describe("passing a comment on", () => {
     expect(await refusal(await pass(dev, c.number, crypto.randomUUID()), 400)).toBe(`${c.number} was not passed on: that person cannot see SAMPLE.`);
     expect(await refusal(await send(dev, "POST", `/api/comments/${c.number}/pass`, { to: "dana", note: "x" }), 400)).toMatch(new RegExp(`^${c.number} was not passed on\\. .*choose who it goes to`));
     expect(await refusal(await send(dev, "POST", `/api/comments/${c.number}/pass`, { to: dana.person.id, note: "" }), 400)).toMatch(/a note for them/);
-    // Nothing was passed by any of these.
     expect(commentSchema.parse(await (await send(owner, "GET", `/api/comments/${c.number}`)).json()).passed_to).toBeNull();
   });
 
@@ -189,7 +181,6 @@ describe("passing a comment on", () => {
     expect(await db.store.giveRole({ projectKey: "sample", personId: viewer.person.id, roleName: "Viewer", by: owner.person.id })).toBe("given");
     expect(await refusal(await pass(viewer, c.number, dev.person.id), 403)).toBe("Your role on this project does not let you pass comments on to someone else. Ask one of its admins if you need to.");
     expect(await refusal(await send(viewer, "GET", "/api/projects/sample/pass-to"), 403)).toMatch(/pass comments on/);
-    // A key whose role holds `pass_on` still may not: an agent never passes a comment on.
     const passer = await send(owner, "POST", "/api/projects/sample/roles", { name: "Passer", permissions: ["view", "pass_on"] });
     expect(passer.status, await passer.clone().text()).toBe(201);
     const key = await send(owner, "POST", "/api/projects/sample/keys", { name: "Passer key", role: "Passer", ends_in_days: null });
@@ -271,8 +262,6 @@ describe("the project's limit", () => {
   });
 });
 
-// A reopened comment stays with whoever worked on it last (D-166): the list names them, it counts
-// as theirs, and anyone else who claims it takes it over from them, which the thread says.
 describe("a reopened comment", () => {
   const status = (who: Someone, number: string, body: unknown) => send(who, "POST", `/api/comments/${number}/status`, body);
   const listed = async (who: Someone, number: string, query = "") =>
@@ -323,9 +312,6 @@ describe("a reopened comment", () => {
   });
 });
 
-// Tagging as a comment is made (D-169): who it is for is passed on to as it is made, and each person
-// named with @ gets a "tagged" line; both count as theirs among the pins. Only people who can see the
-// project, never the sender, and only by a role that may pass comments on; an old widget sends neither.
 describe("tagging as a comment is made", () => {
   const make = (who: Someone, more: Record<string, unknown>) =>
     send(who, "POST", "/api/projects/sample/comments", { ...exampleNewComment({ client_id: crypto.randomUUID(), kind: "change" }), ...more });
@@ -374,7 +360,6 @@ describe("tagging as a comment is made", () => {
   });
 });
 
-
 describe("For you: what waits on a person (D-175)", () => {
   const ok = async (response: Response) => {
     expect(response.status, await response.clone().text()).toBeLessThan(300);
@@ -389,16 +374,13 @@ describe("For you: what waits on a person (D-175)", () => {
     const fola = await withRole("Fola Developer", "Developer");
     const passedOn = await passed(rita, (await newComment(rita)).number, fola.person.id);
     const tagging = commentSchema.parse(await (await ok(await send(rita, "POST", "/api/projects/sample/comments", { ...exampleNewComment({ client_id: crypto.randomUUID(), kind: "change" }), tagged: [fola.person.id] }))).json());
-    // Fola worked on it and fixed it; Rita reopened it: it is Fola's again.
     const reopened = await newComment(rita);
     await status(fola, reopened.number, { action: "claim" });
     await ok(await send(fola, "POST", `/api/comments/${reopened.number}/fix`, { note: "Done." }));
     await status(rita, reopened.number, { action: "reopen", text: "Still wrong." });
-    // Fola made it; Dele fixed it: for Fola to check.
     const toCheck = await newComment(fola);
     await status(dev, toCheck.number, { action: "claim" });
     await ok(await send(dev, "POST", `/api/comments/${toCheck.number}/fix`, { note: "Done." }));
-    // Not for Fola: passed on but closed, being worked on by Fola, made by Fola and still open, passed to someone else.
     const closed = await passed(rita, (await newComment(rita)).number, fola.person.id);
     await status(owner, closed.number, { action: "wont_do", text: "Not now." });
     const working = await newComment(rita);
@@ -409,14 +391,11 @@ describe("For you: what waits on a person (D-175)", () => {
     expect(await listFor(fola)).toEqual([passedOn.number, tagging.number, reopened.number, toCheck.number].sort());
     expect(await listFor(dana)).toContain(forDana.number);
     expect(await listFor(dana)).not.toContain(passedOn.number);
-    // The count is what picking For you gives, beside every other filter.
     expect((await countsFor(fola)).for_me).toBe(4);
     expect(await countsFor(fola, "?for_me=true")).toMatchObject({ total: 4, for_me: 4 });
     expect((await countsFor(fola, "?status=reopened")).for_me).toBe(1);
-    // The home's card for the project says the same.
     const cards = (await (await ok(await send(fola, "GET", "/api/projects"))).json()) as { items: { key: string; for_me: number }[] };
     expect(cards.items.find((p) => p.key === "sample")?.for_me).toBe(4);
-    // Once done, it no longer waits on them.
     await status(fola, toCheck.number, { action: "accept" });
     expect((await countsFor(fola)).for_me).toBe(3);
   });
@@ -429,29 +408,23 @@ describe("someone else's work in progress (D-177)", () => {
   it("is moved on only by whoever works on it, whoever it was passed on to, or an Owner or Admin", async () => {
     const question = commentSchema.parse(await (await send(rita, "POST", "/api/projects/sample/comments", exampleNewComment({ client_id: crypto.randomUUID(), kind: "question" }))).json());
     expect((await act(dev, question.number, { action: "claim" })).status).toBe(200);
-    // Dana can fix, answer, mark won't do and pass on, but not Dele's work.
     const others = (doing: string) => `Someone else is working on ${question.number}. Only they, someone it was passed on to, or an Owner or Admin can ${doing}.`;
     expect(await refusal(await fix(dana, question.number), 403)).toBe(others("mark it fixed"));
     expect(await refusal(await act(dana, question.number, { action: "answer", text: "Yes." }), 403)).toBe(others("answer it"));
     expect(await refusal(await act(dana, question.number, { action: "wont_do", text: "No." }), 403)).toBe(others("mark it won't do"));
     expect(await refusal(await pass(dana, question.number, rita.person.id), 403)).toBe(others("pass it on"));
     expect(await refusal(await pass(rita, question.number, dana.person.id), 403)).toBe(others("pass it on"));
-    // Replying is talking, never taking over: anyone may.
     expect((await send(dana, "POST", `/api/comments/${question.number}/replies`, { text: "I can help." })).status).toBe(201);
-    // Dele passes it on to Dana: now she may move it on.
     await passed(dev, question.number, dana.person.id);
-    // The list says so too, so the inbox's board offers her the moves.
     const listed = pageOf(commentSummarySchema).parse(await (await send(dana, "GET", "/api/projects/sample/comments?limit=100")).json()).items.find((c) => c.number === question.number);
     expect(listed?.passed_to).toEqual({ name: "Dana Developer" });
     expect((await fix(dana, question.number)).status).toBe(200);
-    // An Owner may move on anyone's work.
     const other = await newComment(rita);
     expect((await act(dev, other.number, { action: "claim" })).status).toBe(200);
     expect((await pass(owner, other.number, dana.person.id)).status).toBe(200);
     const third = await newComment(rita);
     expect((await act(dev, third.number, { action: "claim" })).status).toBe(200);
     expect((await act(owner, third.number, { action: "wont_do", text: "Not now." })).status).toBe(200);
-    // An open comment is anyone's.
     const open = await newComment(rita);
     expect((await act(dana, open.number, { action: "wont_do", text: "Not needed." })).status).toBe(200);
   });

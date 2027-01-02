@@ -1,5 +1,3 @@
-// Pictures in a folder on this machine (design.md 9.4, M1). Written whole then renamed into
-// place, so a half-written picture is never read.
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -18,7 +16,7 @@ export class DiskStorage implements PictureStorage {
     const temp = `${file}.${process.pid}.${crypto.randomBytes(4).toString("hex")}.tmp`;
     await fs.writeFile(temp, bytes, { flag: "wx" });
     try {
-      await fs.link(temp, file); // fails if the key is already there, which keeps the first
+      await fs.link(temp, file);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
     } finally {

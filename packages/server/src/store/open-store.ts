@@ -1,21 +1,3 @@
-// Opening the store the server runs on, from one setting (design.md 9.2, D-076, M3 step 13): the
-// address in PINPOINT_DATABASE_URL says which database it is, and so which store, driver and
-// set-up it takes:
-//
-//   postgres://user:password@host:5432/pinpoint     (postgresql:// too)
-//   mysql://user:password@host:3306/pinpoint        (TiDB too: it speaks MySQL's language)
-//   mssql://user:password@host:1433/pinpoint        (sqlserver:// too)
-//   mongodb://host:27017/pinpoint?replicaSet=rs0    (mongodb+srv:// too, as Atlas gives)
-//   sqlite:./pinpoint.db                            (a file, from the folder the server starts in)
-//
-// Opening reaches the database, names it, refuses one too old before setting anything up, brings
-// Pinpoint's tables or collections up to date and records which version of Pinpoint's data they
-// hold (the migrations on SQL, a data version on MongoDB), then runs the start check (D-130). Data a
-// later version of Pinpoint left is refused, not changed. A refusal is plain words for the person
-// starting the server; the address itself is never repeated, as it holds the password.
-//
-// Give Pinpoint an empty database of its own (D-135): its tables have plain names (project, person,
-// comment, ...), which could meet another app's tables of the same names in a shared database.
 import fs from "node:fs";
 import path from "node:path";
 import { sql } from "kysely";
@@ -33,7 +15,6 @@ import type { DatabaseCheck, Store } from "./store";
 
 export type StoreKind = SqlKind | "mongodb";
 
-// Which database an address names: the kind, what its driver is given, and where it is, for words.
 export type Named = { kind: StoreKind; target: string; where: string };
 
 export type Opened = { ok: true; kind: StoreKind; store: Store; check: DatabaseCheck } | { ok: false; words: string };
@@ -54,7 +35,6 @@ export const ADDRESS_FORMS =
 export function nameAddress(address: string): Named | { refused: string } {
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(address.trim())?.[1]?.toLowerCase();
   if (scheme === "sqlite") {
-    // sqlite:./pinpoint.db, sqlite:C:/data/pinpoint.db, and sqlite:///srv/pinpoint.db (three slashes, a full path).
     const file = address.trim().slice("sqlite:".length).replace(/^\/\/(?=\/|\.|[a-z]:)/i, "");
     if (!file) return { refused: `Pinpoint cannot open SQLite: the address names no file. ${ADDRESS_FORMS}` };
     const full = path.resolve(file);
@@ -65,27 +45,21 @@ export function nameAddress(address: string): Named | { refused: string } {
     const said = scheme ? `an address that starts with "${scheme}:"` : "an address with no kind at its start";
     return { refused: `Pinpoint cannot tell which database PINPOINT_DATABASE_URL names: it holds ${said}. ${ADDRESS_FORMS}` };
   }
-  // Only the host and port: what comes before them holds the password.
   const where = /^[^:]+:\/\/(?:[^@/]*@)?([^/?#]*)/.exec(address.trim())?.[1] || "an unnamed host";
   return { kind, target: address.trim(), where };
 }
 
 const ACCENT: Record<SqlKind, Accent> = { postgres: postgresAccent, sqlite: sqliteAccent, mysql: mysqlAccent, mssql: mssqlAccent };
 
-// `hint` says what to do when the database cannot be reached (the local one: "npm run db:up").
 export async function openStore(address: string, hint = "Check PINPOINT_DATABASE_URL, and that the database is running."): Promise<Opened> {
   const named = nameAddress(address);
   if ("refused" in named) return { ok: false, words: named.refused };
   return named.kind === "mongodb" ? openMongo(named, hint) : openSql(named as Named & { kind: SqlKind }, hint);
 }
 
-// SQL Server answers "Login failed" for a database that does not exist as for a wrong password,
-// so both are said (D-135).
 export function unreachable(kind: StoreKind, where: string, error: unknown, hint: string): string {
   const said = (error as Error).message;
   const login = kind === "mssql" && /Login failed for user/i.test(said) ? " The database named in the address may not exist yet, or the user name or password is wrong." : "";
-  // MySQL 8 signs a user in the first time over TLS or with its public key, which the driver
-  // fetches only when the address allows it (found by the compose file's first start, D-141).
   const key =
     kind === "mysql" && /caching_sha2_password/i.test(said)
       ? ' MySQL 8 signs a user in over an encrypted connection: add ssl={"rejectUnauthorized":true} to the address (hosted MySQL services need it anyway), or, on a private network only, allowPublicKeyRetrieval=true.'
@@ -93,9 +67,6 @@ export function unreachable(kind: StoreKind, where: string, error: unknown, hint
   return `Pinpoint: cannot reach the database at ${where} (${said}).${login}${key} ${hint}`;
 }
 
-// SQLite's driver (better-sqlite3) needs a part compiled for this computer, fetched while it is
-// installed. npm 12 skips that step for packages not allowed to run one, and a driver built for
-// another Node.js version will not load either: each is said with the commands that mend it (D-206).
 export function sqliteRefusal(where: string, said: string): string {
   const first = `Pinpoint: cannot open the SQLite file ${where} (${said}).`;
   if (/NODE_MODULE_VERSION/.test(said))
@@ -120,7 +91,6 @@ function connectSql(kind: SqlKind, target: string): { db: Db; close: () => Promi
 }
 
 async function openSql({ kind, target, where }: Named & { kind: SqlKind }, hint: string): Promise<Opened> {
-  // Postgres's pool would wait for a database that does not answer; this asks once, for 5 s.
   if (kind === "postgres") {
     try {
       await checkReachable(target, hint);
@@ -140,7 +110,6 @@ async function openSql({ kind, target, where }: Named & { kind: SqlKind }, hint:
       return await refuse(kind === "sqlite" ? sqliteRefusal(where, (error as Error).message) : unreachable(kind, where, error, hint));
     }
     const accent = ACCENT[kind];
-    // A version too old for the migrations is refused before they run, in plain words.
     const identity = await identifyDatabase(db, accent);
     if (identity.tooOld) return await refuse(refusal({ ...identity, missing: [identity.tooOld] })!);
     try {

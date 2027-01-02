@@ -1,7 +1,3 @@
-// The server's tests are the suite every store must pass (M3 step 10, D-124), so none of them may
-// reach past the store to a database itself: what they need beyond the routes and the `Store` goes
-// through `arrange` (store-under-test.ts), which each store writes in its own terms. This test reads
-// every test file that runs against a store and names any that does.
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -13,7 +9,6 @@ const SUITE = [
   path.join(PACKAGES, "cli/src/__tests__/cli.test.ts"),
   path.join(PACKAGES, "mcp/src/__tests__/mcp.test.ts"),
 ];
-// Ways to reach a database other than through the store.
 const REACHING = [
   { said: "imports drizzle-orm", pattern: /from "drizzle-orm/ },
   { said: "imports Kysely", pattern: /from "kysely"/ },
@@ -23,7 +18,6 @@ const REACHING = [
   { said: "uses a database connection", pattern: /\.connection\b|\bdb\.url\b/ },
 ];
 
-// The files that break a rule, and which.
 function reachingPast(files: { name: string; text: string }[]): string[] {
   return files.flatMap(({ name, text }) => REACHING.filter((r) => r.pattern.test(text)).map((r) => `${name} ${r.said}`));
 }

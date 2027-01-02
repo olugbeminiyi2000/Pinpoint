@@ -1,7 +1,3 @@
-// Signing in (design.md 11, M3 step 1): team mode's first Owner, sign-in and sign-out, slowing
-// wrong tries, the session cookie, requests from other sites, the saved pages behind sign-in, the
-// one-time password link and the server machine's commands. Against a real database, like every
-// server test. Local mode's answers are checked here too, so it stays as it was.
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -39,7 +35,6 @@ beforeAll(async () => {
   await fs.writeFile(path.join(inboxDir, "assets", "app-1a2b.js"), "console.log(1)");
   await fs.writeFile(path.join(inboxDir, "theme.js"), "/* theme */");
   await fs.writeFile(path.join(inboxDir, "icon.svg"), "<svg/>");
-  // A file the server must never hand out, though it is in the folder.
   await fs.writeFile(path.join(inboxDir, "assets", ".hidden.js"), "secret");
 });
 
@@ -77,7 +72,6 @@ function send(app: PinpointApp, method: string, pathname: string, body?: unknown
   return app.request(pathname, { method, headers, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
 }
 
-// The session cookie a response set, with its settings.
 function sessionCookie(response: Response): { token: string; settings: string } {
   const line = response.headers.getSetCookie().find((c) => c.startsWith(`${SESSION_COOKIE}=`));
   expect(line, "a session cookie is set").toBeDefined();
@@ -96,7 +90,6 @@ async function state(app: PinpointApp, cookie?: string) {
   return authStateSchema.parse(await (await send(app, "GET", "/api/auth/state", undefined, { cookie })).json());
 }
 
-// The first Owner, made once for the tests that need someone signed in.
 let ownerApp: PinpointApp;
 let ownerCookie: string;
 const OWNER = { name: "Ada Lovelace", email: "ada@example.com" };
@@ -135,7 +128,6 @@ describe("a team server before anyone is set up", () => {
     const saved = await send(app, "GET", "/saved/sample/SAMPLE-1");
     expect(saved.status).toBe(302);
     expect(saved.headers.get("Location")).toBe("/inbox/sign-in?next=%2Fsaved%2Fsample%2FSAMPLE-1");
-    // What must work for anyone: the health check and the inbox's own files.
     expect((await send(app, "GET", "/health")).status).toBe(200);
     expect((await send(app, "GET", "/inbox/setup")).status).toBe(200);
   });
@@ -161,7 +153,6 @@ describe("a team server before anyone is set up", () => {
 describe("setting up the first Owner (design.md 11.6)", () => {
   it("makes them an Owner, signs them in with a safe cookie, and keeps only hashes", async () => {
     const app = teamApp(CODE);
-    // Typed by hand: small letters and no dashes still match.
     const response = await send(app, "POST", "/api/auth/setup", { code: "abcd efgh jkmn", ...OWNER, email: "  ADA@Example.com ", password: PASSWORD });
     expect(response.status, await response.clone().text()).toBe(201);
     const person = signedInPersonSchema.parse(await response.json());
@@ -170,7 +161,7 @@ describe("setting up the first Owner (design.md 11.6)", () => {
     expect(cookie.settings).toContain("HttpOnly");
     expect(cookie.settings).toContain("SameSite=Lax");
     expect(cookie.settings).toContain("Path=/");
-    expect(cookie.settings).not.toContain("Secure"); // http://localhost: a Secure cookie would never be sent
+    expect(cookie.settings).not.toContain("Secure");
     ownerApp = app;
     ownerCookie = cookie.token;
 
@@ -189,8 +180,6 @@ describe("setting up the first Owner (design.md 11.6)", () => {
   });
 });
 
-// Each of these two needs a store with no Owner yet: one of their own, made in the setup hook, which
-// has the setup's longer limit (vitest.config.ts), not inside the test.
 describe("two setups at the same moment", () => {
   let other: StoreUnderTest;
   beforeAll(async () => {
@@ -216,7 +205,6 @@ describe("the store's first Owner, many at the same moment", () => {
   let other: StoreUnderTest;
   beforeAll(async () => {
     other = await freshStore();
-    // Eight connections opened first, so no call waits for one while another finishes.
     await other.arrange.warmUp(8);
   });
   afterAll(async () => {
@@ -224,7 +212,6 @@ describe("the store's first Owner, many at the same moment", () => {
   });
 
   it("is made exactly once, however close together the calls come", async () => {
-    // Called straight on the store, all at once: nothing in between spreads them out.
     const results = await Promise.all(
       Array.from({ length: 8 }, (_, i) => other.store.createFirstOwner({ email: `owner${i}@example.com`, name: `Owner ${i}`, passwordHash: "hash" })),
     );
@@ -240,7 +227,6 @@ describe("signed in", () => {
     expect(made.status, await made.clone().text()).toBe(201);
     const comment = commentSchema.parse(await made.json());
     expect(comment.author.name).toBe(OWNER.name);
-    // The local agent's header means nothing in team mode: the reply is the signed-in person's.
     const reply = await send(ownerApp, "POST", `/api/comments/${comment.number}/replies`, { text: "Looking at it." }, { cookie: ownerCookie, origin: SERVER, headers: { [ACTING_AS_HEADER]: "agent" } });
     const thread = commentSchema.parse(await reply.json()).thread;
     expect(thread.at(-1)).toMatchObject({ type: "reply", by: { name: OWNER.name } });
@@ -253,10 +239,8 @@ describe("signed in", () => {
     await ensureOwner();
     const body = exampleNewComment({ client_id: crypto.randomUUID() });
     await refused(await send(ownerApp, "POST", "/api/projects/sample/comments", body, { cookie: ownerCookie, origin: "https://evil.example" }), 403, "wrong_site");
-    // Reached as 127.0.0.1 rather than localhost: the browser says so in both Origin and Host.
     const sameHost = await send(ownerApp, "POST", "/api/projects/sample/comments", body, { cookie: ownerCookie, origin: "http://127.0.0.1:3475", headers: { Host: "127.0.0.1:3475" } });
     expect(sameHost.status, await sameHost.clone().text()).toBe(201);
-    // Signing someone in from another site's page is refused too.
     await refused(await send(ownerApp, "POST", "/api/auth/sign-in", { email: OWNER.email, password: PASSWORD }, { origin: "https://evil.example" }), 403, "wrong_site");
   });
 
@@ -356,7 +340,6 @@ describe("getting back in (design.md 11.6)", () => {
     await refused(await send(ownerApp, "GET", "/api/projects", undefined, { cookie: elsewhere }), 401, "signed_out");
     await refused(await send(ownerApp, "POST", "/api/auth/sign-in", { email, password: PASSWORD }, { address: "192.0.2.61" }), 401, "wrong_password");
     expect((await send(ownerApp, "POST", "/api/auth/sign-in", { email, password: "a brand new password" }, { address: "192.0.2.61" })).status).toBe(200);
-    // Once only.
     await refused(await send(ownerApp, "POST", `/api/auth/reset/${token}`, { password: "another new password" }), 404, "link_used");
     await refused(await send(ownerApp, "GET", `/api/auth/reset/${token}`), 404, "link_used");
   });
@@ -368,7 +351,6 @@ describe("getting back in (design.md 11.6)", () => {
       ["first new password", "second new password"].map((password) => send(ownerApp, "POST", `/api/auth/reset/${token}`, { password })),
     );
     expect(answers.map((a) => a.status).sort()).toEqual([200, 404]);
-    // Put the password back for the tests after.
     const again = await resetPassword(db.store, SERVER, OWNER.email);
     const back = /\/inbox\/reset\/([A-Za-z0-9_-]{43})/.exec(again.message)![1]!;
     expect((await send(ownerApp, "POST", `/api/auth/reset/${back}`, { password: PASSWORD })).status).toBe(200);
@@ -432,7 +414,6 @@ describe("the inbox's files (D-093)", () => {
     expect(icon.status).toBe(200);
     expect(icon.headers.get("Content-Type")).toBe("image/svg+xml");
     expect(await icon.text()).toBe("<svg/>");
-    // Only the named files: any other name is a screen, and gets the page.
     const other = await send(app, "GET", "/inbox/other.js");
     expect(other.headers.get("Content-Type")).toContain("text/html");
   });

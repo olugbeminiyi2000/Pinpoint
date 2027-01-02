@@ -1,7 +1,3 @@
-// A person's appearance (D-180): light or dark and their main colour, kept with them on the server
-// so the inbox and the widget follow one choice. Each person sees and changes only their own: the
-// inbox through /api/me/appearance, the widget through the project it is signed in for. Keys, being
-// agents', have none. Against a real database, in team mode and in local mode.
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -87,7 +83,6 @@ describe("a person's appearance (D-180)", () => {
     const ada = await someone("Ada Default");
     expect((await stateOf(team, ada)).appearance).toEqual({ theme: "computer", accent: null, tint: false });
     expect((await accessOf(ada)).appearance).toEqual({ theme: "computer", accent: null, tint: false });
-    // Signed out: nobody's.
     expect((await stateOf(team, null)).appearance).toBeUndefined();
   });
 
@@ -98,7 +93,6 @@ describe("a person's appearance (D-180)", () => {
     expect((await stateOf(team, bea)).appearance).toEqual({ theme: "dark", accent: "#e4572e", tint: false });
     expect((await accessOf(bea)).appearance).toEqual({ theme: "dark", accent: "#e4572e", tint: false });
     expect((await stateOf(team, cal)).appearance).toEqual({ theme: "computer", accent: null, tint: false });
-    // Reset to default.
     await save(bea, { theme: "computer", accent: null });
     expect((await stateOf(team, bea)).appearance).toEqual({ theme: "computer", accent: null, tint: false });
   });
@@ -123,7 +117,6 @@ describe("a person's appearance (D-180)", () => {
     const changed = await send(team, null, "PUT", "/api/projects/sample/appearance", { theme: "dark", accent: "#0f766e" }, token);
     expect(changed.status, await changed.clone().text()).toBe(200);
     expect((await stateOf(team, eve)).appearance).toEqual({ theme: "dark", accent: "#0f766e", tint: false });
-    // The widget's sign-in works on its project only, and not on the inbox's own route.
     expect(await refusal(await send(team, null, "PUT", "/api/me/appearance", { theme: "light", accent: null }, token), 403)).toMatch(/widget cannot/);
   });
 
@@ -134,12 +127,10 @@ describe("a person's appearance (D-180)", () => {
     expect(access.appearance).toEqual({ theme: "light", accent: "#15803d", tint: true });
     expect(access.colours).toEqual(appearanceVariables("#15803d", true));
     expect(access.colours?.page).toMatch(/^light-dark\(#[0-9a-f]{6}, #[0-9a-f]{6}\)$/);
-    // The widget sends light or dark and the colour only: the tint stays.
     const made = await send(team, gus, "POST", "/api/widget-token", { project: "sample", origin: APP });
     const { token } = widgetTokenSchema.parse(await made.json());
     expect((await send(team, null, "PUT", "/api/projects/sample/appearance", { theme: "dark", accent: "#15803d" }, token)).status).toBe(200);
     expect((await stateOf(team, gus)).appearance).toEqual({ theme: "dark", accent: "#15803d", tint: true });
-    // Switched off: the main colour's variables only.
     await save(gus, { theme: "dark", accent: "#15803d", tint: false });
     expect((await accessOf(gus)).colours).toEqual(appearanceVariables("#15803d", false));
   });

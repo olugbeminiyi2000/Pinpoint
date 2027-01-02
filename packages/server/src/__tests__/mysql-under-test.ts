@@ -1,11 +1,3 @@
-// The MySQL store under test (D-128): a fresh database per test file on Pinpoint's own MySQL
-// (docker/, port 3307, started with `npm run db:mysql:up`), and the situations no route makes,
-// written in MySQL's SQL. The only test code besides postgres-under-test.ts, test-database.ts and
-// sqlite-under-test.ts that speaks to a database.
-//
-// The same store on TiDB (D-129), the look-alike that speaks MySQL's language with an engine of its
-// own: its round runs on TiDB v8.5.3, the version TiDB Cloud Starter runs (port 4001, `npm run
-// db:tidb:up`). Only how waiting changes are counted differs: TiDB keeps its own list of them.
 import crypto from "node:crypto";
 import type { CommentStatus } from "@pinpointjs/shared";
 import { sql } from "kysely";
@@ -79,7 +71,6 @@ export async function mysqlUnderTest(kind: "mysql" | "tidb" = "mysql"): Promise<
       await sql`update access_key set role_id = null where id = ${keyId}`.execute(db);
     },
     async deleteRoles(projectKey, roleKey) {
-      // MySQL will not read the table it deletes from inside the same statement, so the id first.
       const { rows } = await sql<{ id: string }>`select id from project where \`key\` = ${projectKey}`.execute(db);
       if (roleKey === undefined) await sql`delete from role where project_id = ${rows[0]!.id}`.execute(db);
       else await sql`delete from role where \`key\` = ${roleKey} and project_id = ${rows[0]!.id}`.execute(db);
@@ -94,8 +85,6 @@ export async function mysqlUnderTest(kind: "mysql" | "tidb" = "mysql"): Promise<
       await sql`update comment set status = ${status} where number = ${number} and project_id = ${projectId(projectKey)}`.execute(db);
     },
     async holdComment(projectKey, number) {
-      // Another connection takes the comment's row lock and keeps it until released. The tables go
-      // by their own names: TiDB reads a short name after "for update of" as a table's.
       let letGo!: () => void;
       const until = new Promise<void>((done) => (letGo = done));
       let holding!: () => void;
@@ -111,7 +100,6 @@ export async function mysqlUnderTest(kind: "mysql" | "tidb" = "mysql"): Promise<
       return {
         async waiting(count) {
           for (let waited = 0; ; waited += 50) {
-            // The transactions of this database waiting for a row lock someone else holds.
             const { rows } = await sql<{ n: number }>`${kind === "mysql" ? lockWaitsOnMysql(name) : lockWaitsOnTidb(name)}`.execute(admin.db);
             if (Number(rows[0]!.n) >= count) return;
             if (waited > 10_000) throw new Error(`${count} changes never all waited on the comment`);
@@ -135,15 +123,12 @@ export async function mysqlUnderTest(kind: "mysql" | "tidb" = "mysql"): Promise<
     arrange,
     drop: async () => {
       await store.close();
-      // Dropping is quick on MySQL, so each test file drops its own.
       await sql`drop database if exists ${sql.id(name)}`.execute(admin.db);
       await admin.close();
     },
   };
 }
 
-// How many transactions in the database wait for a row lock someone else holds, as each counts it.
-// TiDB's transaction ids pass 2^53, so they are counted inside the database, never read.
 const lockWaitsOnMysql = (database: string) => sql`
   select count(distinct w.REQUESTING_ENGINE_TRANSACTION_ID) as n
   from performance_schema.data_lock_waits w

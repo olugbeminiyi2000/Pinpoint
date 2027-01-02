@@ -1,9 +1,5 @@
-// A place in the code as a person reads it: "src/app/layout.tsx, line 24, column 12" (D-058).
 const placeWords = (at: Location) => html`<code>${at.file}</code>, line ${at.line}, column ${at.col}`;
 
-// One saved comment in full (D-057): everything the server stored, laid out to be checked by eye.
-// The picked box is drawn over the whole-screen picture, where it was on the screen when the
-// comment was made, so it can be seen that the right thing was picked.
 import { SCREEN_LEFT_OUT, type Comment, type Location, type Picture } from "@pinpointjs/shared";
 import { html, type Safe } from "./html";
 import { savedPage } from "./saved-shell";
@@ -18,12 +14,8 @@ const SOURCES: Record<Comment["code_location"]["source"], string> = {
 
 const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
 
-// The picked element, and the area when one was dragged, over the whole-screen picture. The saved
-// box is measured from the page's top-left corner; the picture shows the screen, which was
-// scrolled by `scroll`.
 function boxesOnScreen(c: Comment): Safe {
   const { rect, scroll, area } = c.anchor;
-  // The screen picture is the part the screen showed (D-063): zoomed on a phone or tablet.
   const seen = c.page.viewport.visible ?? { x: 0, y: 0, width: c.page.viewport.width, height: c.page.viewport.height };
   const { width, height } = seen;
   const box = (x: number, y: number, w: number, h: number, kind: string) =>
@@ -107,11 +99,6 @@ ${context.map(([k, v]) => html`<dt>${k}</dt><dd>${String(v)}</dd>`)}
   }</div>`;
 }
 
-// Which version of the code the line numbers belong to (design.md 15).
-// - Readable ids (local development): the files as they were when the comment was made. The
-//   commit is the one the dev server started from, read once at its start: files may have been
-//   changed, or a commit made, since, so it only says where the work began.
-// - A stamped build: the commit it was built from, with a flag when the build had changes not in it.
 function revision(c: Comment): Safe {
   const commit = c.commit ? c.commit.slice(0, 7) : null;
   if (c.code_location.source === "readable") {
@@ -123,7 +110,6 @@ function revision(c: Comment): Safe {
 export function savedCommentPage(c: Comment, projectName: string, pictureUrl: (id: string) => string): string {
   const screen = c.pictures.find((p) => p.kind === "screen");
   const closeUp = c.pictures.find((p) => p.kind === "close_up");
-  // The title, when the reviewer gave one (D-061); the number stays the comment's name.
   const body = html`<h1>${c.number}</h1>
 ${c.title ? html`<h2 class="comment-title">${c.title}</h2>` : null}
 <div class="tags"><span class="tag ${c.kind}">${KIND_NAMES[c.kind]}</span>${statusTag(c.status)}<span class="tag">${c.environment}</span>${revision(c)}</div>

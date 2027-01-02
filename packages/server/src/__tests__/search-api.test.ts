@@ -1,6 +1,3 @@
-// Search (design.md 13.2, M4 step 2, D-151): Pinpoint's own word index, on every store. Words are
-// found as themselves, by their stem, with a typo or two, and while the last one is still being
-// typed; results are ranked by where a word was found, then newest; typed filters join in.
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -19,7 +16,6 @@ let grace: PersonRecord;
 const made: Record<string, Comment> = {};
 
 const PROJECT = "search";
-// As a comment from a build whose manifest has not arrived yet: placed later.
 const UNPLACED: CodeLocation = { source: "none", drawn_at: null, used_at: [], leading: null, fiber_found: false };
 const pause = () => new Promise((resolve) => setTimeout(resolve, 15));
 
@@ -47,7 +43,6 @@ beforeAll(async () => {
   made.typo = await make("A turnovr typed wrong");
   await pause();
   made.again = await make("The turnover again");
-  // In another project: never found from this one.
   await make("turnover elsewhere", {}, reviewer, "other");
 });
 
@@ -78,9 +73,7 @@ const ALL = ["The turnover again", "A turnovr typed wrong", "Running totals do n
 
 describe("words found", () => {
   it("ranks the title above the text above a reply, and a word itself above a word close to it", async () => {
-    // turnover: title 4x2, text 3x2 (newest first), turnovr as a close word 3, the reply 1x2.
     expect(await found("turnover ")).toEqual(["The figure is wrong", "The turnover again", "Shipping costs look high beside the turnover", "A turnovr typed wrong", "Colour of the button"]);
-    // turnovr: itself in a text 3x2 is above turnover in a title, which is close to it: 4.
     expect(await found("turnovr ")).toEqual(["A turnovr typed wrong", "The figure is wrong", "The turnover again", "Shipping costs look high beside the turnover", "Colour of the button"]);
   });
 
@@ -99,9 +92,9 @@ describe("words found", () => {
 
   it("finds a typo of a longer word, never of a short one", async () => {
     expect(await found("shiping ")).toEqual(["Shipping costs look high beside the turnover"]);
-    expect(await found("refnuds ")).toEqual(["Refunds are missing"]); // two letters swapped
-    expect(await found("bottom ")).toEqual([]); // two letters off a six-letter word
-    expect(await found("cot ")).toEqual([]); // cost: words of three letters are matched as they are
+    expect(await found("refnuds ")).toEqual(["Refunds are missing"]);
+    expect(await found("bottom ")).toEqual([]);
+    expect(await found("cot ")).toEqual([]);
   });
 
   it("needs every word, and leaves out words that say nothing", async () => {
@@ -121,7 +114,7 @@ describe("words found", () => {
     const place = { id: "src/components/RefundTable.tsx:4:2", file: "src/components/RefundTable.tsx", line: 4, col: 2, tag: "table", component: "RefundTable", shared: false };
     await db.store.placeComment(ref!.id, { source: "manifest", drawn_at: place, used_at: [], leading: place, fiber_found: true });
     expect(await found("refundtable ")).toEqual(["Refunds are missing"]);
-    expect(await found("tsx ")).toEqual([]); // a file's ending says nothing
+    expect(await found("tsx ")).toEqual([]);
   });
 });
 
@@ -172,8 +165,6 @@ describe("pages and counts of a search", () => {
   });
 
   it("adds up every word's score: two good places beat one best place", async () => {
-    // In a project of its own, so the other lists stay as they are. Turnover in a title (8) with
-    // cost in a reply (2) is 10; both in the text is 6 + 6 = 12, and comes first.
     await db.store.saveProject({ key: "sums", name: "Sums", allowedOrigins: [], sharedFolders: [] });
     const best = await make("Odd one", { title: "Turnover" }, reviewer, "sums");
     await ok(await post(`/api/comments/${best.number}/replies`, { text: "cost" }));
@@ -187,7 +178,6 @@ describe("pages and counts of a search", () => {
     expect(counts.total).toBe(5);
     expect(counts.kind).toEqual([{ value: "change", count: 5 }]);
     expect((await counted("by:nobody")).total).toBe(0);
-    // A typed kind and a given kind that cannot both hold: nothing to count, not even other kinds.
     expect(await counted("kind:bug", "&kind=note")).toEqual({ total: 0, status: [], kind: [], environment: [], group: [], author: [], claimed: [], for_me: 0 });
   });
 
@@ -207,7 +197,7 @@ describe("pages and counts of a search", () => {
     await db.store.fillSearchWords();
     expect(await found("turnover ")).toEqual(before);
     expect(await found("subtotal ")).toEqual(["Running totals do not add up"]);
-    await db.store.fillSearchWords(); // nothing left to do
+    await db.store.fillSearchWords();
     expect(await found("turnover ")).toEqual(before);
   });
 });

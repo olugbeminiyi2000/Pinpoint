@@ -1,8 +1,3 @@
-// Deploys and "live" (design.md 12.3, D-118, M3 step 8): CI says which commit is now on an
-// environment and which went out with it; fixed comments made there whose fix went out become
-// live, and `Fixes` in a message that went out links the fix. Only this project's own numbers count,
-// and only ones that are real comments. Local mode, like the M2 tests; who may report a deploy on a
-// team server is in keys-api.test.ts.
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -33,7 +28,6 @@ afterAll(async () => {
 
 const commitId = () => crypto.randomBytes(20).toString("hex");
 
-// Acting as this machine's owner (local mode), or as the agent, which may not report deploys.
 const call = (method: string, pathname: string, body?: unknown, asAgent = false) =>
   app.request(pathname, {
     method,
@@ -90,7 +84,6 @@ describe("a deploy (12.3)", () => {
     expect(live.status).toBe("live");
     expect(live.thread.at(-1)).toMatchObject({ type: "fix_live", by: null, from_status: "fixed", to_status: "live", commit: deployed });
     expect(formatBrief(live)).toMatch(/the fix went live on demo in the deploy of `[0-9a-f]{7}`\./);
-    // Made on this computer: a deploy to demo is not where it was made.
     expect((await read(onLocal.number)).status).toBe("fixed");
 
     const after = await state();
@@ -109,7 +102,6 @@ describe("a deploy (12.3)", () => {
     expect(fixed.fix_commit).toBeNull();
     expect(fixed.thread.at(-1)).toMatchObject({ type: "fix_linked", commit: null, text: "Changed the words in the settings." });
     expect(formatBrief(fixed)).toContain("marked it fixed, with no commit linked:");
-    // Fixed in a commit, reopened, then marked fixed again with none: the old commit no longer counts.
     const again = await commentOn("demo");
     await fix(again.number, oldFix);
     await ok(await call("POST", `/api/comments/${again.number}/status`, { action: "reopen", text: "Still wrong." }));
@@ -125,7 +117,6 @@ describe("a deploy (12.3)", () => {
     const oldFix = commitId();
     const waiting = await commentOn("production");
     await fix(waiting.number, oldFix);
-    // A deploy whose range did not hold it (it was linked after its commit went out elsewhere).
     expect((await deploy({ commit: commitId(), previous: null, commits: [], contains: [] }, "production")).live).not.toContain(waiting.number);
     const answer = await deploy({ commit: commitId(), previous: null, commits: [], contains: [oldFix] }, "production");
     expect(answer.live).toEqual([waiting.number]);
@@ -136,7 +127,6 @@ describe("a deploy (12.3)", () => {
     await deploy({ commit: commitId(), previous: null, commits: went([shipped, "Tidy the chart"]), contains: [] });
     const late = await commentOn("demo");
     expect((await fix(late.number, shipped)).status).toBe("live");
-    // The same through a commit message from the git hook.
     const another = await commentOn("demo");
     await claim(another.number);
     const { links } = commitLinksSchema.parse(await ok(await call("POST", "/api/projects/sample/commits", { commits: went([shipped, `Fixes ${another.number}`]) })));
@@ -144,9 +134,6 @@ describe("a deploy (12.3)", () => {
     expect((await read(another.number)).status).toBe("live");
   });
 
-  // The most a deploy names (1000 commits and 1000 it contains) is more than some databases take in
-  // one query (SQL Server takes 2100 values, D-131), and a second deploy repeating most of them adds
-  // only the new ones.
   it("keeps every commit of the largest deploy, and only the new ones of a second that repeats them", async () => {
     const [top, later, fresh] = [commitId(), commitId(), commitId()];
     const commits = Array.from({ length: 1000 }, () => commitId());
@@ -159,7 +146,6 @@ describe("a deploy (12.3)", () => {
     await deploy({ commit: later, previous: top, commits: went(...commits.map((c): [string, string] => [c, "Change"])), contains: [...contains.slice(0, 999), fresh] }, "production");
     const made = await commentOn("production");
     expect((await fix(made.number, fresh)).status).toBe("live");
-    // A commit keeps the first deploy that held it.
     const first = await commentOn("production");
     expect((await fix(first.number, commits[0]!)).thread.at(-1)).toMatchObject({ type: "fix_live", commit: top });
   });
@@ -169,7 +155,7 @@ describe("Fixes in a commit that went out (D-118)", () => {
   it("links the fix whoever made the commit, keeps who was working on it, and goes live", async () => {
     const open = await commentOn("demo");
     const held = await commentOn("demo");
-    await claim(held.number, true); // the agent is working on it
+    await claim(held.number, true);
     const mentioned = await commentOn("demo");
     const shipped = commitId();
     const answer = await deploy({ commit: shipped, previous: null, commits: went([shipped, `Fixes ${open.number} and ${held.number}\n\nSee ${mentioned.number}`]), contains: [] });
@@ -207,7 +193,6 @@ describe("only this project's real comments (D-118)", () => {
     const answer = await deploy({ commit: shipped, previous: null, commits: went([shipped, message]), contains: [] });
     expect(answer.links).toEqual([{ commit: shipped, number: "SAMPLE-999999", outcome: "not_found", words: "There is no SAMPLE-999999 on this project, so nothing changed." }]);
     expect((await read(elsewhere.number)).status).toBe("open");
-    // The git hook's route reads them the same way.
     const { links } = commitLinksSchema.parse(await ok(await call("POST", "/api/projects/sample/commits", { commits: went([shipped, message]) })));
     expect(links.map((l) => l.number)).toEqual(["SAMPLE-999999"]);
   });

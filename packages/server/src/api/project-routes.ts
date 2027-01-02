@@ -1,8 +1,3 @@
-// Projects and people (design.md 11.3, 11.6; M3 step 3, D-100, D-103): an Owner adds a project or
-// deletes one; a project's people page lists who is on it and the invites waiting; invites are made
-// and cancelled; a role is changed and someone removed; the project's own roles are made, changed
-// and deleted; its settings are changed. Each within the limits (access/limits.ts). An invite is
-// opened and accepted, by someone signed in or someone new.
 import {
   INVITE_DAYS,
   PERMISSIONS,
@@ -44,7 +39,6 @@ export type ProjectDeps = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Why a role in use cannot be deleted: who has it, and what to do first (11.6).
 export function inUse(role: string, people: number, keys: number): string {
   const who = [people === 0 ? null : people === 1 ? "1 person" : `${people} people`, keys === 0 ? null : keys === 1 ? "1 working key" : `${keys} working keys`].filter(Boolean).join(" and ");
   const first = [people === 0 ? null : "give them another role", keys === 0 ? null : keys === 1 ? "turn the key off" : "turn the keys off"].filter(Boolean).join(" and ");
@@ -63,12 +57,10 @@ const small = bodyLimit({ maxSize: 16 * 1024, onError: (c) => refuse(c, 413, "to
 
 export function projectRoutes({ route, store, mode, publicUrl, byKey, actorOf, isOwner, startSession, signedIn }: ProjectDeps): void {
   const changer = (c: Context<Env>): Changer => ({ personId: actorOf(c).id, owner: isOwner(c), held: c.get("held") });
-  // The roles people may be given: the project's roles, less those made for keys.
   const peopleRoles = async (projectKey: string): Promise<RoleRecord[]> => (await store.projectRoles(projectKey)).filter((r) => !r.key || !KEY_ROLES.has(r.key));
   const noSuchRole = (c: Context, name: string) => refuse(c, 400, "no_role", `This project has no role called "${name}" for people.`);
   const localOnly = (c: Context) => refuse(c, 409, "local_mode", "This server runs in local mode, without sign-in, so there is nobody to invite. Start it in team mode to invite people.");
 
-  // An Owner adds a project; they become its Admin (11.6).
   route.post("/api/projects", { owner: true }, small, async (c) => {
     const parsed = newProjectSchema.safeParse(await jsonBody(c));
     if (!parsed.success) return refuse(c, 400, "invalid", `The project was not added. ${describeIssue(parsed.error)}.`);
@@ -99,7 +91,6 @@ export function projectRoutes({ route, store, mode, publicUrl, byKey, actorOf, i
     return c.json(people);
   });
 
-  // An invite (11.3): a link for one role, valid 7 days, used once. Shown only now.
   route.post("/api/projects/:key/invites", { ...byKey, needs: "people" }, small, async (c) => {
     if (mode === "local") return localOnly(c);
     const parsed = roleChoiceSchema.safeParse(await jsonBody(c));
@@ -122,7 +113,6 @@ export function projectRoutes({ route, store, mode, publicUrl, byKey, actorOf, i
     return c.body(null, 204);
   });
 
-  // The person on the project, and whether this one may change them (the four limits).
   const target = async (c: Context<Env>) => {
     const member = await store.member(c.get("project").key, c.req.param("personId") ?? "");
     if (!member) return refuse(c, 404, "not_found", "This person is not on the project.");
@@ -151,7 +141,6 @@ export function projectRoutes({ route, store, mode, publicUrl, byKey, actorOf, i
     return c.body(null, 204);
   });
 
-  // ---------- The project's own roles (11.6, `roles`) ----------
   route.get("/api/projects/:key/roles", { ...byKey, needs: "roles" }, async (c) => {
     const project = c.get("project");
     const me = changer(c);
@@ -185,7 +174,6 @@ export function projectRoutes({ route, store, mode, publicUrl, byKey, actorOf, i
     return c.json({ id: made.id, name: made.name }, 201);
   });
 
-  // The role by its id on this project, and whether this one may change it.
   const roleOf = async (c: Context<Env>, permissions: readonly string[] | null) => {
     const found = (await store.projectRoles(c.get("project").key)).find((r) => r.id === c.req.param("roleId"));
     if (!found) return refuse(c, 404, "not_found", "This project has no such role.");
@@ -213,7 +201,6 @@ export function projectRoutes({ route, store, mode, publicUrl, byKey, actorOf, i
     return c.body(null, 204);
   });
 
-  // ---------- The project's settings (11.6, `settings`) ----------
   const settingsOut = async (project: Pick<ProjectRecord, "id" | "key" | "name" | "allowedOrigins" | "shared_folders" | "limits" | "pageNames">): Promise<ProjectSettingsOut> => ({
     key: project.key,
     name: project.name,
@@ -237,15 +224,12 @@ export function projectRoutes({ route, store, mode, publicUrl, byKey, actorOf, i
     return c.json(await settingsOut({ id: project.id, key: project.key, name: change.name, allowedOrigins: change.allowedOrigins, shared_folders: change.sharedFolders, limits, pageNames }));
   });
 
-  // Only Owners delete a project (11.6), with everything in it.
   route.delete("/api/projects/:key", { owner: true }, async (c) => {
     const done = await store.deleteProject(c.req.param("key") ?? "", actorOf(c).id);
     if (!done) return byKey.missing(c);
     return c.body(null, 204);
   });
 
-  // ---------- Opening an invite ----------
-  // Anyone with the link may read it and join: the link is the permission (32 random bytes).
   const linkUsed = (c: Context) => refuse(c, 404, "link_used", "This invite has been used, cancelled or has expired. Ask whoever sent it for a new one.");
   const OPEN = { open: "an invite link is itself the permission" } as const;
 

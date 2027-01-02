@@ -1,6 +1,3 @@
-// The inbox's list (design.md 13.1, M4 step 1, D-150): pages grouped and named, who made and who
-// holds a comment, since when, and the counts beside each filter. Against a real database, like
-// every server test, so every store must give the same answers.
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -30,7 +27,6 @@ beforeAll(async () => {
   const nowhere = path.join(os.tmpdir(), "pinpoint-no-pictures");
   app = makeApp({ store: db.store, pictures: new DiskStorage(nowhere), secret: crypto.randomBytes(32), publicUrl: "http://localhost:3475", widgetDir: nowhere, author: reviewer, agent });
 
-  // a and b on two products, c on an order, d on a blog post: c and d made by Grace.
   made.a = await make("a", "/products/1");
   await pause();
   made.b = await make("b", "/products/2?tab=lines", { kind: "bug" });
@@ -47,8 +43,6 @@ afterAll(async () => {
 
 const page = (pathname: string) => ({ ...exampleNewComment().page, url: `http://localhost:3461${pathname}` });
 
-// Made through the route by the local reviewer; by someone else through the store, as a team
-// server's widget would for them.
 async function make(text: string, pathname: string, more: Partial<NewComment> = {}, by: PersonRecord = reviewer, project = PROJECT): Promise<Comment> {
   const data = exampleNewComment({ client_id: crypto.randomUUID(), text, page: page(pathname), ...more });
   if (by === reviewer) {
@@ -90,7 +84,7 @@ describe("pages grouped (D-077, D-150)", () => {
 
   it("lists a group's comments, and counts each group, most first", async () => {
     expect(await texts(`group=${encodeURIComponent("/products/*")}`)).toEqual(["b", "a"]);
-    expect(await texts("group=/products")).toEqual([]); // a group is matched whole
+    expect(await texts("group=/products")).toEqual([]);
     expect(await groups()).toEqual(["/products/* 2", "/blog/hello 1", "/orders/* 1"]);
   });
 
@@ -111,18 +105,15 @@ describe("pages grouped (D-077, D-150)", () => {
     expect(saved.page_names).toEqual(names);
     expect(await groups()).toEqual(["/products/* 2", "Reading 2"]);
     expect(await texts("group=Reading")).toEqual(["d", "c"]);
-    // A comment made now gets the name at once.
     const e = await make("e", "/blog/second-post");
     expect((await list()).find((item) => item.number === e.number)?.page_group).toBe("Reading");
     expect(await groups()).toEqual(["Reading 3", "/products/* 2"]);
 
-    // Refused names change nothing.
     const refused = await put([{ pattern: "blog", name: "No slash" }]);
     expect(refused.status).toBe(400);
     expect(apiErrorSchema.parse(await refused.json()).error.message).toContain("a page starts with /");
     expect(await groups()).toEqual(["Reading 3", "/products/* 2"]);
 
-    // Left out, they stay; emptied, the comments go back to their own pages.
     const kept = await app.request(`/api/projects/${PROJECT}/settings`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -139,7 +130,7 @@ describe("pages grouped (D-077, D-150)", () => {
     expect((await list()).every((item) => item.page_group === "")).toBe(true);
     await db.store.fillPageGroups();
     expect(await groups("status=open,in_progress")).toEqual(["/products/* 2", "/blog/hello 1", "/orders/* 1"]);
-    await db.store.fillPageGroups(); // nothing left to do: no change
+    await db.store.fillPageGroups();
     expect(await groups("status=open,in_progress")).toEqual(["/products/* 2", "/blog/hello 1", "/orders/* 1"]);
   });
 });
@@ -193,7 +184,6 @@ describe("who made it, who holds it, and since when", () => {
     expect(await texts(`since=${encodeURIComponent(made.c!.created_at)}&status=open,in_progress`)).toEqual(["d", "c"]);
     expect(await texts(`until=${encodeURIComponent(made.c!.created_at)}`)).toEqual(["b", "a"]);
     expect(await texts(`since=${encodeURIComponent(made.b!.created_at)}&until=${encodeURIComponent(made.d!.created_at)}`)).toEqual(["c", "b"]);
-    // A time with its offset is read as the same moment.
     const local = new Date(Date.parse(made.c!.created_at)).toISOString().replace("Z", "+00:00");
     expect(await texts(`since=${encodeURIComponent(local)}&status=open,in_progress`)).toEqual(["d", "c"]);
   });
@@ -203,7 +193,6 @@ describe("the counts beside each filter", () => {
   it("count each choice with every other filter applied but its own", async () => {
     const all = await counts("status=open,in_progress");
     expect(all.total).toBe(4);
-    // Every status is offered with its count, the one left out of the filter too (e, won't do).
     expect(all.status).toEqual([
       { value: "open", count: 3 },
       { value: "in_progress", count: 1 },
@@ -211,7 +200,6 @@ describe("the counts beside each filter", () => {
     ]);
     const open = await counts("status=open");
     expect(open.total).toBe(3);
-    // The status counts leave the status filter out, so picking another status says what it gives.
     expect(open.status.find((s) => s.value === "in_progress")?.count).toBe(1);
     expect(open.kind).toEqual([
       { value: "change", count: 2 },
@@ -219,13 +207,13 @@ describe("the counts beside each filter", () => {
     ]);
     const products = await counts(`group=${encodeURIComponent("/products/*")}`);
     expect(products.author).toEqual([{ id: reviewer.id, name: "Local reviewer", count: 2 }]);
-    expect(products.group.length).toBeGreaterThan(1); // every group still offered
+    expect(products.group.length).toBeGreaterThan(1);
     expect(products.environment).toEqual([{ value: "local", count: 2 }]);
   });
 
   it("leave out their own part, for every part", async () => {
     const demo = await make("on demo", "/products/9", { environment: "demo" });
-    await ok(await status(demo.number, { action: "claim" })); // a second person holding something
+    await ok(await status(demo.number, { action: "claim" }));
     const agent = (await counts()).claimed[0]!.id;
     const narrowed = {
       kind: "kind=bug",

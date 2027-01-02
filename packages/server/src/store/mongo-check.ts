@@ -1,19 +1,12 @@
-// The start check on MongoDB (D-130, D-133): which database the server is connected to, and whether
-// it does what the MongoDB store relies on, each tried on Pinpoint's own collections inside
-// transactions it then cancels. Pinpoint is tested on MongoDB itself. Others speak MongoDB's
-// language with engines of their own (FerretDB, Amazon DocumentDB, Azure Cosmos DB); none has had a
-// round, so each is named and checked like any other database.
 import { randomUUID } from "node:crypto";
 import { MongoServerError, type Db, type MongoClient } from "mongodb";
 import { brokenUnique, inTransaction, turnedAway } from "../db/mongo";
 import type { DatabaseCheck, DatabaseGroup } from "./store";
 
-// The oldest MongoDB with everything the store uses: transactions of any size (4.2).
 const LEAST = [4, 2];
 
 export type MongoIdentity = { name: string; version: string; group: DatabaseGroup; tooOld: string | null };
 
-// Which program the database's build information and address name, and whether Pinpoint was tested on it.
 export function identifyMongo(build: { version?: unknown; ferretdb?: unknown; ferretdbVersion?: unknown }, hosts: string[]): MongoIdentity {
   const version = typeof build.version === "string" ? build.version : "";
   const found = (name: string, said = version): MongoIdentity => ({ name, version: said, group: "not tested", tooOld: null });
@@ -42,8 +35,6 @@ export async function identifyMongoDatabase(client: MongoClient, db: Db): Promis
   return identifyMongo(build, client.options.hosts.map((h) => h.toString()));
 }
 
-// The whole check: which database, then each thing the store relies on. Each try leaves nothing
-// behind. Without transactions the rest are not tried, since each needs one.
 export async function checkMongo(client: MongoClient, db: Db): Promise<DatabaseCheck> {
   const { tooOld, ...who } = await identifyMongoDatabase(client, db);
   if (tooOld) return { ...who, missing: [tooOld] };
@@ -59,7 +50,6 @@ export async function checkMongo(client: MongoClient, db: Db): Promise<DatabaseC
 
 class Cancel extends Error {}
 
-// Runs the work in a transaction and cancels it; answers what the work answered.
 async function cancelled<T>(client: MongoClient, work: Parameters<typeof inTransaction<T>>[1]): Promise<T> {
   let answer!: T;
   await inTransaction(client, async (s, call) => {
@@ -71,8 +61,6 @@ async function cancelled<T>(client: MongoClient, work: Parameters<typeof inTrans
   return answer;
 }
 
-// A change cancelled leaves nothing: comments are never half saved. MongoDB does transactions only
-// on a replica set or a sharded cluster.
 async function transactionsCancel(client: MongoClient, db: Db): Promise<string | null> {
   const meta = db.collection<{ _id: string }>("meta");
   const id = `check-${randomUUID()}`;
@@ -91,7 +79,6 @@ async function transactionsCancel(client: MongoClient, db: Db): Promise<string |
   return null;
 }
 
-// Two projects with one key are refused: the unique rules are in place.
 async function uniqueRulesHold(client: MongoClient, db: Db): Promise<string | null> {
   const project = db.collection<{ _id: string; key: string }>("project");
   const key = `check-${randomUUID()}`;
@@ -107,8 +94,6 @@ async function uniqueRulesHold(client: MongoClient, db: Db): Promise<string | nu
   return "unique rules: two projects with one key were both taken, so the same comment could be saved twice.";
 }
 
-// A document one change holds turns a second change away until the first ends, so two claims at
-// the same moment cannot both win.
 async function heldDocumentsTurnAway(client: MongoClient, db: Db): Promise<string | null> {
   const meta = db.collection<{ _id: string; held_by?: string }>("meta");
   const first = client.startSession();

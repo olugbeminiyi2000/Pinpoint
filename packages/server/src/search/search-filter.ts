@@ -1,6 +1,3 @@
-// The search line of the inbox (13.2, D-149, D-151) as a store's list filter. Words become the
-// project's own words close to them; typed filters (status:, kind:, file:, page:, by:, #42) join
-// the filters given beside the line, so both must hold.
 import { closeWords, commentKindSchema, commentStatusSchema, foldWord, readSearch, type CommentKind, type CommentStatus } from "@pinpointjs/shared";
 import type { CommentFilter, Store } from "../store/store";
 
@@ -39,7 +36,6 @@ export async function searchFilter(store: Store, projectKey: string, filter: Com
     out.number = q.number;
   }
   if (q.by !== undefined) {
-    // by:me is whoever asks; otherwise the people whose name has a word starting with it.
     const wanted = foldWord(q.by);
     let ids: string[];
     if (wanted === "me") ids = me === null ? [] : [me];

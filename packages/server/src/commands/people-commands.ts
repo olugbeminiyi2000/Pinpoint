@@ -1,7 +1,3 @@
-// Getting back in (design.md 11.6). There is no email in v1, so whoever runs the server machine,
-// who is trusted already, can make a one-time link to choose a new password, or make someone an
-// Owner. Both work on the database directly, so the server need not be running. Both are recorded
-// as done by the server machine (11.6).
 import { emailSchema } from "@pinpointjs/shared";
 import { newToken, tokenHash } from "../auth/tokens";
 import type { Store } from "../store/store";

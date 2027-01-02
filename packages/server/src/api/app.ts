@@ -1,14 +1,3 @@
-// The server's routes (design.md 9.2), as one Hono app. Hono works on the web's standard Request
-// and Response, so the same app runs under Node here and could run elsewhere unchanged.
-//
-// Two modes (config.ts). Local mode (design.md 15) has no sign-in: every comment is made by the
-// configured author, the MCP server says it is the agent with the header `X-Pinpoint-As: agent`,
-// and its actions are recorded under the local person "Agent" (D-079). Team mode (M3) asks every
-// request who it is: a signed-in person (auth-routes.ts), or a key an agent or CI sends (step 4,
-// auth/key-auth.ts), whose actions are recorded under its person as "Ada's agent".
-//
-// Every route is added through the router (access/guard.ts) with what it needs, and the guard
-// below checks it before the route runs (design.md 11.6, D-102).
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -75,41 +64,35 @@ import { html } from "../saved/html";
 import { savedCommentPage } from "../saved/saved-comment";
 import { savedListPage } from "../saved/saved-list";
 
-// The order environments are offered in on the saved list.
 const ENVIRONMENT_ORDER = ["local", "demo", "production"] as const;
 import { savedPage } from "../saved/saved-shell";
 
 export type AppDeps = {
-  mode?: Mode; // local when not given, as in M1 and M2
+  mode?: Mode;
   setupCode?: SetupCode;
-  inboxDir?: string; // the built inbox app (packages/inbox/dist)
-  addressOf?: (c: Context) => string; // where a request came from, for slowing wrong sign-ins
-  now?: () => number; // the clock sign-in reads; the tests set their own
+  inboxDir?: string;
+  addressOf?: (c: Context) => string;
+  now?: () => number;
   store: Store;
   pictures: PictureStorage;
   secret: Buffer;
   publicUrl: string;
   widgetDir: string;
   author: PersonRecord;
-  agent: PersonRecord; // who an agent's actions are recorded under until keys arrive (M3)
-  // Agents read and work on a comment only once a developer has cleared it (D-220); on unless the
-  // server is started with PINPOINT_AGENTS_NEED_CLEARING=off.
+  agent: PersonRecord;
   agentsNeedClearing?: boolean;
 };
 
-// The header an agent's requests carry in local mode, which has no keys (D-079).
 export const ACTING_AS_HEADER = "X-Pinpoint-As";
 
 type UploadData = { comment: string; commentId: string; project: string; kind: "close_up" | "screen"; width: number; height: number; bytes: number; mixed: boolean };
 type ViewData = { picture: string };
-// An image added to a comment (D-156): its own kind of ticket, never taken for a picture's.
 type ExtraUploadData = { for: "extra"; comment: string; commentId: string; project: string; width: number; height: number; bytes: number; personId: string; keyId: string | null };
 type ExtraViewData = { extra: string };
 
-const JSON_LIMIT = 1024 * 1024; // a comment with all its records is far below this
-const UPLOAD_LIMIT = 5 * 1024 * 1024; // PICTURE_MAX_BYTES
+const JSON_LIMIT = 1024 * 1024;
+const UPLOAD_LIMIT = 5 * 1024 * 1024;
 
-// The widget's files, by the address they are served at. Nothing else in the folder is served.
 const WIDGET_FILES: Record<string, string> = {
   "widget.js": "text/javascript; charset=utf-8",
   "fonts/inter.woff2": "font/woff2",
@@ -127,12 +110,9 @@ async function jsonBody(c: Context): Promise<unknown> {
 type Rule = RouteRule<Env>;
 export type PinpointApp = Hono<Env>;
 
-// A list's query as the store reads it. "Claimed by me" (D-086) is whoever asks; with a key, its
-// person, whose claims their agents share.
 const NO_COUNTS: CommentFacets = { total: 0, status: [], kind: [], environment: [], group: [], author: [], claimed: [], for_me: 0 };
 
 function filterOf(query: CommentListQuery, me: string | null): CommentFilter {
-  // The search line is read apart (searchFilter), so it is left out here.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { mine, since, until, q, for_me, ...rest } = query;
   return {
@@ -154,7 +134,7 @@ export function makeApp(deps: AppDeps): PinpointApp {
     mode,
     store,
     publicUrl,
-    setupCode: deps.setupCode ?? new SetupCode(null), // never offers setup
+    setupCode: deps.setupCode ?? new SetupCode(null),
     localPerson: author,
     ...(deps.addressOf ? { addressOf: deps.addressOf } : {}),
     ...(deps.now ? { now: deps.now } : {}),
@@ -167,7 +147,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
   });
   app.notFound((c) => refuse(c, 404, "not_found", "There is nothing at this address."));
 
-  // Browsers may call the API only from pages a project lists (CORS, design.md 11.5).
   app.use(
     "/api/*",
     cors({
@@ -178,28 +157,15 @@ export function makeApp(deps: AppDeps): PinpointApp {
     }),
   );
 
-  // ---------- Who may do what (design.md 11.6, D-102) ----------
-  // Who is acting (design.md 11, D-079). Local mode: the agent with the header, else the local
-  // person. Team mode: the signed-in person, or a key's person when the request carries a key (an
-  // agent); the header means nothing there.
   const keyIn = (c: Context<Env>) => (mode === "team" ? c.get("key") : undefined);
-  // The widget signed in on an app's page (step 5) acts as its person, on its project only.
   const widgetIn = (c: Context<Env>) => (mode === "team" ? c.get("widget") : undefined);
   const kindOf = (c: Context<Env>): ActorKind => (mode === "local" ? (c.req.header(ACTING_AS_HEADER) === "agent" ? "agent" : "person") : keyIn(c) ? "agent" : "person");
   const actorOf = (c: Context<Env>): PersonRecord => (mode === "team" ? c.get("person") : kindOf(c) === "agent" ? agent : author);
-  // Who an action is recorded under: the person, and the key when one was used.
   const actor = (c: Context<Env>): Actor => ({ personId: actorOf(c).id, keyId: keyIn(c)?.id ?? null });
-  // A key never acts as an Owner (11.6, limit 3), nor does the widget. For the widget this is a second
-  // line: every use of isOwner is already behind `not_for_widget` or a permission it never holds.
   const isOwner = (c: Context<Env>): boolean => (mode === "local" ? kindOf(c) === "person" : !keyIn(c) && !widgetIn(c) && c.get("person").owner);
-  // An agent asking, on a server where agents wait for a developer to clear a comment (D-220).
   const agentWaits = (c: Context<Env>): boolean => needsClearing && kindOf(c) === "agent";
-  // Whether this agent must wait before working on this comment: it is not cleared yet.
   const waitingFor = async (c: Context<Env>, ref: CommentRef): Promise<boolean> => agentWaits(c) && !(await store.clearedAmong(ref.projectKey, [ref.number])).has(ref.number);
 
-  // What the one asking holds on a project, read on every request: a changed role counts on the
-  // next one. Local mode: the local person holds everything, the agent the Agent role. A key holds
-  // what key-auth.ts worked out for it, on its own project only.
   const accessOn = async (c: Context<Env>, projectKey: string): Promise<{ role: string; held: Held }> => {
     if (mode === "local") return kindOf(c) === "agent" ? { role: "Agent", held: LOCAL_AGENT } : { role: "Owner", held: LOCAL_PERSON };
     const key = keyIn(c);
@@ -217,9 +183,7 @@ export function makeApp(deps: AppDeps): PinpointApp {
     async (c, next) => {
       if ("open" in rule) return next();
       const key = keyIn(c);
-      // A key works only on its project's routes; the rest are for people (11.6, limit 3).
       if (key && ("signedIn" in rule || "owner" in rule || rule.notByKey)) return refuse(c, 403, "not_for_keys", "A key cannot do this: it is for a person signed in to the inbox.");
-      // So does the widget's sign-in: it reads the project and sends comments, nothing more.
       const widget = widgetIn(c);
       if (widget && ("signedIn" in rule || "owner" in rule || rule.notByKey)) return refuse(c, 403, "not_for_widget", "The widget cannot do this: it is done in the inbox.");
       if ("signedIn" in rule) return next();
@@ -227,10 +191,7 @@ export function makeApp(deps: AppDeps): PinpointApp {
       const found = await rule.project(c);
       if (found instanceof Response) return found;
       const access = found === null ? null : await accessOn(c, found);
-      // Without `view` a project is as if not there (404), except on a route needing what is held:
-      // a CI key holds only `report` (11.1), for uploading builds and reporting deploys.
       if (!access || (!access.held.has("view") && !access.held.has(rule.needs))) {
-        // Said the same whether or not the project exists, so a key does not give its name away.
         if (key && found !== key.projectKey) return refuse(c, 404, "not_found", `Nothing here for this key: it works on the project ${key.projectKey} only.`);
         if (widget && found !== widget.projectKey) return refuse(c, 404, "not_found", `Nothing here for this sign-in: it works on the project ${widget.projectKey} only.`);
         return rule.missing(c);
@@ -242,7 +203,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     };
   const route = makeRouter(app, guard);
 
-  // How a route finds the project a request is about, and what it answers when there is none.
   const BY_KEY = {
     project: async (c: Context<Env>) => {
       const key = c.req.param("key") ?? "";
@@ -265,17 +225,11 @@ export function makeApp(deps: AppDeps): PinpointApp {
 
   route.get("/health", { open: "a check that the server is up" }, (c) => c.json({ ok: true }));
 
-  // ---------- Signing in (M3 step 1) ----------
   app.use("*", auth.sameSiteOnly);
   auth.routes(app, route);
-  // Team mode: every other API route needs a signed-in person. An upload's address is itself the
-  // permission (signed, short-lived), so sending the bytes to it is not asked again.
   app.use("/api/*", async (c, next) => {
-    // An invite is opened before its person has an account; its routes read the session themselves.
     if (c.req.path.startsWith("/api/auth/") || c.req.path.startsWith("/api/invites/") || (c.req.method === "PUT" && c.req.path.startsWith("/api/uploads/"))) return next();
-    // A key, from an agent or CI (step 4): its person, and what it may do. Local mode has no keys.
     const text = mode === "team" ? keyOf(c.req.header("Authorization")) : null;
-    // The widget's sign-in (step 5): its person, from the project's own pages only.
     if (text !== null && isWidgetToken(text)) {
       const read = await readWidgetToken(store, text, (deps.now ?? Date.now)(), c.req.header("Origin"));
       if ("refused" in read) return refuse(c, 401, "widget_signed_out", read.refused);
@@ -293,8 +247,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     return auth.requirePerson(c, next);
   });
 
-  // ---------- The inbox app (D-093) ----------
-  // Its files are for anyone: the inbox asks the API who is signed in, and the API checks.
   const INBOX_FILES: Rule = { open: "the inbox's own files; its data comes from the API" };
   route.get("/", INBOX_FILES, (c) => c.redirect("/inbox", 302));
   route.get("/inbox", INBOX_FILES, (c) => serveInbox(c, ""));
@@ -311,8 +263,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     });
   };
 
-  // ---------- The widget's files ----------
-  // Fonts are read by the widget from another site's page, so any site may read them (D-033).
   route.get("/widget/*", { open: "the widget's files, loaded by the apps' pages" }, async (c) => {
     const name = c.req.path.slice("/widget/".length);
     const type = WIDGET_FILES[name];
@@ -330,23 +280,18 @@ export function makeApp(deps: AppDeps): PinpointApp {
     });
   });
 
-  // ---------- Projects ----------
-  // The home screen's list: an Owner sees every project, anyone else those they may see.
   route.get("/api/projects", { signedIn: true }, async (c) => {
     const viewer = mode === "team" ? { personId: c.get("person").id, owner: c.get("person").owner } : { personId: author.id, owner: true };
-    // An Owner who is the only one is asked for a second (11.6); local mode has no Owners to add.
     const soleOwner = mode === "team" && viewer.owner && (await store.ownerCount()) === 1;
     return c.json({ items: await store.projectCards(viewer), sole_owner: soleOwner });
   });
 
-  // ---------- Projects and people (M3 step 3) ----------
   projectRoutes({ route, store, mode, publicUrl, byKey: BY_KEY, actorOf, isOwner, startSession: auth.startSession, signedIn: auth.signedIn });
   keyRoutes({ route, store, mode, byKey: BY_KEY, actorOf, isOwner, now: deps.now ?? Date.now });
   widgetRoutes({ route, store, mode, byKey: BY_KEY, actorOf, isOwner, now: deps.now ?? Date.now });
   buildRoutes({ route, store, byKey: BY_KEY });
   deployRoutes({ route, store, byKey: BY_KEY, actor });
 
-  // Who a comment is made by: the signed-in person or key's person; in local mode, the local person.
   const commenterOf = (c: Context<Env>): Actor => (mode === "team" ? actor(c) : { personId: author.id, keyId: null });
   const clock = deps.now ?? Date.now;
 
@@ -362,26 +307,19 @@ export function makeApp(deps: AppDeps): PinpointApp {
     return c.json(settings);
   });
 
-  // What the one asking may do on the project, so a page shows only the actions they have.
   route.get("/api/projects/:key/access", { ...BY_KEY, needs: "view" }, async (c) => {
     const held = c.get("held");
     const project = c.get("project");
-    // Only those who manage the settings are told about the space (9.5).
     const space = held.has("settings") ? { used_bytes: await store.spaceUsed(project.id), limit_bytes: project.limits.space_limit_bytes } : null;
     const appearance = await store.appearanceOf(actorOf(c).id);
     const access: ProjectAccess = { project: { key: project.key, name: project.name, app_address: project.allowedOrigins[0] ?? "", app_addresses: project.allowedOrigins }, role: c.get("role"), permissions: PERMISSIONS.filter((p) => held.has(p)), space, extras_most: project.limits.extras_most, appearance, colours: appearanceVariables(appearance.accent, appearance.tint === true) };
     return c.json(access);
   });
 
-  // A person's appearance (D-180): light or dark and their main colour, kept with them so the inbox
-  // and the widget follow one choice. The inbox saves it here; the widget, signed in for one
-  // project only, through that project. Each person changes only their own.
   const saveAppearance = async (c: Context<Env>) => {
-    // A key is an agent's: it has no light or dark of its own.
     if (keyIn(c)) return refuse(c, 403, "not_for_keys", "A key cannot do this: it is for a person.");
     const parsed = appearanceSchema.safeParse(await c.req.json().catch(() => undefined));
     if (!parsed.success) return refuse(c, 400, "invalid", `The appearance was not saved. ${describeIssue(parsed.error)}.`);
-    // The widget sends light or dark and the colour only: the page's tint stays as saved (D-183).
     const next = { ...parsed.data, tint: parsed.data.tint ?? (await store.appearanceOf(actorOf(c).id)).tint === true };
     await store.saveAppearance(actorOf(c).id, next);
     return c.json(next);
@@ -390,21 +328,18 @@ export function makeApp(deps: AppDeps): PinpointApp {
   route.put("/api/me/appearance", { signedIn: true }, smallBody, saveAppearance);
   route.put("/api/projects/:key/appearance", { ...BY_KEY, needs: "view" }, smallBody, saveAppearance);
 
-  // The record of who changed the project's people, roles, keys and settings (11.6), newest first.
   route.get("/api/projects/:key/changes", { ...BY_KEY, needs: "people" }, async (c) => {
     const query = pageQuerySchema.safeParse(c.req.query());
     if (!query.success) return refuse(c, 400, "invalid", `The record cannot be read. ${describeIssue(query.error)}.`);
     return c.json(await store.listChanges(c.get("project").key, query.data));
   });
 
-  // The changes above projects: who made whom an Owner. Only Owners read it.
   route.get("/api/changes", { owner: true }, async (c) => {
     const query = pageQuerySchema.safeParse(c.req.query());
     if (!query.success) return refuse(c, 400, "invalid", `The record cannot be read. ${describeIssue(query.error)}.`);
     return c.json(await store.listChanges(null, query.data));
   });
 
-  // ---------- Comments ----------
   route.post("/api/projects/:key/comments", { ...BY_KEY, needs: "comment" }, bodyLimit({ maxSize: JSON_LIMIT, onError: (c) => refuse(c, 413, "too_large", "The comment is too large to send.") }), async (c) => {
     const project = c.get("project");
     const parsed = newCommentSchema.safeParse(await jsonBody(c));
@@ -412,8 +347,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     if (parsed.data.text.length > project.comment_max_chars) {
       return refuse(c, 400, "too_long", `The comment was not saved. It is ${parsed.data.text.length} characters long; this project takes up to ${project.comment_max_chars}.`);
     }
-    // Tagging (D-169): who it is for and who it names must be able to see the project, never the
-    // sender, and only a person whose role may pass comments on tags. A retry is not asked again.
     const forPerson = parsed.data.for_person ?? null;
     const tagged = [...new Set(parsed.data.tagged ?? [])];
     if ((forPerson !== null || tagged.length > 0) && !(await store.hasClientComment(project.id, parsed.data.client_id))) {
@@ -423,7 +356,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
       const can = new Set((await store.passTargets(project.key)).map((t) => t.id));
       if ([forPerson, ...tagged].some((id) => id !== null && !can.has(id))) return refuse(c, 400, "invalid", `The comment was not saved: someone it tags cannot see ${project.key.toUpperCase()}.`);
     }
-    // Comments per reviewer per day (9.5). A retry of a comment already saved is never counted.
     const by = commenterOf(c);
     const most = project.limits.comments_per_day;
     if (most !== null && !(await store.hasClientComment(project.id, parsed.data.client_id))) {
@@ -437,13 +369,11 @@ export function makeApp(deps: AppDeps): PinpointApp {
       author: by,
       data: { ...parsed.data, for_person: forPerson, tagged },
       codeLocation: await codeLocationOf(parsed.data, project, store),
-      // Someone who may mark fixes is the one who would clear it, so theirs is cleared as it is made (D-220).
       clearedByAuthor: kindOf(c) === "person" && c.get("held").has("fix"),
     });
     return c.json(comment, created ? 201 : 200);
   });
 
-  // The search line, when there is one, joins the list's filters (D-151).
   const searched = (key: string, filter: CommentFilter, line: string | undefined, me: string | null): Promise<SearchResult> =>
     line === undefined || line.trim() === "" ? Promise.resolve({ filter }) : searchFilter(store, key, filter, line, me);
 
@@ -457,13 +387,10 @@ export function makeApp(deps: AppDeps): PinpointApp {
     if ("nothing" in found) return c.json({ items: [], next: null });
     const page = await store.listComments(key, found.filter);
     if (!agentWaits(c)) return c.json(page);
-    // An agent sees which comments wait to be cleared, never their words (D-220).
     const cleared = await store.clearedAmong(key, page.items.map((s) => s.number));
     return c.json({ ...page, items: page.items.map((s) => summaryForAgents(s, cleared.has(s.number))) });
   });
 
-  // The pins of one page (6.6, D-157), for the widget: the comments made on it in one place, newest
-  // first, each saying the asker's part in it for the "mine" filter.
   route.get("/api/projects/:key/pins", { ...BY_KEY, needs: "view" }, async (c) => {
     const query = pinsQuerySchema.safeParse(c.req.query());
     if (!query.success) return refuse(c, 400, "invalid", `The pins cannot be read. ${describeIssue(query.error)}.`);
@@ -473,7 +400,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     return c.json({ ...pins, items: pins.items.map((p) => summaryForAgents(p, cleared.has(p.number))) });
   });
 
-  // How many comments each filter choice would show (13.1, M4 step 1), for the inbox's filters.
   route.get("/api/projects/:key/comments/counts", { ...BY_KEY, needs: "view" }, async (c) => {
     const query = commentListQuerySchema.safeParse(c.req.query());
     if (!query.success) return refuse(c, 400, "invalid", `The counts cannot be read. ${describeIssue(query.error)}.`);
@@ -490,8 +416,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     return c.json(agentWaits(c) ? hiddenFromAgents(comment) : comment);
   });
 
-  // The brief (design.md 14.5, D-081): the comment as Markdown. Today's lines are added by the CLI
-  // and the MCP server, which have the code; the server does not.
   route.get("/api/comments/:number/brief", { ...BY_NUMBER, needs: "view" }, async (c) => {
     const comment = await store.getComment(c.get("ref").number);
     if (!comment) return refuse(c, 404, "not_found", "There is no comment with that number.");
@@ -499,9 +423,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     return c.body(formatBrief(comment), 200, { "Content-Type": "text/markdown; charset=utf-8" });
   });
 
-  // Clearing a comment for agents (D-220): a developer has read what the reviewer wrote, so an agent
-  // may read it as its task. Whoever may mark fixes clears, as a person: never an agent, whatever
-  // its key's role holds, as the point is that a person read it first.
   route.post("/api/comments/:number/clear", { ...BY_NUMBER, needs: "fix" }, async (c) => {
     const ref = c.get("ref");
     if (kindOf(c) === "agent") return refuse(c, 403, "not_allowed", `An agent may not clear ${ref.number}: a developer reads it first, then clears it in the inbox.`);
@@ -509,7 +430,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     return c.json(await store.getComment(ref.number));
   });
 
-  // ---------- Working on a comment (design.md 12.2, 14.3) ----------
   const small = bodyLimit({ maxSize: 64 * 1024, onError: (c) => refuse(c, 413, "too_large", "The request is too large.") });
 
   route.post("/api/comments/:number/replies", { ...BY_NUMBER, needs: "reply" }, small, async (c) => {
@@ -521,18 +441,11 @@ export function makeApp(deps: AppDeps): PinpointApp {
     return c.json(await store.getComment(ref.number), 201);
   });
 
-  // A status change and a fix are both a move from one status to another (status-rules.ts).
-  // Which change is asked for is in the body, so the guard checks only that the comment may be seen,
-  // and what the change needs is checked here, before the status (access/permissions.ts, D-086).
-  // Letting go of one's own claim needs `claim`; of anyone's, `release_any` (D-086, 11.6).
-  // Accepting and reopening need `accept` or `accept_own`, and are for the comment's author; an
-  // Owner or Admin (`accept` with `release_any`) may do them on anyone's (D-153, D-182).
   const move = async (c: Context<Env>, change: Parameters<typeof moveFor>[0]) => {
     const ref = c.get("ref");
     if (await waitingFor(c, ref)) return refuse(c, 403, "not_cleared", notClearedReason(ref.number));
     const held = c.get("held");
     const anyClaim = change.action === "unclaim" && held.has("release_any");
-    // An Owner or Admin may move on what someone else works on (D-177).
     const anyFix = held.has("release_any");
     const checking = change.action === "accept" || change.action === "reopen";
     const ownOnly = checking && !(held.has("accept") && held.has("release_any"));
@@ -561,9 +474,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     return move(c, { action: "fix", ...parsed.data });
   });
 
-  // Passing a comment on (D-108, D-155): it goes to someone who can see the project, with a note.
-  // The status and the claim stay as they are; the thread says who passed it to whom. A person
-  // decides who works on what, so an agent may not, whatever its key's role holds.
   route.post("/api/comments/:number/pass", { ...BY_NUMBER, needs: "pass_on" }, small, async (c) => {
     const ref = c.get("ref");
     if (kindOf(c) === "agent") return refuse(c, 403, "not_allowed", `An agent may not pass ${ref.number} on: a person decides who works on what. Reply with your suggestion instead.`);
@@ -581,16 +491,11 @@ export function makeApp(deps: AppDeps): PinpointApp {
     return c.json(await store.getComment(ref.number));
   });
 
-  // Who a comment of this project may be passed on to: everyone who can see it, less the asker.
   route.get("/api/projects/:key/pass-to", { ...BY_KEY, needs: "pass_on" }, async (c) => {
     const me = actorOf(c).id;
     return c.json({ items: (await store.passTargets(c.get("project").key)).filter((t) => t.id !== me) });
   });
 
-  // Commits whose messages name comments (12.4, D-113): from the git hook after each commit.
-  // `Fixes SAMPLE-12` links the fix where the sender may (planCommit); any other number is a
-  // mention. Only this project's own numbers count (D-118); sending the same commit again changes
-  // nothing. A deploy reads the commits that went out with it the same way (deploy-routes.ts).
   route.post("/api/projects/:key/commits", { ...BY_KEY, needs: "view" }, small, async (c) => {
     const parsed = commitReportSchema.safeParse(await jsonBody(c));
     if (!parsed.success) return refuse(c, 400, "invalid", `The commits were not read. ${describeIssue(parsed.error)}.`);
@@ -600,21 +505,15 @@ export function makeApp(deps: AppDeps): PinpointApp {
     return c.json({ links });
   });
 
-  // The reminder after a commit (D-123): which comments still waiting for a fix point into the
-  // files a commit changed. It only reads, so `view` is enough.
   route.post("/api/projects/:key/waiting-comments", { ...BY_KEY, needs: "view" }, small, async (c) => {
     const parsed = waitingQuerySchema.safeParse(await jsonBody(c));
     if (!parsed.success) return refuse(c, 400, "invalid", `The files were not read. ${describeIssue(parsed.error)}.`);
     const waiting = await store.waitingAt(c.get("project").id, [...new Set(parsed.data.files)], WAITING_SHOWN_MAX);
     if (!agentWaits(c)) return c.json(waiting);
-    // A key's hook reminder names the part, never a title a reviewer wrote, until it is cleared (D-220).
     const cleared = await store.clearedAmong(c.get("project").key, waiting.comments.map((w) => w.number));
     return c.json({ ...waiting, comments: waiting.comments.map((w) => (cleared.has(w.number) ? w : { ...w, title: null })) });
   });
 
-  // ---------- Pictures (design.md 7.4, 9.4) ----------
-  // Step 1: ask for an upload address for one picture of a comment.
-  // The project is the comment's, named in the body; sending its pictures is part of commenting.
   const BY_UPLOAD = {
     project: async (c: Context<Env>) => {
       const parsed = uploadRequestSchema.safeParse(await jsonBody(c));
@@ -627,11 +526,8 @@ export function makeApp(deps: AppDeps): PinpointApp {
     missing: (c: Context<Env>) => refuse(c, 404, "not_found", "There is no comment with that number."),
   };
   route.post("/api/uploads", { ...BY_UPLOAD, needs: "comment" }, bodyLimit({ maxSize: 16 * 1024, onError: (c) => refuse(c, 413, "too_large", "The request is too large.") }), async (c) => {
-    // The body was read and checked by BY_UPLOAD; reading it again gives the same.
     const parsed = uploadRequestSchema.parse(await jsonBody(c));
     const ref = c.get("ref");
-    // At the project's space (9.5) the whole-screen picture is left out; the comment and its
-    // close-up are always kept, so no feedback is lost.
     if (parsed.kind === "screen") {
       const project = await store.findProject(ref.projectKey);
       if (project && (await store.spaceUsed(project.id)) + parsed.bytes > project.limits.space_limit_bytes) {
@@ -654,7 +550,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     return c.json(answer, 201);
   });
 
-  // Step 2: send the picture's bytes to that address.
   route.put("/api/uploads/:ticket", { open: "the signed, short-lived address is itself the permission" }, bodyLimit({ maxSize: UPLOAD_LIMIT, onError: (c) => refuse(c, 413, "too_large", "The picture is larger than the server takes.") }), async (c) => {
     const read = readTicket<UploadData>(secret, c.req.param("ticket") ?? "");
     if (!read.ok) {
@@ -681,15 +576,12 @@ export function makeApp(deps: AppDeps): PinpointApp {
       bytes: data.bytes,
       mixed: data.mixed === true,
     });
-    // A second picture of the same kind keeps the first; the file just saved is not used. It is
-    // small and rare (a retried upload), and M3's clean-up removes files no record points at.
     const { storageKey: _key, commentId: _comment, ...shown } = picture;
     void _key;
     void _comment;
     return c.json(shown, created ? 201 : 200);
   });
 
-  // A short-lived address to view a picture (rule 4).
   const BY_PICTURE = {
     project: async (c: Context<Env>) => {
       const picture = await store.findPicture(c.req.param("id") ?? "");
@@ -719,10 +611,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     return c.body(new Uint8Array(bytes), 200, { "Content-Type": "image/webp", "Cache-Control": "private, max-age=600" });
   });
 
-  // ---------- Extras on a comment (D-108, D-156) ----------
-  // Links and small images anyone who may reply adds after the comment was made, up to the project's
-  // most. A link is kept as written and never opened; an image comes as WebP already shrunk, through
-  // a short-lived upload address as pictures do, and counts toward the project's space.
   const extrasFull = (c: Context<Env>, number: string, count: number, projectKey: string) =>
     refuse(c, 409, "limit", count === 0 ? `${projectKey.toUpperCase()} does not take links or images on its comments.` : `${number} has ${count} links and images, the most ${projectKey.toUpperCase()} allows on one comment.`);
 
@@ -745,8 +633,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     if (!parsed.success) return refuse(c, 400, "invalid", `The image was not added. ${describeIssue(parsed.error)}.`);
     const project = await store.findProject(ref.projectKey);
     if (!project) return refuse(c, 404, "not_found", "There is no comment with that number.");
-    // Asked before the bytes are sent, so nobody waits for an upload that would be refused; the
-    // store counts again when the image is kept.
     const count = (await store.getComment(ref.number))?.extras.length ?? 0;
     if (count >= project.limits.extras_most) return extrasFull(c, ref.number, count, ref.projectKey);
     if ((await store.spaceUsed(project.id)) + parsed.data.bytes > project.limits.space_limit_bytes) {
@@ -784,7 +670,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     return c.json(await store.getComment(data.comment), 201);
   });
 
-  // A short-lived address to see an added image, as for pictures (rule 4).
   const BY_EXTRA = {
     project: async (c: Context<Env>) => {
       const extra = await store.findExtraImage(c.req.param("id") ?? "");
@@ -813,9 +698,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     return c.body(new Uint8Array(bytes), 200, { "Content-Type": "image/webp", "Cache-Control": "private, max-age=600" });
   });
 
-  // ---------- The saved-comments pages (D-057) ----------
-  // Plain pages drawn here, read-only, to see what each comment saved. No script runs on them,
-  // and they load nothing from anywhere else: the browser is told so (Content-Security-Policy).
   const page = (c: Context, body: string, status: 200 | 404 = 200) =>
     c.html(body, status, {
       "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
@@ -823,14 +705,10 @@ export function makeApp(deps: AppDeps): PinpointApp {
     });
   const missing = (c: Context, what: string) =>
     page(c, savedPage("Not found", html`<strong>Saved comments</strong>`, html`<h1>Not found</h1><p class="soft">${what}</p>`), 404);
-  // A picture's address for the page: signed and short-lived, like the API's (rule 4).
   const pictureUrl = (id: string) => `/files/${makeTicket<ViewData>(secret, { picture: id }).ticket}`;
 
-  // Browsers ask every page's server for a tab icon. Pinpoint has none yet: "nothing", not "missing".
   route.get("/favicon.ico", { open: "the tab icon browsers ask every server for" }, (c) => c.body(null, 204));
 
-  // Team mode: the saved pages are for signed-in people; others are sent to sign in, and brought
-  // back here after.
   app.use("/saved/*", async (c, next) => {
     if (mode === "local") return next();
     const person = await auth.signedIn(c);
@@ -864,8 +742,6 @@ export function makeApp(deps: AppDeps): PinpointApp {
     const key = project.key;
     const query = commentListQuerySchema.safeParse(c.req.query());
     if (!query.success) return missing(c, "That page of the list does not exist.");
-    // Local comments are listed apart from the demo's (design.md 15): one environment at a time,
-    // local first when it has any.
     const counts = await store.environmentCounts(key);
     const shown = query.data.environment ?? ENVIRONMENT_ORDER.find((name) => counts.some((n) => n.environment === name)) ?? "local";
     let list;
@@ -894,6 +770,5 @@ export function makeApp(deps: AppDeps): PinpointApp {
   return app;
 }
 
-// The inbox's pages run only Pinpoint's own files: no inline script, nothing from another site.
 const INBOX_CSP =
   "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";

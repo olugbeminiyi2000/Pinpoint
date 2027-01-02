@@ -1,7 +1,3 @@
-// The picture storage the tests keep pictures in (M3 step 14, D-137): a fresh folder, or, when
-// PINPOINT_TEST_PICTURES=s3, a fresh part of a bucket on the tests' MinIO (docker/, port 9010,
-// npm run db:minio:up), or on a real storage named by PINPOINT_TEST_S3_* (npm run test:account). The tests that save and show pictures take it from here, so one round
-// runs them on a bucket: PINPOINT_TEST_PICTURES=s3 npx vitest run packages/server packages/cli packages/mcp.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -16,7 +12,6 @@ export const PICTURE_KINDS = ["folder", "s3"] as const;
 export type PictureKind = (typeof PICTURE_KINDS)[number];
 
 export const TEST_BUCKET = process.env.PINPOINT_TEST_BUCKET ?? "pinpoint-test";
-// The tests' MinIO, as docker/docker-compose.yml starts it, unless the settings name another storage.
 export const TEST_S3_URL = process.env.PINPOINT_TEST_S3_URL ?? "http://127.0.0.1:9010";
 export const TEST_S3: Extract<PictureSetting, { kind: "bucket" }> = {
   kind: "bucket",
@@ -36,8 +31,6 @@ export function pictureKind(): PictureKind {
 
 export type PicturesUnderTest = { kind: PictureKind; storage: PictureStorage; drop: () => Promise<void> };
 
-// The tests' bucket, made once if it is not there. A real storage's bucket may have been made in
-// its own console, which may answer a second making in words of its own: it is there if it lists.
 export async function testBucket(): Promise<void> {
   const client = s3Client(TEST_S3);
   try {
@@ -57,7 +50,6 @@ export async function testBucket(): Promise<void> {
   }
 }
 
-// Everything under a part of the tests' bucket, deleted.
 export async function emptyPart(prefix: string): Promise<void> {
   const client = s3Client(TEST_S3);
   try {

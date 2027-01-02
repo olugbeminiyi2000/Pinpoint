@@ -1,5 +1,3 @@
-// Slowing wrong tries (attempts.ts): free tries, then waits that double up to a cap, cleared by a
-// right try, forgotten after an hour of quiet.
 import { describe, expect, it } from "vitest";
 import { Attempts, waitWords, type AttemptRules } from "../attempts";
 
@@ -17,7 +15,7 @@ describe("slowing wrong tries", () => {
     a.failed("k");
     a.failed("k");
     expect(a.check("k")).toBeNull();
-    a.failed("k"); // the third: free tries used up
+    a.failed("k");
     expect(a.check("k")).toEqual({ waitSeconds: 10 });
     pass(10_000);
     expect(a.check("k")).toBeNull();
@@ -28,7 +26,7 @@ describe("slowing wrong tries", () => {
     expect(a.check("k")).toEqual({ waitSeconds: 40 });
     pass(40_000);
     a.failed("k");
-    expect(a.check("k")).toEqual({ waitSeconds: 60 }); // 80 s, held at the cap
+    expect(a.check("k")).toEqual({ waitSeconds: 60 });
   });
 
   it("keeps each key apart, and clears one on a right try", () => {
@@ -45,7 +43,7 @@ describe("slowing wrong tries", () => {
     a.failed("k");
     a.failed("k");
     pass(3_600_001);
-    a.failed("k"); // the first of a fresh count, so still free
+    a.failed("k");
     expect(a.check("k")).toBeNull();
   });
 

@@ -1,20 +1,3 @@
-// Where the server keeps pictures, from its settings (M3 step 14, D-137), checked at start like the
-// database (store/open-store.ts):
-//
-//   unset                                  a folder on this machine: PINPOINT_PICTURE_DIR
-//   PINPOINT_PICTURE_BUCKET=s3://name      a bucket in any storage that speaks S3's language
-//   PINPOINT_PICTURE_BUCKET=s3://name/pinpoint/   the same, under one part of the bucket
-//
-// For a bucket, the storage's own settings say the rest, under the names Amazon's tools use:
-// AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY (or any other way Amazon's library finds keys, such
-// as a server's own role on AWS), AWS_REGION, and AWS_ENDPOINT_URL_S3 (or AWS_ENDPOINT_URL) for a
-// storage other than Amazon S3, such as https://<account>.r2.cloudflarestorage.com. A storage
-// reached by its own address is spoken to with the bucket's name in the path, which every one of
-// them takes; Amazon S3 itself with the name in the host, as Amazon asks.
-//
-// At start a small test file is written, read and deleted, so a bucket that is missing, keys
-// it refuses or a folder that cannot be written are said in plain words before anyone's picture
-// is lost. The words never hold the keys.
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -31,7 +14,6 @@ export type OpenedPictures = { ok: true; storage: PictureStorage; line: string }
 
 const BUCKET_FORM = 'It takes s3:// and the bucket\'s name, and may add a part of the bucket after it, as in s3://my-pictures or s3://my-pictures/pinpoint/.';
 
-// The setting for a bucket, read from the environment; null when pictures stay in the folder.
 export function bucketSetting(env: NodeJS.ProcessEnv): PictureSetting | { refused: string } | null {
   const address = env.PINPOINT_PICTURE_BUCKET?.trim();
   if (!address) return null;
@@ -65,7 +47,6 @@ async function openFolder(dir: string): Promise<OpenedPictures> {
   return { ok: true, storage: new DiskStorage(dir), line: `Pictures: in the folder ${dir}.` };
 }
 
-// Where a bucket is, for words: the storage's host, or Amazon S3 and its region.
 function whereOf(setting: Extract<PictureSetting, { kind: "bucket" }>): string {
   if (!setting.endpoint) return `Amazon S3 (${setting.region})`;
   try {
@@ -75,9 +56,6 @@ function whereOf(setting: Extract<PictureSetting, { kind: "bucket" }>): string {
   }
 }
 
-// A storage reached by its own address gets checksums only where S3 requires them: Amazon's library
-// adds one to every upload by default since early 2025, and some storages that speak S3 refuse
-// what they do not know (D-142). Amazon S3 itself keeps the library's default.
 export function s3Client(setting: Extract<PictureSetting, { kind: "bucket" }>): S3Client {
   return new S3Client({
     region: setting.region,
@@ -88,7 +66,6 @@ export function s3Client(setting: Extract<PictureSetting, { kind: "bucket" }>): 
   });
 }
 
-// What went wrong with the bucket, in plain words.
 export function bucketWords(setting: Extract<PictureSetting, { kind: "bucket" }>, error: unknown): string {
   const e = error as { name?: string; code?: string; message?: string; $metadata?: { httpStatusCode?: number } };
   const name = e.name ?? "";

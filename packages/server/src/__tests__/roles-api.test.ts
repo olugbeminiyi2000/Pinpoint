@@ -1,7 +1,3 @@
-// Roles and permissions (design.md 11.6, M3 step 2, D-102): every route says what it needs, a
-// person's role on a project decides what they may do there, an Owner holds everything, a changed
-// role counts on the next request, and every change to who may do what is recorded. Against a real
-// database, like every server test, in team mode.
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -31,7 +27,6 @@ let pictureId: string;
 
 type Someone = { person: PersonRecord; cookie: string };
 
-// A person with a browser signed in: the session is made straight in the store.
 async function someone(name: string): Promise<Someone> {
   const email = `${name.toLowerCase().replace(/\s+/g, ".")}.${crypto.randomBytes(3).toString("hex")}@example.com`;
   const person = await db.store.savePerson(email, name);
@@ -103,12 +98,10 @@ describe("every route says what it needs", () => {
     const routes = app.routes.filter((r) => r.method !== "ALL");
     expect(routes.length).toBeGreaterThan(20);
     for (const r of routes) expect(rules.has(`${r.method} ${r.path}`), `${r.method} ${r.path} has no rule`).toBe(true);
-    // Handlers for every method are only the middleware every request passes through.
     const everyMethod = [...new Set(app.routes.filter((r) => r.method === "ALL").map((r) => r.path))].sort();
     expect(everyMethod).toEqual(["/*", "/api/*", "/api/auth/*", "/saved/*"]);
   });
 
-  // An example request for each route about a project, by the route's path.
   const example = (pathname: string): string =>
     pathname.replace(/:(\w+)/g, (_, name: string) => {
       const value = { key: "sample", project: "sample", number: comment.number, id: pictureId, personId: crypto.randomUUID(), roleId: crypto.randomUUID(), keyId: crypto.randomUUID(), fingerprint: "a".repeat(64), env: "demo" }[name];
@@ -148,7 +141,6 @@ describe("every route says what it needs", () => {
     expect(asked).toContain("GET /api/comments/:number");
     expect(asked).toContain("GET /saved/:project/:number");
     expect(asked).toContain("GET /api/files/:id");
-    // The same people see it once they are on the project.
     await db.store.giveRole({ projectKey: "sample", personId: stranger.person.id, roleName: "Developer", by: owner.person.id });
     expect((await send(stranger, "GET", `/api/comments/${comment.number}`)).status).toBe(200);
     expect((await send(stranger, "GET", `/saved/sample/${comment.number}`)).status).toBe(200);
@@ -203,7 +195,6 @@ describe("a person's role on a project", () => {
     expect(await refusal(await send(rita, "POST", `/api/comments/${theirs.number}/fix`, { commit: COMMIT, note: "Done." }), 403)).toBe(
       "Your role on this project does not let you mark comments fixed. Ask one of its admins if you need to.",
     );
-    // A refusal changes nothing.
     expect(commentSchema.parse(await (await send(rita, "GET", `/api/comments/${theirs.number}`)).json()).status).toBe("open");
   });
 
@@ -215,13 +206,11 @@ describe("a person's role on a project", () => {
     const others = await newComment(owner);
     const devs = await newComment(dev);
     for (const c of [theirs, others, devs]) expect((await send(dev, "POST", `/api/comments/${c.number}/status`, { action: "answer", text: "Yes." })).status).toBe(200);
-    // Whoever answered cannot check their own answer on someone else's comment, nor can another Reviewer.
     for (const [who, c] of [[dev, others], [dev, theirs], [rita, others]] as const) {
       expect(await refusal(await send(who, "POST", `/api/comments/${c.number}/status`, { action: "accept" }), 403)).toBe(`Only whoever made ${c.number}, or an Owner or Admin, can accept it.`);
       expect(await refusal(await send(who, "POST", `/api/comments/${c.number}/status`, { action: "reopen", text: "Not right." }), 403)).toBe(`Only whoever made ${c.number}, or an Owner or Admin, can reopen it.`);
     }
     expect(commentSchema.parse(await (await send(rita, "GET", `/api/comments/${others.number}`)).json()).status).toBe("answered");
-    // The author does, whatever their role; so do an Admin and the Owner, on anyone's.
     expect(commentSchema.parse(await (await send(rita, "POST", `/api/comments/${theirs.number}/status`, { action: "accept" })).json()).status).toBe("accepted");
     expect(commentSchema.parse(await (await send(dev, "POST", `/api/comments/${devs.number}/status`, { action: "reopen", text: "Still wrong." })).json()).status).toBe("reopened");
     expect(commentSchema.parse(await (await send(ada, "POST", `/api/comments/${others.number}/status`, { action: "reopen", text: "The answer missed a case." })).json()).status).toBe("reopened");
@@ -238,7 +227,6 @@ describe("a person's role on a project", () => {
     expect(await refusal(await send(tom, "POST", `/api/comments/${mine.number}/status`, { action: "accept" }), 403)).toBe(
       "Your role on this project does not let you accept fixes or reopen comments. Ask one of its admins if you need to.",
     );
-    // Acting on anyone's comment with only accept_own still checks only one's own.
     expect(await db.store.createRole("sample", { name: "Lead reviewer", permissions: ["view", "comment", "reply", "release_any", "accept_own"] }, owner.person.id)).toMatchObject({ name: "Lead reviewer" });
     const lea = await withRole("Lea Lead", "Lead reviewer");
     expect(await refusal(await send(lea, "POST", `/api/comments/${mine.number}/status`, { action: "accept" }), 403)).toBe(`Only whoever made ${mine.number}, or an Owner or Admin, can accept it.`);
@@ -250,9 +238,9 @@ describe("a person's role on a project", () => {
       project: { key: "sample", name: "Fernleaf Goods (sample app)", app_address: "http://localhost:3461", app_addresses: ["http://localhost:3461", "http://127.0.0.1:3461"] },
       role: "Reviewer",
       permissions: ["view", "comment", "reply", "accept_own", "pass_on"],
-      space: null, // told only to those who manage the settings (9.5)
+      space: null,
       extras_most: 5,
-      appearance: { theme: "computer", accent: null, tint: false }, // theirs (D-180)
+      appearance: { theme: "computer", accent: null, tint: false },
       colours: null,
     });
     expect(projectAccessSchema.parse(await (await send(owner, "GET", "/api/projects/other/access")).json()).role).toBe("Owner");

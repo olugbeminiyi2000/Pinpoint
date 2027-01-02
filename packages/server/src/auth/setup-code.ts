@@ -1,11 +1,6 @@
-// The one-time setup code (design.md 11.6). A fresh team server has no Owner, and may already be on
-// the internet, so the setup page asks for a code the server prints in its own log at start: only
-// whoever runs the server can read it. It lives in memory only, and is gone once the first Owner is
-// made.
 import crypto from "node:crypto";
 import { sameText } from "./tokens";
 
-// No 0/O, 1/I/L: the code is read from a log and typed by hand.
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
 export function newSetupCode(): string {
@@ -14,7 +9,6 @@ export function newSetupCode(): string {
   return [0, 4, 8].map((at) => chars.slice(at, at + 4).join("")).join("-");
 }
 
-// Spaces, dashes and small letters typed by a person still match.
 function plain(code: string): string {
   return code.replace(/[\s-]/g, "").toUpperCase();
 }

@@ -1,10 +1,3 @@
-// A fresh, empty database for one test file, on Pinpoint's own Postgres (docker/, port 5434),
-// with every migration run, so test files never see each other's data and can run side by side.
-//
-// Dropping one waits for Postgres to write everything to disk first. While every file runs at once
-// that took 17 s, so a test that dropped its own database ran past its time limit. Within a full
-// run, drop() only closes the connections; the run's end drops every database it made, when the
-// machine is quiet (test-databases-setup.ts). Run any other way, drop() drops at once.
 import crypto from "node:crypto";
 import postgres from "postgres";
 import { inject } from "vitest";
@@ -23,8 +16,6 @@ export async function freshDatabase(): Promise<TestDatabase> {
   await admin.unsafe(`create database ${name}`);
   const url = new URL(ADMIN_URL);
   url.pathname = `/${name}`;
-  // Ten at most: every test file holds a database at once, and a whole round stays under the
-  // test server's hundred connections; past them a new one waits, and a test runs out of time.
   const connection = connect(url.toString(), 10);
   await migrateUp(connection.db);
   const store = new SqlStore(connection.db, postgresAccent, connection.close);

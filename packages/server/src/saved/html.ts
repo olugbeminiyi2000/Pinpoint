@@ -1,6 +1,3 @@
-// Writing HTML safely on the server (D-057). Every value put into a page through `html` is
-// escaped, so stored text ("<script>…" typed into a comment) shows as text and never runs. Only
-// what `html` itself made, or `raw`, goes in as it is.
 const SAFE = Symbol("safe html");
 
 export type Safe = { [SAFE]: true; text: string };

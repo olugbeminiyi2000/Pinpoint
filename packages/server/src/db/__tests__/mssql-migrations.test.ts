@@ -1,8 +1,3 @@
-// The SQL Server migrations' data changes, on a real SQL Server (the mssql store round). The roles
-// every project started with that pass comments on get `pass_on` (0003, D-155); a role a project
-// made itself, or one for keys, is left as it was, a role that already holds it does not hold it
-// twice, and the change runs on a database kept at SQL Server 2014's level, which has no OPENJSON,
-// so such a database reaches the start check's plain refusal (D-160).
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -21,7 +16,6 @@ afterAll(async () => {
   for (const undo of later.reverse()) await undo();
 });
 
-// The statement in 0003 that gives the roles `pass_on`: the file's last one.
 function passOnStatement(): string {
   const file = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "migrations", "mssql", "0003_passing_on.sql");
   const statements = fs.readFileSync(file, "utf8").split("--> statement-breakpoint");
@@ -56,7 +50,6 @@ describe.runIf(storeKind() === "mssql")("the migrations on SQL Server (D-155, D-
        insert into [role] ([project_id], [key], [name], [permissions]) select [id], null, N'Designer', N'["view"]' from [project] where [key] = N'KEPT';`,
     ).execute(db);
 
-    // Run twice: the second run, like a role that already held it, adds nothing.
     await sql.raw(passOnStatement()).execute(db);
     await sql.raw(passOnStatement()).execute(db);
 

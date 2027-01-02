@@ -1,14 +1,3 @@
-// Starts the Pinpoint server, or runs one of its commands on the server machine (design.md 11.6):
-//
-//   npm run start -w @pinpointjs/server                  (the database first: npm run db:up)
-//   PINPOINT_DATABASE_URL=sqlite:./pinpoint.db ...     on another database (store/open-store.ts)
-//   pinpoint-server reset-password ada@example.com     a one-time link to choose a new password
-//   pinpoint-server make-owner ada@example.com         make someone an Owner
-//
-// Starting opens the store the database address names (M3 step 13): it checks the database can be
-// reached and which it is, brings its tables or collections up to date, checks it does what the
-// store relies on (D-130), makes sure the sample project and the local people exist, then
-// serves the API, the inbox and the saved pages.
 import { serve } from "@hono/node-server";
 import { getConnInfo } from "@hono/node-server/conninfo";
 import { makeApp } from "./api/app";
@@ -27,7 +16,6 @@ const USAGE = `Usage:
   pinpoint-server make-owner <email>       make someone an Owner`;
 
 const [command, ...rest] = process.argv.slice(2);
-// A setting it cannot use stops the server with its reason alone, never a stack trace.
 const config = (() => {
   try {
     return configFrom();
@@ -36,13 +24,11 @@ const config = (() => {
     process.exit(1);
   }
 })();
-// Pinpoint's own local database is started with a command; any other is the person's to start.
 const opened = await openStore(
   config.databaseUrl,
   config.databaseUrl === DEFAULT_DATABASE_URL ? 'Start it with "npm run db:up".' : "Check PINPOINT_DATABASE_URL, and that the database is running.",
 );
 if (!opened.ok) {
-  // Why the server will not start on this database, and nothing else.
   console.error(opened.words);
   process.exit(1);
 }
@@ -67,15 +53,12 @@ if (command === "reset-password" || command === "make-owner") {
 } else {
   if (config.sampleProject) await seedProjects(store);
   const author = await store.savePerson(config.author.email, config.author.name);
-  // In local mode an agent's actions are recorded under this person (D-079); keys replace it (M3 step 4).
   const agent = await store.savePerson(AGENT_PERSON.email, AGENT_PERSON.name);
 
-  // A team server with no Owner yet prints a one-time setup code (11.6).
   const needsSetup = config.mode === "team" && !(await store.hasOwner());
   const code = needsSetup ? newSetupCode() : null;
   const setupCode = new SetupCode(code);
 
-  // Where pictures are kept, checked by writing a test file there (D-137).
   const where = "refused" in config.pictures ? { ok: false as const, words: config.pictures.refused } : await openPictures(config.pictures);
   if (!where.ok) {
     console.error(where.words);
@@ -123,8 +106,6 @@ if (command === "reset-password" || command === "make-owner") {
     }
   });
 
-  // Whole-screen pictures a project keeps only some days after the fix (9.5): removed at start and
-  // every hour after. A failure is said and tried again the next hour.
   const tidy = () =>
     void removeExpiredPictures(store, pictures, Date.now()).then(
       (removed) => removed > 0 && console.log(`Removed ${removed} whole-screen picture${removed === 1 ? "" : "s"} of comments fixed longer ago than their project keeps them.`),

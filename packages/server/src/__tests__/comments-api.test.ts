@@ -54,7 +54,6 @@ describe("making a comment", () => {
     expect(comment.code_location.source).toBe("readable");
     expect(comment.code_location.drawn_at).toMatchObject({ file: "src/components/figure-card.tsx", line: 14, tag: "p", shared: true });
     expect(comment.code_location.leading?.file).toBe("src/dashboard/components/sales-figures.tsx");
-    // Made now, as the database's clock tells it: the same moment whatever its time zone.
     expect(Math.abs(Date.parse(comment.created_at) - Date.now())).toBeLessThan(60_000);
   });
 
@@ -122,7 +121,6 @@ describe("reading comments", () => {
     const first = page.parse(await (await app.request("/api/projects/sample/comments?limit=5")).json());
     expect(first.items).toHaveLength(5);
     expect(first.next).not.toBeNull();
-    // A comment made between two pages lands on top, not in the next page.
     await send("/api/projects/sample/comments", newComment());
     const seen = first.items.map((item) => item.number);
     let next = first.next;
@@ -150,7 +148,6 @@ describe("reading comments", () => {
 });
 
 describe("pictures", () => {
-  // The smallest valid-looking WebP: the 12-byte header, then filler.
   const webp = (size: number) => {
     const bytes = new Uint8Array(size);
     bytes.set(new TextEncoder().encode("RIFF"), 0);
@@ -233,7 +230,7 @@ describe("who may call it", () => {
       key: "sample",
       name: SAMPLE_PROJECT.name,
       comment_max_chars: 5000,
-      comments_left_today: expect.any(Number), // counted down per person a day (limits-api.test.ts)
+      comments_left_today: expect.any(Number),
       shared_folders: SAMPLE_PROJECT.sharedFolders,
     });
   });

@@ -1,6 +1,3 @@
-// Signing in (design.md 11, M3 step 1): the first Owner, sign-in and sign-out, choosing a new
-// password from a one-time link, and finding who a request comes from. The inbox calls these; in
-// local mode (design.md 15) there is no sign-in and only the state answers.
 import {
   newPasswordSchema,
   setupSchema,
@@ -31,14 +28,11 @@ export type AuthDeps = {
   store: Store;
   publicUrl: string;
   setupCode: SetupCode;
-  // Who local mode's requests come from (design.md 15): they hold everything.
   localPerson: { id: string; name: string; email: string };
-  // Where the address a request came from is read; the tests give their own.
   addressOf?: (c: Context) => string;
   now?: () => number;
 };
 
-// What a route handler can read once the request is known to be signed in.
 export type AuthVariables = { person: AccountRecord };
 
 export function personOut(account: Pick<AccountRecord, "id" | "name" | "email" | "owner">): SignedInPerson {
@@ -56,27 +50,16 @@ export function makeAuth(deps: AuthDeps) {
   const startSession = async (c: Context, personId: string) => {
     const token = newToken();
     await store.createSession(personId, tokenHash(token), new Date(now() + SESSION_DAYS * DAY_MS));
-    // HttpOnly: no script, the app's or anyone's, can read it. SameSite=Lax: other sites' pages
-    // cannot make the browser send it with their requests.
     setCookie(c, SESSION_COOKIE, token, { httpOnly: true, sameSite: "Lax", secure, path: "/", maxAge: SESSION_DAYS * 24 * 60 * 60 });
   };
 
-  // The signed-in person of this request, or null.
   const signedIn = async (c: Context): Promise<AccountRecord | null> => {
     const token = getCookie(c, SESSION_COOKIE);
     if (!looksLikeToken(token)) return null;
     return store.findSession(tokenHash(token));
   };
 
-  // A request that changes something and carries the session cookie must come from Pinpoint's own
-  // pages. Browsers say which page a request comes from (Origin); another site's page can make the
-  // browser send the cookie but cannot change what Origin says (a "cross-site request forgery").
-  // A request that carries its own sign-in (a key or the widget's, `Authorization: Bearer`) is
-  // decided by that alone, never by the cookie, and no other site's page can add that header
-  // without the browser asking first (CORS), so it is not asked where it came from here.
   const sameSiteOnly: MiddlewareHandler = async (c, next) => {
-    // So is a picture sent to its upload address: the signed, short-lived address is itself the
-    // permission, and no other site's page can know it.
     const ownSignIn = /^Bearer\s/i.test(c.req.header("Authorization") ?? "") || (c.req.method === "PUT" && c.req.path.startsWith("/api/uploads/"));
     if (mode === "team" && !ownSignIn && !["GET", "HEAD", "OPTIONS"].includes(c.req.method)) {
       const origin = c.req.header("Origin");
@@ -95,7 +78,6 @@ export function makeAuth(deps: AuthDeps) {
     return refuse(c, 429, "slowed", `Too many wrong tries. Wait ${waitWords(waitSeconds)}, then try again.`);
   };
 
-  // Anyone may try: these are the way in.
   const OPEN = { open: "signing in" } as const;
 
   function routes<E extends { Variables: AuthVariables }>(app: Hono<E>, route: Router<E>) {
@@ -105,20 +87,17 @@ export function makeAuth(deps: AuthDeps) {
         mode,
         person,
         needs_setup: mode === "team" && setupCode.waiting && !(await store.hasOwner()),
-        // Theirs (D-180), so the inbox draws in their light or dark and colour from the start.
         ...(person ? { appearance: await store.appearanceOf(person.id) } : {}),
       };
       c.header("Cache-Control", "no-store");
       return c.json(state);
     });
 
-    // Every route below is for team mode.
     app.use("/api/auth/*", async (c, next) => {
       if (mode === "local") return refuse(c, 404, "local_mode", "This server runs in local mode, without sign-in.");
       await next();
     });
 
-    // The first Owner (11.6).
     route.post("/api/auth/setup", OPEN, small, async (c) => {
       const address = addressOf(c);
       const slowed = byAddress.check(`setup:${address}`);
@@ -159,8 +138,6 @@ export function makeAuth(deps: AuthDeps) {
       if (!account || !right || account.disabled) {
         byEmail.failed(email);
         byAddress.failed(address);
-        // The same words whether the email or the password was wrong: the answer does not say who
-        // has an account.
         return refuse(c, 401, "wrong_password", "The email or password is not right.");
       }
       byEmail.cleared(email);
@@ -175,7 +152,6 @@ export function makeAuth(deps: AuthDeps) {
       return c.body(null, 204);
     });
 
-    // A one-time link from `pinpoint-server reset-password` (11.6).
     route.get("/api/auth/reset/:token", OPEN, async (c) => {
       const token = c.req.param("token");
       const account = looksLikeToken(token) ? await store.findPasswordReset(tokenHash(token)) : null;
@@ -194,13 +170,11 @@ export function makeAuth(deps: AuthDeps) {
         return refuse(c, 404, "link_used", "This link has been used or has expired. Ask whoever runs the server for a new one.");
       }
       byEmail.cleared(account.email);
-      // Every other session was ended with the old password; this browser is signed in afresh.
       await startSession(c, account.id);
       return c.json(personOut(account));
     });
   }
 
-  // Team mode: the request must be signed in. The person is kept for the route (`c.get("person")`).
   const requirePerson = async <E extends { Variables: AuthVariables }>(c: Context<E>, next: Next) => {
     if (mode === "local") return next();
     const person = await signedIn(c);
@@ -220,8 +194,6 @@ async function jsonBody(c: Context): Promise<unknown> {
   }
 }
 
-// Pinpoint's own page: the address it is set up with, or the one the browser asked for (a server
-// reached as 127.0.0.1 as well as localhost). Another site's page has neither.
 export function isOwnOrigin(origin: string, host: string | undefined, publicUrl: string): boolean {
   if (origin === new URL(publicUrl).origin) return true;
   try {

@@ -1,10 +1,3 @@
-// The SQL Server store under test (D-131): a fresh database per test file on Pinpoint's own SQL
-// Server (docker/, port 1434, started with `npm run db:mssql:up`), and the situations no route
-// makes, written in SQL Server's SQL. The only test code besides the other *-under-test.ts files and
-// test-database.ts that speaks to a database.
-//
-// Each test database reads without waiting for changes still going on (READ_COMMITTED_SNAPSHOT), as
-// the start check asks of every SQL Server database (store/start-check.ts, readsDoNotWait).
 import crypto from "node:crypto";
 import type { CommentStatus } from "@pinpointjs/shared";
 import { sql } from "kysely";
@@ -32,9 +25,6 @@ export async function mssqlUnderTest(): Promise<StoreUnderTest> {
   }
   await sql`create database ${sql.id(name)}`.execute(admin.db);
   await sql`alter database ${sql.id(name)} set read_committed_snapshot on`.execute(admin.db);
-  // For tests only, as MySQL's test copy (docker/docker-compose.yml): a commit does not wait for its
-  // change to reach the disk, which on Docker's disk here took 11 ms each (D-131). A crash may lose
-  // the last moments of test data, which the tests make again anyway.
   await sql`alter database ${sql.id(name)} set delayed_durability = forced`.execute(admin.db);
   const url = new URL(MSSQL_ADMIN_URL);
   url.pathname = `/${name}`;
@@ -80,8 +70,6 @@ export async function mssqlUnderTest(): Promise<StoreUnderTest> {
       await sql`update access_key set role_id = null where id = ${keyId}`.execute(db);
     },
     async deleteRoles(projectKey, roleKey) {
-      // A key lets go of a deleted role by itself elsewhere; SQL Server leaves it to whoever deletes
-      // (migrations/mssql/0000_init.sql).
       const roles = roleKey === undefined ? sql`select id from role where project_id = ${projectId(projectKey)}` : sql`select id from role where [key] = ${roleKey} and project_id = ${projectId(projectKey)}`;
       await sql`update access_key set role_id = null where role_id in (${roles})`.execute(db);
       await sql`delete from role where id in (${roles})`.execute(db);
@@ -96,10 +84,6 @@ export async function mssqlUnderTest(): Promise<StoreUnderTest> {
       await sql`update comment set status = ${status} where number = ${number} and project_id = ${projectId(projectKey)}`.execute(db);
     },
     async holdComment(projectKey, number) {
-      // Another connection takes the comment's row lock and keeps it until released. It finds the
-      // comment by its id: SQL Server locks what a read went through, and a read by project and
-      // number can be answered from that side index alone, locking only its entry there, which a
-      // change finding the comment by its id never meets (D-131).
       let letGo!: () => void;
       const until = new Promise<void>((done) => (letGo = done));
       let holding!: () => void;
@@ -116,7 +100,6 @@ export async function mssqlUnderTest(): Promise<StoreUnderTest> {
       return {
         async waiting(count) {
           for (let waited = 0; ; waited += 50) {
-            // The sessions in this database waiting for a lock someone else holds.
             const { rows } = await sql<{ n: number }>`select count(distinct request_session_id) as n from sys.dm_tran_locks where request_status = 'WAIT' and resource_database_id = db_id(${name})`.execute(admin.db);
             if (Number(rows[0]!.n) >= count) return;
             if (waited > 10_000) throw new Error(`${count} changes never all waited on the comment`);
@@ -140,7 +123,6 @@ export async function mssqlUnderTest(): Promise<StoreUnderTest> {
     arrange,
     drop: async () => {
       await store.close();
-      // Each test file drops its own; any connection still open is sent away first.
       await sql`alter database ${sql.id(name)} set single_user with rollback immediate`.execute(admin.db);
       await sql`drop database if exists ${sql.id(name)}`.execute(admin.db);
       await admin.close();

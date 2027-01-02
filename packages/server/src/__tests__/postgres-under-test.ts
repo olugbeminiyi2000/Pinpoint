@@ -1,6 +1,3 @@
-// The Postgres store under test (D-124): a fresh database per test file (test-database.ts), and the
-// situations no route makes, written in SQL. The only test code besides test-database.ts that
-// speaks to Postgres itself.
 import type { CommentStatus } from "@pinpointjs/shared";
 import { sql as kyselySql } from "kysely";
 import postgres from "postgres";
@@ -61,7 +58,6 @@ export async function postgresUnderTest(): Promise<StoreUnderTest> {
       await sql`update comment set status = ${status} where number = ${number} and project_id = ${projectId(projectKey)}`;
     },
     async holdComment(projectKey, number) {
-      // Another connection takes the comment's row lock and keeps it until released.
       const other = postgres(db.url, { max: 2, onnotice: () => {} });
       let letGo!: () => void;
       const until = new Promise<void>((done) => (letGo = done));

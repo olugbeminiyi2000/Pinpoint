@@ -1,9 +1,3 @@
-// Slows sign-in down after a few wrong tries (design.md 21, M3 step 1). Counted twice: for the
-// email, so one account cannot be guessed at from many places, and for the address the tries come
-// from, so one place cannot try many accounts. After the free tries, each further wrong try must
-// wait twice as long as the one before, up to 15 minutes. A right password clears the email's
-// count. Kept in memory: one server process, and a restart only gives the free tries back.
-
 export type Slowed = { waitSeconds: number };
 
 type Count = { failures: number; until: number; last: number };
@@ -11,7 +5,6 @@ type Count = { failures: number; until: number; last: number };
 export type AttemptRules = { free: number; firstWaitMs: number; maxWaitMs: number; forgetAfterMs: number };
 
 export const EMAIL_RULES: AttemptRules = { free: 5, firstWaitMs: 30_000, maxWaitMs: 15 * 60_000, forgetAfterMs: 60 * 60_000 };
-// A team behind one office address shares it, so the address gets more free tries.
 export const ADDRESS_RULES: AttemptRules = { free: 20, firstWaitMs: 30_000, maxWaitMs: 15 * 60_000, forgetAfterMs: 60 * 60_000 };
 
 export class Attempts {
@@ -19,7 +12,6 @@ export class Attempts {
 
   constructor(private readonly rules: AttemptRules, private readonly now: () => number = Date.now) {}
 
-  // Null when a try may be made now; else how long to wait.
   check(key: string): Slowed | null {
     const count = this.fresh(key);
     if (!count || count.until <= this.now()) return null;
@@ -40,7 +32,6 @@ export class Attempts {
     this.counts.delete(key);
   }
 
-  // A count with no try for an hour is forgotten.
   private fresh(key: string): Count | undefined {
     const count = this.counts.get(key);
     if (count && this.now() - count.last > this.rules.forgetAfterMs && count.until <= this.now()) {
@@ -55,7 +46,6 @@ export class Attempts {
   }
 }
 
-// "2 minutes", "45 seconds": for the refusal's message.
 export function waitWords(seconds: number): string {
   if (seconds < 60) return `${seconds} second${seconds === 1 ? "" : "s"}`;
   const minutes = Math.ceil(seconds / 60);

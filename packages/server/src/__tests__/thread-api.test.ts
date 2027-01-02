@@ -1,6 +1,3 @@
-// Working on a comment through the API (design.md 9.2, 12.2, D-079): replies, claiming, fixing,
-// answering, won't do, and the list filters agents use. Against a real database, like every
-// server test.
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -60,7 +57,6 @@ async function refused(response: Response, status: number, code: string): Promis
 const status = (number: string, body: unknown, as: As = "agent") => post(`/api/comments/${number}/status`, body, as);
 
 describe("a new comment", () => {
-  // Local mode's one person may mark fixes, so their comment is cleared for agents as it is made (D-220).
   it("has a thread that starts with its making, cleared for agents by its author, and no one working on it", async () => {
     const comment = await make();
     expect(comment.claimed_by).toBeNull();
@@ -86,7 +82,6 @@ describe("replies", () => {
     ]);
   });
 
-  // Each reply takes the next place in the thread (D-129): sent together, none may take another's.
   it("sent at the same moment are all kept, each in a place of its own", async () => {
     const comment = await make();
     await db.arrange.warmUp(8);
@@ -132,8 +127,6 @@ describe("claiming and letting go", () => {
     expect(opened.thread.filter((e) => e.type === "claimed")).toHaveLength(1);
   });
 
-  // The overlap forced: the comment's row is held by another transaction, both claims arrive and
-  // wait for it, then it is let go at once. Each claim must see what the other left.
   it("two claims that both arrive while the comment is busy: still exactly one wins", async () => {
     const comment = await make();
     const n = Number(comment.number.slice(comment.number.lastIndexOf("-") + 1));
@@ -141,7 +134,6 @@ describe("claiming and letting go", () => {
     let released = false;
     try {
       const claims = [status(comment.number, { action: "claim" }), status(comment.number, { action: "claim" }, "author")];
-      // Both claims are waiting on the comment before it is let go.
       await busy.waiting(2);
       await busy.release();
       released = true;
@@ -157,7 +149,6 @@ describe("claiming and letting go", () => {
   it("only whoever claimed it can let it go; then it is open again with no one on it", async () => {
     const comment = await make();
     await ok(await status(comment.number, { action: "claim" }, "author"));
-    // The agent may let go only of its own claims.
     expect(await refused(await status(comment.number, { action: "unclaim" }), 403, "forbidden")).toBe(`Only whoever claimed ${comment.number} can let it go.`);
     const let_go = await ok(await status(comment.number, { action: "unclaim" }, "author"));
     expect(let_go.status).toBe("open");
@@ -352,18 +343,18 @@ describe("the list's filters", () => {
 
   it("by page: its addresses with a query count, a page that only starts the same does not", async () => {
     expect(await list("page=/products")).toEqual(["b", "a"]);
-    expect(await list("page=/products_old")).toEqual([]); // _ is not "any character"
-    expect(await list("page=/Products")).toEqual([]); // addresses tell capitals apart
+    expect(await list("page=/products_old")).toEqual([]);
+    expect(await list("page=/Products")).toEqual([]);
   });
 
   it("by file or folder, anywhere in the code places; a folder whose name only starts the same does not count", async () => {
     expect(await list("file=src/products")).toEqual(["b", "a"]);
     expect(await list("file=src/products/")).toEqual(["b", "a"]);
     expect(await list("file=src/products/row.tsx")).toEqual(["b"]);
-    expect(await list("file=src/layout")).toEqual(["a"]); // where it is used counts too
+    expect(await list("file=src/layout")).toEqual(["a"]);
     expect(await list("file=src/nowhere")).toEqual([]);
-    expect(await list("file=readable")).toEqual([]); // a word in the code places that is not a file name
-    expect(await list("file=src/products_old")).toEqual([]); // _ is not "any character": src/products-old is another folder
+    expect(await list("file=readable")).toEqual([]);
+    expect(await list("file=src/products_old")).toEqual([]);
   });
 
   it("filters together", async () => {
@@ -400,7 +391,7 @@ describe("the home screen's project cards", () => {
     const cardsOf = async () => projectCardsSchema.parse(await (await app.request("/api/projects")).json()).items.find((card) => card.key === "cards")!;
     expect(await cardsOf()).toEqual({ key: "cards", name: "Cards test", comments: 0, for_me: 0, waiting: 0, in_progress: 0, fixed: 0, done: 0, last_comment_at: null, role: "Owner", permissions: [...PERMISSIONS], app_address: "http://localhost:3999" });
 
-    await make({}, "cards"); // left waiting
+    await make({}, "cards");
     const worked = await make({}, "cards");
     const fixed = await make({}, "cards");
     const declined = await make({}, "cards");
@@ -409,7 +400,6 @@ describe("the home screen's project cards", () => {
     await ok(await status(fixed.number, { action: "claim" }));
     await ok(await post(`/api/comments/${fixed.number}/fix`, { commit: COMMIT, note: "Done." }));
     await ok(await status(declined.number, { action: "wont_do", text: "Kept as it is." }, "author"));
-    // Reopening is not an action yet (it comes with accepting, 12.1): set straight in the database.
     await db.arrange.setStatus("cards", Number(reopened.number.split("-").at(-1)), "reopened");
     expect(commentSchema.parse(await (await app.request(`/api/comments/${reopened.number}`)).json()).status).toBe("reopened");
 

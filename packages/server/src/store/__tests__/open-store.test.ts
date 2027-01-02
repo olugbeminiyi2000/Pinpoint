@@ -1,6 +1,3 @@
-// Opening the store from one setting (M3 step 13): which database an address names, and opening
-// it as the server does at start: set up, checked, and refused in plain words when it cannot be
-// used. SQLite runs in every round, as it needs nothing; each other database in its own round.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -25,7 +22,6 @@ afterAll(async () => {
   for (const undo of later.reverse()) await undo();
 });
 
-// The store an opening gave, closed when the file ends.
 function opened(result: Opened) {
   if (!result.ok) throw new Error(`expected the store to open, but: ${result.words}`);
   later.push(() => result.store.close());
@@ -100,7 +96,6 @@ describe("opening SQLite, as the server does at start", () => {
     });
     const { rows } = await sql<{ n: number }>`select count(*) as n from kysely_migration`.execute(raw.db);
     await raw.close();
-    // Every migration this version has, and the later one: nothing run, nothing taken away.
     expect(Number(rows[0]!.n)).toBe(fs.readdirSync(path.resolve(import.meta.dirname, "../../../migrations/sqlite")).length + 1);
   });
 });
@@ -115,7 +110,6 @@ describe("a database that cannot be reached", () => {
     expect(((await openStore("postgres://pinpoint@127.0.0.1:1/pinpoint", 'Start it with "npm run db:up".')) as { words: string }).words).toMatch(/Start it with "npm run db:up"\.$/);
   });
 
-  // SQL Server says the same for a database that does not exist as for a wrong password (seen by hand, D-135).
   it("on SQL Server, says a refused login may be a database not made yet", () => {
     const refused = new Error("Login failed for user 'sa'.");
     expect(unreachable("mssql", "127.0.0.1:1434", refused, "Check PINPOINT_DATABASE_URL, and that the database is running.")).toBe(
@@ -125,7 +119,6 @@ describe("a database that cannot be reached", () => {
     expect(unreachable("mssql", "127.0.0.1:1434", new Error("connect ECONNREFUSED"), "Check.")).toBe("Pinpoint: cannot reach the database at 127.0.0.1:1434 (connect ECONNREFUSED). Check.");
   });
 
-  // A user MySQL 8 has not signed in yet, over a connection without TLS (seen on the compose file's first start, D-141).
   it("on MySQL, says how to let a user sign in the first time", () => {
     const refused = new Error("Server requested authentication using caching_sha2_password, which needs the server's RSA public key.");
     expect(unreachable("mysql", "mysql:3306", refused, "Check PINPOINT_DATABASE_URL, and that the database is running.")).toBe(
@@ -136,8 +129,6 @@ describe("a database that cannot be reached", () => {
 });
 
 describe.runIf(kind === "postgres")("opening Postgres", () => {
-  // Each case makes a database and its tables, then opens it: in a whole round, with every other
-  // file making its own at the same moment, that has taken more than the usual 20 s, as on MySQL.
   const MAKES_A_DATABASE = 120_000;
 
   it("opens a database set up already, and refuses data a later version set up", { timeout: MAKES_A_DATABASE }, async () => {
@@ -159,8 +150,6 @@ describe.runIf(kind === "postgres")("opening Postgres", () => {
 });
 
 describe.runIf(kind === "mysql" || kind === "tidb")("opening MySQL, and TiDB through the same address", () => {
-  // It makes a database and all its tables, which takes a setup's time: in a whole round, with
-  // other files making theirs, it once took more than the usual 20 s (D-141).
   it("sets an empty database up and checks it", { timeout: 120_000 }, async () => {
     const adminUrl = kind === "tidb" ? TIDB_ADMIN_URL : MYSQL_ADMIN_URL;
     const name = `${TEST_DATABASE_PREFIX}open_${crypto.randomBytes(6).toString("hex")}`;
@@ -178,7 +167,6 @@ describe.runIf(kind === "mysql" || kind === "tidb")("opening MySQL, and TiDB thr
 });
 
 describe.runIf(kind === "mssql")("opening SQL Server", () => {
-  // Each case makes its own database and its tables, which takes a setup's time (vitest.config.ts).
   const MAKES_A_DATABASE = 120_000;
 
   async function emptyDatabase(readsWithoutWaiting: boolean) {
@@ -209,7 +197,6 @@ describe.runIf(kind === "mssql")("opening SQL Server", () => {
 });
 
 describe.runIf(kind === "mongodb")("opening MongoDB", () => {
-  // Each case makes a database and sets it up, which in a whole round has taken more than 20 s, as on Postgres.
   const SINGLE_URL = process.env.PINPOINT_TEST_MONGO_SINGLE_URL ?? "mongodb://127.0.0.1:27019/?directConnection=true";
   const address = (server: string) => {
     const url = new URL(server);
@@ -242,8 +229,6 @@ describe.runIf(kind === "mongodb")("opening MongoDB", () => {
     await mongo.close();
   });
 
-  // Data version 2 (D-155): the roles every project started with that pass comments on get
-  // `pass_on`, as the SQL migration 0015 gives them; other roles are left as they were.
   it("brings data version 1 up to 2, giving the starting Admin, Developer and Reviewer roles `pass_on`", { timeout: 120_000 }, async () => {
     const url = address(MONGO_URL);
     await dropLater(url);

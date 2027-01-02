@@ -1,7 +1,3 @@
-// Reading commit messages for comment numbers (design.md 12.3, 12.4, D-113, D-118), for the git
-// hook's route and for a deploy. Only this project's own numbers count: a number with another key
-// ("UTF-8", "OTHER-3") is passed by without a word. Each of ours is looked up as written; one with
-// no comment is said so and nothing changes. `plan` says what a commit does to a comment.
 import { firstLine, readCommitWords, type CommitLink } from "@pinpointjs/shared";
 import type { Actor, ProjectRecord, Store } from "../store/store";
 import type { CommitPlan, CommitState } from "./status-rules";
@@ -10,7 +6,6 @@ export type CommitRule = (state: CommitState, wantsFix: boolean) => CommitPlan;
 
 export async function readCommits(store: Store, project: ProjectRecord, actor: Actor, commits: { commit: string; message: string }[], rule: CommitRule): Promise<{ links: CommitLink[]; live: string[] }> {
   const links: CommitLink[] = [];
-  // Fixed here and already live: their commit was deployed where they were made.
   const live: string[] = [];
   for (const { commit, message } of commits) {
     const words = readCommitWords(message, project.key);

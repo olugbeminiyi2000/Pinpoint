@@ -1,8 +1,3 @@
-// The migrations on Postgres (D-125). Before D-125 Drizzle ran them and recorded them in its own
-// table; a database it set up, holding real comments, must be taken over as it is: the migrations it
-// ran are recorded as done and never run again (running 0000 again would fail on tables that
-// exist), and only the ones it never ran are run. Postgres only, so it lives here and not in the
-// store suite (D-124).
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -13,12 +8,10 @@ import { connect, migrateUp } from "../connect";
 
 const FOLDER = path.resolve(__dirname, "../../../migrations/postgres");
 const FILES = fs.readdirSync(FOLDER).filter((f) => f.endsWith(".sql")).sort();
-// Drizzle ran the first twelve, 0000 to 0011, before Kysely took over (D-125); the rest are Kysely's.
 const DRIZZLE_RAN = 12;
 
 const made: string[] = [];
 
-// An empty database for one case. The run's end drops it with the others (test-databases-setup.ts).
 async function emptyDatabase(): Promise<string> {
   const runId = inject("testRunId");
   const name = `${TEST_DATABASE_PREFIX}${runId ? `${runId}_` : ""}${crypto.randomBytes(6).toString("hex")}`;
@@ -32,7 +25,6 @@ async function emptyDatabase(): Promise<string> {
   return url.toString();
 }
 
-// What Drizzle did: ran the first `count` files in order and wrote one line each in its table.
 async function setUpAsDrizzleDid(url: string, count: number): Promise<void> {
   const client = new pg.Client({ connectionString: url });
   await client.connect();
@@ -67,16 +59,13 @@ afterAll(async () => {
   await admin.end();
 });
 
-// Each case makes a whole database and runs every migration a statement at a time: about a second
-// alone, but up to 17 seconds while the rest of the suite runs beside it, too near the 20 seconds
-// every other test gets. What these prove is the order and the takeover, not the speed.
 describe("the migrations on Postgres (D-125)", { timeout: 60_000 }, () => {
   it("set up an empty database, and record each one", async () => {
     const url = await emptyDatabase();
     const { db, close } = connect(url, 2);
     try {
       await migrateUp(db);
-      await migrateUp(db); // a second start finds nothing to do
+      await migrateUp(db);
     } finally {
       await close();
     }
@@ -115,8 +104,6 @@ describe("the migrations on Postgres (D-125)", { timeout: 60_000 }, () => {
     expect(await recorded(url)).toEqual(names);
   });
 
-  // Lines written in one transaction carry the same time on Postgres, and were shown in the order
-  // Postgres kept them. Taking their places keeps that order (0012, D-129).
   it("number a thread's lines already there in the order they were shown", async () => {
     const url = await emptyDatabase();
     await setUpAsDrizzleDid(url, DRIZZLE_RAN);
@@ -150,9 +137,6 @@ describe("the migrations on Postgres (D-125)", { timeout: 60_000 }, () => {
     ]);
   });
 
-  // The roles every project started with that pass comments on get the new permission (0015,
-  // D-155); a role a project made itself, or one for keys, is left as it was, and a role that
-  // already holds it does not hold it twice.
   it("give the starting Admin, Developer and Reviewer roles `pass_on`, and no other role", async () => {
     const url = await emptyDatabase();
     await setUpAsDrizzleDid(url, DRIZZLE_RAN);

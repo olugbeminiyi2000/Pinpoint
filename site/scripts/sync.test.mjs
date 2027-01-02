@@ -1,4 +1,3 @@
-// node --test scripts/: the sync's decisions (sync-lib.mjs).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { addMarks, linkCodes, linkWords, makeLinker, readCards, readLayerRows, readRoles } from "./sync-lib.mjs";
@@ -103,7 +102,6 @@ test("the layer table gives number, name, page file and status", () => {
   ]);
 });
 
-// The codes: marks where each is written out, links where each is used (D-194).
 const design = addMarks(
   [
     "## 4. The plugin",

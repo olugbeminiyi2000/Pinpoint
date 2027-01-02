@@ -6,9 +6,6 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { rules: { "no-empty": ["error", { allowEmptyCatch: true }] } },
-  // Pinpoint's own tooltip, never the browser's title box (D-067): no `title` on a tag Pinpoint draws.
-  // The widget's own timers, called bare, never as `win.setTimeout`: the freezer wraps the page's
-  // (D-186, src/real-timers.ts).
   {
     files: ["packages/widget/src/**/*.ts", "packages/widget/src/**/*.tsx"],
     ignores: ["packages/widget/src/**/__tests__/**"],
@@ -26,12 +23,10 @@ export default tseslint.config(
       ],
     },
   },
-  // The docs site's own scripts (site/scripts), run by Node, and its Astro config.
   {
     files: ["site/scripts/**/*.mjs", "site/astro.config.mjs"],
     languageOptions: { globals: { console: "readonly", process: "readonly" } },
   },
-  // Plain CommonJS files that Node runs as they are, such as the pinpoint-build command's starter.
   {
     files: ["**/*.cjs"],
     languageOptions: { sourceType: "commonjs", globals: { require: "readonly", module: "writable", __dirname: "readonly" } },

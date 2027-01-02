@@ -1,9 +1,5 @@
-// The effects used in more than one place (STYLES.md has each one's reason and numbers).
-
-/** True when the reader's computer asks for less motion: then states change at once. */
 export const lessMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Text morph: the word leaves upwards and the new one arrives from below. 150 ms, 4 px, 2 px blur. */
 export function textSwap(el: HTMLElement, text: string): void {
 	if (el.textContent === text) return;
 	if (lessMotion()) {
@@ -15,23 +11,17 @@ export function textSwap(el: HTMLElement, text: string): void {
 		el.textContent = text;
 		el.classList.remove('is-exit');
 		el.classList.add('is-enter');
-		void el.offsetWidth; // the arriving word starts below before it moves
+		void el.offsetWidth;
 		el.classList.remove('is-enter');
 	}, 150);
 }
 
-/**
- * Odometer: a number whose digits roll to their new value, each column a strip of 0 to 9.
- * A column rolls longer the further it goes, and columns start 90 ms apart from the right.
- * An invisible copy of the number gives the line its baseline and width, so the digits sit on
- * the same line as the words around them; the columns are laid exactly over it.
- */
 export function odometer(el: HTMLElement, value: number): void {
 	const digits = String(value).split('');
 	let ghost = el.querySelector<HTMLElement>(':scope > .ghost');
 	let reels = el.querySelector<HTMLElement>(':scope > .reels');
 	if (!ghost || !reels) {
-		el.textContent = ''; // the number written in the page, for readers without scripts
+		el.textContent = '';
 		ghost = document.createElement('span');
 		ghost.className = 'ghost';
 		reels = document.createElement('span');
@@ -65,10 +55,6 @@ export function odometer(el: HTMLElement, value: number): void {
 	});
 }
 
-/**
- * Genie: a sheet the size of what was taken pours into the button that took it, its sides
- * narrowing to the button as it goes. 400 ms, accelerating into the button.
- */
 export function genie(from: DOMRect, into: HTMLElement): Promise<void> {
 	if (lessMotion()) return Promise.resolve();
 	const to = into.getBoundingClientRect();
@@ -79,7 +65,6 @@ export function genie(from: DOMRect, into: HTMLElement): Promise<void> {
 	const w = right - left;
 	const h = bottom - top;
 	const pct = (x: number, size: number) => `${((x / size) * 100).toFixed(2)}%`;
-	// The sheet, and the button, as places inside the box that holds both.
 	const sL = pct(from.left - left, w), sR = pct(from.right - left, w);
 	const sT = pct(from.top - top, h), sB = pct(from.bottom - top, h);
 	const bL = pct(to.left - left, w), bR = pct(to.right - left, w);
@@ -94,9 +79,7 @@ export function genie(from: DOMRect, into: HTMLElement): Promise<void> {
 	const anim = ghost.animate(
 		[
 			{ clipPath: shape([`${sL} ${sT}`, `${sR} ${sT}`, `${sR} ${mid}`, `${sR} ${sB}`, `${sL} ${sB}`, `${sL} ${mid}`]), opacity: 0.9 },
-			// The edge nearest the button narrows to it first; the far edge is still wide.
 			{ offset: 0.45, clipPath: shape([`${bL} ${bB}`, `${bR} ${bB}`, `${sR} ${mid}`, `${sR} ${sB}`, `${sL} ${sB}`, `${sL} ${mid}`]), opacity: 0.85 },
-			// Then the rest is drawn through it.
 			{ clipPath: shape([`${bL} ${bT}`, `${bR} ${bT}`, `${bR} ${bB}`, `${bR} ${bB}`, `${bL} ${bB}`, `${bL} ${bB}`]), opacity: 0.2 },
 		],
 		{ duration: 400, easing: 'cubic-bezier(0.55, 0, 0.75, 0.2)' },

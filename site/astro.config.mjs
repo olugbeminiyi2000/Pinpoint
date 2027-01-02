@@ -1,11 +1,8 @@
 // @ts-check
-// Pinpoint's docs site (M6, D-192): Starlight, in a design of Pinpoint's own (docs/m6-docs-design.md).
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLlmsTxt from 'starlight-llms-txt';
 
-// Where the site is served, and the folder under that address: on GitHub Pages the site lives at
-// https://<owner>.github.io/Pinpoint/, so the deploy sets PINPOINT_DOCS_BASE=/Pinpoint (D-205).
 const base = (process.env.PINPOINT_DOCS_BASE ?? '/').replace(/\/?$/, '/');
 
 export default defineConfig({
@@ -15,7 +12,6 @@ export default defineConfig({
 		starlight({
 			title: 'Pinpoint',
 			favicon: '/favicon.svg',
-			// The same pin as PNG and .ico, for browsers that do not show an SVG icon (Safari), and for phones' home screens.
 			head: [
 				{ tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${base}favicon-32.png` } },
 				{ tag: 'link', attrs: { rel: 'alternate icon', href: `${base}favicon.ico` } },
@@ -44,7 +40,6 @@ export default defineConfig({
 				styleOverrides: {
 					borderRadius: '0.75rem',
 					codeFontFamily: 'var(--sl-font-mono)',
-					// The panels take the site's own colours, so dark is true black, not the theme's blue-grey.
 					codeBackground: 'var(--pp-panel)',
 					borderColor: 'var(--sl-color-hairline-light)',
 					frames: {
@@ -59,8 +54,6 @@ export default defineConfig({
 			},
 			tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
 			sidebar: [
-				// In the order a reader goes: why and a first try, then on their own computer, then with
-				// hosted services, then for a team on the internet (D-195).
 				{ label: 'Start here', items: [{ label: 'Home', link: '/' }, { slug: 'start/why' }, { slug: 'start/sample' }, { slug: 'start/quickstart' }] },
 				{
 					label: 'On your computer',

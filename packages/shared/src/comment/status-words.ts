@@ -1,5 +1,3 @@
-// A comment's status in plain words, as the brief, the comments folder, the MCP server and the
-// saved pages say it (design.md 12.1). One list, so every place says the same.
 import type { CommentStatus } from "./comment-schemas";
 
 export const STATUS_WORDS: Record<CommentStatus, string> = {

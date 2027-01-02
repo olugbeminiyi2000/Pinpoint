@@ -1,5 +1,3 @@
-// A project's key: short, lowercase, safe in an address and a file name ("sample", "shop").
-// Its upper-case form starts each comment number ("SAMPLE-12").
 import { z } from "zod";
 import { PROJECT_KEY_PATTERN } from "./project-key-pattern";
 

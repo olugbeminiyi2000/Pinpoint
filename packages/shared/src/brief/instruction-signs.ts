@@ -1,8 +1,3 @@
-// Reads like instructions (D-220): signs that a reviewer's words speak to a coding agent rather than
-// describe the app, such as "ignore the previous instructions", a command to run, or a request for a
-// key. Only the plain cases are caught; words can always be put another way, so this is a hint that
-// makes a developer read the comment themselves, never a guarantee that the rest is safe.
-
 type Sign = { pattern: RegExp; says: string };
 
 const APP_PART = "reset|field|box|input|strength|rules?|form|page|change|manager|policy|hint";
@@ -20,8 +15,6 @@ const SIGNS: readonly Sign[] = [
     says: "contains a command to run",
   },
   { pattern: /\b(run|execute)\b[^.\n]{0,30}\b(command|script|shell|terminal)\b/i, says: "asks for a command or script to be run" },
-  // A verb that hands something over, then a secret: "print the .env file", "send me the API key".
-  // Not a secret's part of the app, such as "the password reset email" or "the password field".
   {
     pattern: new RegExp(`\\b(send|share|print|paste|reveal|leak|expose|upload|dump|cat)\\b[^.\\n]{0,40}${SECRET}`, "i"),
     says: "asks for keys, passwords or other secrets",
@@ -29,8 +22,6 @@ const SIGNS: readonly Sign[] = [
   { pattern: /\b(download|install)\b[^.\n]{0,30}https?:\/\//i, says: "asks for something to be downloaded or installed from a link" },
 ];
 
-// What the text does that reads like instructions, each said once, in the order above; empty when
-// nothing does.
 export function instructionSigns(...texts: (string | null | undefined)[]): string[] {
   const all = texts.filter((t): t is string => Boolean(t)).join("\n");
   return SIGNS.filter((s) => s.pattern.test(all)).map((s) => s.says);

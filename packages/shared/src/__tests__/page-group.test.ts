@@ -11,7 +11,7 @@ describe("a page's group (D-077, D-150)", () => {
     expect(pageGroupOf("/users/3f2b8c1e-9a7d-4e5f-8b6a-1c2d3e4f5a6b")).toBe("/users/*");
     expect(pageGroupOf("/things/64b7f0c2a1e3d4b5c6a7f8e9")).toBe("/things/*");
     expect(pageGroupOf("/blog/my-first-post")).toBe("/blog/my-first-post");
-    expect(pageGroupOf("/settings/v2")).toBe("/settings/v2"); // one digit is a word's
+    expect(pageGroupOf("/settings/v2")).toBe("/settings/v2");
     expect(pageGroupOf("/acme/overview")).toBe("/acme/overview");
   });
 
@@ -46,8 +46,8 @@ describe("a page's group (D-077, D-150)", () => {
     expect(pageGroupOf("/store/x/overview", names)).toBe("Overview");
     expect(pageGroupOf("/docs", names)).toBe("Docs");
     expect(pageGroupOf("/docs/a/b/c", names)).toBe("Docs");
-    expect(pageGroupOf("/blog", names)).toBe("/blog"); // * needs a part
-    expect(pageGroupOf("/blog/a/b", names)).toBe("/blog/a/b"); // and only one
+    expect(pageGroupOf("/blog", names)).toBe("/blog");
+    expect(pageGroupOf("/blog/a/b", names)).toBe("/blog/a/b");
   });
 
   it("matches a pattern part by part, never by the letters it starts with", () => {

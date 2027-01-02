@@ -1,4 +1,3 @@
-// The brief (design.md 14.5, D-081): what an agent reads for one comment.
 import { describe, expect, it } from "vitest";
 import { exampleAnchor, exampleComment, examplePlace } from "../../testing/examples";
 import type { ThreadEvent } from "../../comment/comment-schemas";
@@ -90,7 +89,6 @@ When you commit the fix, write \`Fixes SAMPLE-12\` in the commit message, so Pin
     for (const status of ["open", "in_progress", "reopened"] as const) expect(formatBrief(exampleComment({ status }))).toContain(ending);
     for (const status of ["fixed", "live", "accepted", "answered", "wont_do"] as const) expect(formatBrief(exampleComment({ status }))).not.toContain(ending);
     expect(formatBrief(exampleComment({ number: "SHOP-7" }))).toContain("write `Fixes SHOP-7` in the commit message");
-    // What it tells the agent to write is what the hook reads as the fix.
     const advice = formatBrief(exampleComment({ number: "SHOP-7" })).match(/write `([^`]+)`/)![1]!;
     expect(readCommitWords(`Show refunds\n\n${advice}`)).toEqual({ fixes: ["SHOP-7"], mentions: [] });
   });
@@ -145,7 +143,6 @@ describe("where it is", () => {
   });
 });
 
-// What M5 found on the real app's briefs (T-12 to T-14, T-21, D-188).
 describe("a brief from a real app stays short", () => {
   const at = (s: number) => new Date(Date.UTC(2026, 11, 18, 9, 0, s)).toISOString();
   const req = (url: string, s: number, ms: number | null = 10, status: number | null = 200) => ({ method: "GET", url, status, ms, bytes: null, at: at(s) });

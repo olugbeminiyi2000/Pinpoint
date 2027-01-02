@@ -1,5 +1,3 @@
-// What a person may do to a comment (D-080, D-108, D-153, D-157): the one rule the inbox and the
-// widget's pins both offer from, so a pin shows what the inbox shows. The server checks again.
 import { describe, expect, it } from "vitest";
 import type { Permission } from "../../account/account-schemas";
 import type { CommentStatus } from "../comment-schemas";
@@ -43,14 +41,10 @@ describe("what a person may do to a comment", () => {
   it("moves on someone else's work in progress only for whoever it was passed on to, or an Owner or Admin (D-177)", () => {
     const developer: Permission[] = ["view", "reply", "claim", "fix", "answer", "wont_do", "accept", "pass_on"];
     const question = { kind: "question" as const };
-    // Someone else's: nothing moves it on; talking is not an action here.
     expect(allowedActions(facts("in_progress", question), developer)).toEqual([]);
-    // Their own, or passed on to them: all of it.
     expect(allowedActions(facts("in_progress", { ...question, claimedByMe: true }), developer)).toEqual(["fix", "answer", "unclaim", "pass", "wont_do"]);
     expect(allowedActions(facts("in_progress", { ...question, passedToMe: true }), developer)).toEqual(["fix", "answer", "pass", "wont_do"]);
-    // An Owner or Admin: all of it, letting go too.
     expect(allowedActions(facts("in_progress", question), ALL)).toEqual(["fix", "answer", "unclaim", "pass", "wont_do"]);
-    // Open, reopened and fixed comments are anyone's who holds the right.
     expect(allowedActions(facts("open", question), developer)).toEqual(["claim", "answer", "pass", "wont_do"]);
     expect(allowedActions(facts("reopened"), developer)).toEqual(["claim", "pass", "wont_do"]);
     expect(allowedActions(facts("fixed"), developer)).toEqual(["pass"]);
@@ -58,13 +52,10 @@ describe("what a person may do to a comment", () => {
 
   it("checks a fix or an answer only for the comment's author, or an Owner or Admin (D-182)", () => {
     const developer: Permission[] = ["view", "reply", "claim", "fix", "answer", "wont_do", "accept", "pass_on"];
-    // Whoever fixed or answered someone else's comment does not check their own work.
     for (const status of ["fixed", "live", "answered", "wont_do"] as const) expect(allowedActions(facts(status), developer)).not.toContain("reopen");
     expect(allowedActions(facts("answered"), developer)).toEqual(["pass"]);
-    // On their own comment they do, as anyone may who holds a right to accept.
     expect(allowedActions(facts("answered", { madeByMe: true }), developer)).toEqual(["accept", "reopen", "pass"]);
     expect(allowedActions(facts("wont_do", { madeByMe: true }), developer)).toEqual(["reopen"]);
-    // An Owner or Admin on anyone's; letting go of anyone's alone, without accept, is not enough.
     expect(allowedActions(facts("answered"), ALL)).toEqual(["accept", "reopen", "pass"]);
     expect(allowedActions(facts("answered"), ["view", "release_any", "accept_own"])).toEqual([]);
     expect(allowedActions(facts("answered", { madeByMe: true }), ["view", "release_any"])).toEqual([]);

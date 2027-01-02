@@ -1,5 +1,3 @@
-// Cleared for agents (D-220): what an agent sees of a comment a developer has not cleared yet, and
-// how the clearing shows in the brief's thread.
 import { describe, expect, it } from "vitest";
 import { exampleComment } from "../testing/examples";
 import type { ThreadEvent } from "../comment/comment-schemas";

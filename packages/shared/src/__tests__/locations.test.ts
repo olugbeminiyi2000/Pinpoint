@@ -48,7 +48,6 @@ describe("readable locations (local development mode)", () => {
   });
 
   it("does not repeat a library element's own place as a use (D-049)", () => {
-    // A menu item drawn by a library carries the id of where the app used it; the chain holds it too.
     const anchor = exampleAnchor({ pp_id: "src/shell/components/account-menu.tsx:25:12", usage_chain: ["src/shell/components/account-menu.tsx:25:12", "src/shell/components/top-bar.tsx:9:4"] });
     const location = readableLocations(anchor, "div", SHARED)!;
     expect(location.drawn_at?.file).toBe("src/shell/components/account-menu.tsx");

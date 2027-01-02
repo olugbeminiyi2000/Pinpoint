@@ -1,7 +1,4 @@
 /// <reference lib="dom" />
-// Shrinks an image chosen to add to a comment (D-156; the widget's new-comment box too, D-169) to WebP no longer than EXTRA_IMAGE_MAX_SIDE on
-// its long side and no larger than EXTRA_IMAGE_MAX_BYTES, in the browser, before it is sent: smaller
-// first by quality, then by size. What the browser cannot read is refused with plain words.
 import { EXTRA_IMAGE_MAX_BYTES, EXTRA_IMAGE_MAX_SIDE } from "../limits";
 
 export type Shrunk = { blob: Blob; width: number; height: number };

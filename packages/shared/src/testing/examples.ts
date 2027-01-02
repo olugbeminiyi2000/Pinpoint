@@ -1,5 +1,3 @@
-// Made-up examples of the shared shapes, for tests in every package. They describe the sample
-// app (a made-up shop), never a real app (CLAUDE.md, rule 9).
 import type { Anchor } from "../capture/anchor-schema";
 import type { Location } from "../comment/code-location-schema";
 import type { Comment, NewComment } from "../comment/comment-schemas";
@@ -59,14 +57,10 @@ export function exampleNewComment(overrides: Partial<NewComment> = {}): NewComme
   };
 }
 
-// A place in the sample app's code, as the server works it out from a readable id.
 export function examplePlace(file: string, line: number, overrides: Partial<Location> = {}): Location {
   return { id: `${file}:${line}:4`, file, line, col: 4, tag: null, component: null, shared: false, ...overrides };
 }
 
-// A saved comment, as the server gives it back: made from exampleNewComment, open, with its places
-// worked out (the figure card is in the shared folder src/components, so the brief leads with
-// where the dashboard uses it).
 export function exampleComment(overrides: Partial<Comment> = {}): Comment {
   const made = exampleNewComment();
   const drawnAt = examplePlace("src/components/figure-card.tsx", 14, { tag: "p", component: "FigureCard", shared: true });

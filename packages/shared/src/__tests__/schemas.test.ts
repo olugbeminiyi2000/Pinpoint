@@ -96,7 +96,7 @@ describe("a new comment", () => {
     expect(newCommentSchema.parse(exampleNewComment({ title: "  Refund button is hidden " })).title).toBe("Refund button is hidden");
     expect(newCommentSchema.parse(exampleNewComment({ title: null })).title).toBeNull();
     expect(firstPath(newCommentSchema.safeParse(exampleNewComment({ title: "x".repeat(121) })))).toBe("title");
-    expect(firstPath(newCommentSchema.safeParse(exampleNewComment({ title: "   " })))).toBe("title"); // none is null, never empty
+    expect(firstPath(newCommentSchema.safeParse(exampleNewComment({ title: "   " })))).toBe("title");
   });
 
   it("refuses a comment without a client id, which keeps retries from making two", () => {
@@ -149,7 +149,6 @@ describe("small shapes", () => {
   it("takes only WebP pictures, at most 1600 pixels wide", () => {
     const upload = { comment: "SAMPLE-1", kind: "close_up", width: 400, height: 120, bytes: 9000, content_type: "image/webp", mixed: false };
     expect(uploadRequestSchema.safeParse(upload).success).toBe(true);
-    // Whether the page changed while it was copied is always said (D-063).
     const unsaid: Partial<typeof upload> = { ...upload };
     delete unsaid.mixed;
     expect(firstPath(uploadRequestSchema.safeParse(unsaid))).toBe("mixed");

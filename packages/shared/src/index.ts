@@ -1,6 +1,3 @@
-// Types, zod schemas, the brief formatter, the anchor and scoring code (design.md 7, 8, 14.5).
-// Every shape that crosses from one part of Pinpoint to another is a zod schema here, and its
-// type is read from the schema (CLAUDE.md: never copy a type by hand).
 export * from "./account/account-schemas";
 export * from "./api/api-schemas";
 export * from "./brief/format-brief";

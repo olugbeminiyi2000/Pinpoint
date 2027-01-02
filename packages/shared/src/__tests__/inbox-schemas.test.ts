@@ -1,5 +1,3 @@
-// The inbox's own small schemas (13.1, M4 step 3) read the server's answers: every part they read
-// is one the server's full schemas give, with the same values, so the two never drift apart.
 import { describe, expect, it } from "vitest";
 import { commentFacetsSchema, commentKindSchema, commentSchema, commentStatusSchema, commentSummarySchema, environmentNameSchema } from "../comment/comment-schemas";
 import { chosenCommentSchema, COMMENT_KINDS, COMMENT_STATUSES, commentCountsSchema, commentLineSchema, ENVIRONMENTS } from "../inbox/inbox-schemas";

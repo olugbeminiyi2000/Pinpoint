@@ -8,16 +8,16 @@ describe("the words a comment is found by (13.2, D-149)", () => {
     expect(wordsOf("companies")).toEqual(["company"]);
     expect(wordsOf("stopped running")).toEqual(["stop", "run"]);
     expect(wordsOf("classes bus analysis")).toEqual(["class", "bus", "analysis"]);
-    expect(wordsOf("filling")).toEqual(["fill"]); // ll stays
-    expect(wordsOf("bed sing")).toEqual(["bed", "sing"]); // too short to cut
+    expect(wordsOf("filling")).toEqual(["fill"]);
+    expect(wordsOf("bed sing")).toEqual(["bed", "sing"]);
   });
 
   it("takes letters and digits as words, parts at anything else, and leaves out common words", () => {
     expect(wordsOf("src/components/page-header.tsx")).toEqual(["src", "component", "page", "header", "tsx"]);
     expect(wordsOf("The total is wrong on the 404 page")).toEqual(["total", "wrong", "404", "page"]);
     expect(wordsOf("a the of")).toEqual([]);
-    expect(wordsOf(`${"x".repeat(41)} ok`)).toEqual(["ok"]); // a word too long to be one
-    expect(wordsOf("数据 報告")).toEqual(["数据", "報告"]); // any alphabet
+    expect(wordsOf(`${"x".repeat(41)} ok`)).toEqual(["ok"]);
+    expect(wordsOf("数据 報告")).toEqual(["数据", "報告"]);
   });
 
   it("keeps a word with digits as it is", () => {
@@ -64,23 +64,23 @@ describe("words a typo away", () => {
 
   it("counts a letter changed, added, taken away, or two swapped as one change", () => {
     expect(editDistance("turnovr", "turnover", 2)).toBe(1);
-    expect(editDistance("budegt", "budget", 2)).toBe(1); // swapped
+    expect(editDistance("budegt", "budget", 2)).toBe(1);
     expect(editDistance("revnue", "revenue", 2)).toBe(1);
     expect(editDistance("kitten", "sitting", 5)).toBe(3);
-    expect(editDistance("a", "abcdef", 2)).toBe(3); // too far: not worked out
+    expect(editDistance("a", "abcdef", 2)).toBe(3);
   });
 
   it("finds the project's words a searched word may mean, the word itself first", () => {
     expect(closeWords("turnovr", known, false)).toEqual(["turnovr", "turnover"]);
     expect(closeWords("budget", known, false)).toEqual(["budget"]);
-    expect(closeWords("cat", known, false)).toEqual(["cat"]); // no typo in a word of 3 letters
+    expect(closeWords("cat", known, false)).toEqual(["cat"]);
     expect(closeWords("overveiw", known, false)).toEqual(["overveiw", "overview"]);
   });
 
   it("adds the words a still-growing word starts", () => {
     expect(closeWords("over", known, true)).toEqual(["over", "overall", "overview"]);
     expect(closeWords("over", known, false)).toEqual(["over"]);
-    expect(closeWords("o", known, true)).toEqual(["o"]); // one letter starts too much
+    expect(closeWords("o", known, true)).toEqual(["o"]);
   });
 
   it("gives at most a set number", () => {

@@ -1,4 +1,3 @@
-// What a commit message says about comments (design.md 12.4, D-113).
 import { describe, expect, it } from "vitest";
 import { firstLine, isProjectNumber, readCommitWords } from "../commit-words";
 
@@ -13,7 +12,6 @@ describe("reading a commit message", () => {
   it("only mentions a number written without those words", () => {
     expect(readCommitWords("Tidy the chart, see SAMPLE-12")).toEqual({ fixes: [], mentions: ["SAMPLE-12"] });
     expect(readCommitWords("Fixes SAMPLE-1; also touches SAMPLE-2")).toEqual({ fixes: ["SAMPLE-1"], mentions: ["SAMPLE-2"] });
-    // A list ends where something other than a joining word comes.
     expect(readCommitWords("Fixes SAMPLE-1 in the chart, SAMPLE-2 later")).toEqual({ fixes: ["SAMPLE-1"], mentions: ["SAMPLE-2"] });
   });
 

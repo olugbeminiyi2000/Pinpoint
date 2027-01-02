@@ -1,5 +1,3 @@
-// Reads like instructions (D-220): the plain signs that a reviewer's words speak to a coding agent,
-// and no sign in the everyday words reviewers write about an app.
 import { describe, expect, it } from "vitest";
 import { exampleComment } from "../../testing/examples";
 import { formatBrief, WORKING_SAFELY } from "../format-brief";
@@ -65,7 +63,6 @@ describe("in the brief", () => {
     expect(brief).toContain("- It contains a command to run.");
   });
 
-  // Working safely (D-221): in every brief, before the reviewer's words, the same each time.
   it("always opens with Working safely, before the reviewer's words", () => {
     const brief = formatBrief(exampleComment(), { pictures: "use get_picture" });
     expect(brief).toContain(["## Working safely", ...WORKING_SAFELY].join("\n"));

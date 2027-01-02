@@ -1,9 +1,6 @@
-// A chosen main colour made readable (D-180): whatever is picked, both themes keep 4.5:1 or more
-// against every surface and the words drawn on it, moving only the lightness, by the least.
 import { describe, expect, it } from "vitest";
 import { accentVariables, appearanceVariables, contrast, DEFAULT_ACCENT, luminance, readableAccent, READABLE as USED, tintColours, TINTED } from "../appearance/readable-accent";
 
-// WCAG 2.2 AA for words (1.4.3): written here, not read from the code under test.
 const READABLE = 4.5;
 import { appearanceOut, appearanceSchema } from "../account/account-schemas";
 
@@ -25,13 +22,12 @@ describe("WCAG contrast", () => {
     expect(contrast("#000000", "#ffffff")).toBe(21);
     expect(contrast("#2f5bd3", "#2f5bd3")).toBe(1);
     expect(contrast("#ffffff", "#000000")).toBe(contrast("#000000", "#ffffff"));
-    expect(Math.round(contrast("#767676", "#ffffff") * 100) / 100).toBe(4.54); // the well-known lightest grey that passes on white
+    expect(Math.round(contrast("#767676", "#ffffff") * 100) / 100).toBe(4.54);
     expect(luminance("#ffffff")).toBe(1);
   });
 });
 
 describe("a chosen main colour, made readable (D-180)", () => {
-  // Pale, bright, dark, grey and Pinpoint's own: every one passes in both themes.
   const picks = ["#ffeb3b", "#00e5ff", "#e4572e", "#0f766e", "#7c3aed", "#111111", "#f5f5f5", "#808080", DEFAULT_ACCENT, "#ff00ff"];
 
   it.each(picks)("%s reads at 4.5:1 or more on every surface of both themes, and with its own words", (pick) => {
@@ -40,7 +36,6 @@ describe("a chosen main colour, made readable (D-180)", () => {
     for (const surface of DARK) expect(contrast(dark.accent, surface)).toBeGreaterThanOrEqual(READABLE);
     expect(contrast(light.accent, light.ink)).toBeGreaterThanOrEqual(READABLE);
     expect(contrast(dark.accent, dark.ink)).toBeGreaterThanOrEqual(READABLE);
-    // The hover colour reads with the words too.
     expect(contrast(light.strong, light.ink)).toBeGreaterThanOrEqual(READABLE);
     expect(contrast(dark.strong, dark.ink)).toBeGreaterThanOrEqual(READABLE);
     expect(light.ratio).toBeGreaterThanOrEqual(READABLE);
@@ -50,7 +45,7 @@ describe("a chosen main colour, made readable (D-180)", () => {
   it("keeps a colour that already reads as it is, and says so", () => {
     const own = readableAccent(DEFAULT_ACCENT);
     expect([own.light.accent, own.light.changed]).toEqual([DEFAULT_ACCENT, false]);
-    expect(own.dark.changed).toBe(true); // too dark to read on dark surfaces
+    expect(own.dark.changed).toBe(true);
   });
 
   it("moves only the lightness: darker for light surfaces, lighter for dark ones, keeping the hue", () => {
@@ -64,7 +59,6 @@ describe("a chosen main colour, made readable (D-180)", () => {
   });
 
   it("moves by the least that passes: one step less would not", () => {
-    // Its worst ratio sits just over the line, not far past it, in both themes.
     for (const pick of ["#ffeb3b", "#00e5ff", "#f5f5f5"]) expect(readableAccent(pick).light.ratio).toBeLessThan(READABLE + 0.4);
     for (const pick of ["#111111", "#1e1b4b", DEFAULT_ACCENT]) expect(readableAccent(pick).dark.ratio).toBeLessThan(READABLE + 0.4);
   });
@@ -86,7 +80,6 @@ describe("the appearance as sent and kept", () => {
     expect(appearanceSchema.parse({ theme: "dark", accent: "#E4572E" })).toEqual({ theme: "dark", accent: "#e4572e" });
     expect(appearanceSchema.parse({ theme: "dark", accent: null, tint: true })).toEqual({ theme: "dark", accent: null, tint: true });
     expect(appearanceSchema.safeParse({ theme: "dark", accent: null, tint: "yes" }).success).toBe(false);
-    // A store may keep the tint as 1 or true (SQLite, MySQL), and anything else reads as off.
     expect(appearanceOut({ theme: null, accent: null, tint: 1 }).tint).toBe(true);
     expect(appearanceOut({ theme: null, accent: null, tint: true }).tint).toBe(true);
     expect(appearanceOut({ theme: null, accent: null, tint: 0 }).tint).toBe(false);
@@ -98,7 +91,6 @@ describe("the appearance as sent and kept", () => {
   });
 });
 
-// Pinpoint's own colours, as tokens.css holds them: written here, not read from the code under test.
 const OWN: Record<string, [string, string]> = {
   page: ["#f6f7f9", "#0e1117"], panel: ["#ffffff", "#161b25"], field: ["#ffffff", "#0e1117"], raised: ["#f8f9fb", "#1a202b"],
   sunken: ["#f1f3f6", "#1c222e"], shimmer: ["#e7eaef", "#272e3c"], ink: ["#1d2433", "#e6e9f0"], soft: ["#5b6475", "#a3abbb"],
@@ -106,9 +98,7 @@ const OWN: Record<string, [string, string]> = {
 };
 const SURFACES = ["page", "panel", "field", "raised", "sunken", "shimmer"];
 const WORDS = ["ink", "soft", "faint", "line", "line-strong"];
-// The colours that say where a comment stands and other meanings, which never take the tint.
 const MEANINGS: [string, string][] = [["#b93815", "#ff9c6e"], ["#166534", "#6fdc98"], ["#b42318", "#ff8a80"], ["#93370d", "#f8b26a"], ["#2f5bd3", "#7c9cff"], ["#f97316", "#fb923c"], ["#16a34a", "#4ade80"], ["#c3cad6", "#4a5366"]];
-// 24 hues round the wheel, and the offered colours, black, white and a pale yellow.
 const PICKS = Array.from({ length: 24 }, (_, n) => {
   const h = (n * 15) / 360;
   const f = (k: number) => {
@@ -129,7 +119,6 @@ describe("the page in the colour too (D-183)", () => {
           for (const word of WORDS) expect(contrast(t[word]!, t[surface]!), `${pick} ${side} ${word} on ${surface}`).toBeGreaterThanOrEqual(contrast(OWN[word]![at], OWN[surface]![at]) - 0.005);
           for (const meaning of MEANINGS) expect(contrast(meaning[at], t[surface]!), `${pick} ${side} ${meaning[at]} on ${surface}`).toBeGreaterThanOrEqual(contrast(meaning[at], OWN[surface]![at]) - 0.005);
         }
-        // Words stay at AA on every surface.
         for (const surface of SURFACES) for (const word of ["ink", "soft"]) expect(contrast(t[word]!, t[surface]!)).toBeGreaterThanOrEqual(READABLE);
       }
     }
@@ -139,7 +128,6 @@ describe("the page in the colour too (D-183)", () => {
     const teal = tintColours("#0f766e");
     expect(teal.light.page).not.toBe(OWN.page![0]);
     expect(teal.dark.page).not.toBe(OWN.page![1]);
-    // Its hue moves from Pinpoint's blue-grey toward the colour picked.
     const apart = (a: string) => Math.abs(hue(a) - hue("#0f766e"));
     expect(apart(teal.light.page!)).toBeLessThan(apart(OWN.page![0]) / 2);
     expect(apart(teal.dark.page!)).toBeLessThan(apart(OWN.page![1]) / 2);

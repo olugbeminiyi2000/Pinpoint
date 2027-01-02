@@ -1,5 +1,3 @@
-// Bundles the widget for the browser: one script the loader adds to the page (dist/widget.js),
-// and the two fonts the server hands out next to it (dist/fonts). Run by "npm run build".
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -9,7 +7,6 @@ import { visibleMediaPatch } from "./media-patch.mjs";
 
 const require = createRequire(import.meta.url);
 
-// The picture library's patch: see media-patch.mjs.
 const mediaPatch = visibleMediaPatch();
 
 await build({

@@ -3,7 +3,6 @@ import { exampleNewComment } from "@pinpointjs/shared/testing";
 import type { Comment } from "@pinpointjs/shared";
 import { apiClient, SendError, type ApiClient as WholeClient, type NewExtra } from "../api-client";
 
-// The outbox uses only the calls that send; the stand-ins give those and the project.
 type ApiClient = Pick<WholeClient, "project" | "createComment" | "uploadPicture" | "signOut"> & { addExtra?: WholeClient["addExtra"] };
 const withExtras = (api: ApiClient) => ({ addExtra: async () => {}, ...api });
 import { makeOutbox, PICTURE_TRIES, type Sending } from "../outbox";
@@ -25,8 +24,6 @@ describe("the API client", () => {
     expect((error as SendError).message).toBe("Pinpoint can't connect right now.");
   });
   it("says when the server runs but the page's address is not the project's (D-191)", async () => {
-    // The browser refuses the answer to the page; a request whose answer the page does not read
-    // still reaches the server.
     const fetched = vi.fn(async (url: string, init?: RequestInit) => {
       if (init?.mode === "no-cors") return new Response(null, { status: 200 });
       throw new TypeError("Failed to fetch");
@@ -125,7 +122,6 @@ describe("the API client", () => {
 describe("the API client's calls for the pins (6.6, D-157)", () => {
   const full = { number: "SAMPLE-3", status: "open", kind: "bug", text: "Broken", created_at: "2026-12-01T10:00:00.000Z", author: { name: "Rita" }, thread: [], steps: [], anchor: { pp_id: "x" }, page: { url: "http://localhost:3461/" } };
   const pin = { ...full, title: null, anchor: { selector: "main" }, mine: { made: false, claimed: false, passed: false }, close_up: null };
-  // Every call made, by its address, how it was sent, the sign-in and the body.
   const answering = (body: unknown, status = 200) => {
     const calls: { url: string; method: string; auth: string | undefined; body: unknown }[] = [];
     globalThis.fetch = vi.fn(async (url: string, init: RequestInit) => {
@@ -142,7 +138,7 @@ describe("the API client's calls for the pins (6.6, D-157)", () => {
     expect(await api().pins("demo", "/orders?id=7")).toEqual({ items: [pin], more: true });
     expect(calls[0]).toMatchObject({ url: `${SERVER}/api/projects/sample/pins?env=demo&page=%2Forders%3Fid%3D7`, method: "GET", auth: "Bearer ppw_abc" });
     answering({ items: [pin], more: "yes" });
-    expect((await api().pins("demo", "/")).more).toBe(false); // only a plain true counts
+    expect((await api().pins("demo", "/")).more).toBe(false);
   });
   it("reads what the person holds, keeping only words", async () => {
     const calls = answering({ permissions: ["view", "reply", 7] });

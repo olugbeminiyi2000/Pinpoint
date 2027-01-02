@@ -1,8 +1,3 @@
-// Where each pin goes (6.6, D-157): its part of the page found again once for all the pins (A9),
-// again a moment after the page changes (an app redraws, a list loads), and its box read again on
-// every scroll and resize, so the pin moves with the part. A part found but with nothing to see (in
-// a closed menu or tab), a part whose code draws nothing on the page now (a closed tooltip or panel)
-// and a part not found go to the panel's "Could not place", each with its own words (D-187).
 import type { Pin } from "@pinpointjs/shared";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { findElement, notDrawn, shown, tablePage, type Found } from "./find-element";
@@ -21,7 +16,6 @@ export function placeAll(pins: readonly Pin[], doc: Document, ours: (node: Event
   return places;
 }
 
-// `frame` changes whenever the pins' boxes should be read again.
 export function usePlaces(pins: readonly Pin[] | null, win: Window, ours: (node: EventTarget | null) => boolean): { places: Map<string, Place>; frame: number } {
   const [changed, setChanged] = useState(0);
   const [frame, setFrame] = useState(0);
@@ -31,7 +25,6 @@ export function usePlaces(pins: readonly Pin[] | null, win: Window, ours: (node:
     if (!pins || pins.length === 0) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let drawing = 0;
-    // Pinpoint's own changes (its pins, its panel) are not the page changing.
     const observer = new MutationObserver((records) => {
       if (records.every((r) => ours(r.target))) return;
       clearTimeout(timer);

@@ -7,10 +7,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { transform } from "../../../../build-plugin/src/stamp/__tests__/stamp-for-tests";
 import { readChain } from "../read-chain";
 
-// Server components and the chain (D-029): source stamped by the build plugin's real rules,
-// run in real React, with a stand-in for the server side of React Server Components.
-
-// Runs transformed components: JSX compiled to React.createElement, then evaluated.
 type Comp = React.FC;
 function load<N extends string>(source: string, names: N[], passOn = true): Record<N, Comp> {
   const { code } = transform(source, passOn);
@@ -22,9 +18,6 @@ function load<N extends string>(source: string, names: N[], passOn = true): Reco
   return new Function("React", `${js}\nreturn { ${names.join(", ")} };`)(React);
 }
 
-// A stand-in for the server side of React Server Components: every server component is run
-// here as a plain function and replaced by what it returns, so React in the page never sees
-// it, exactly as in Next. Client components stay as components.
 function serverRender(node: React.ReactNode, server: Set<unknown>): React.ReactNode {
   if (Array.isArray(node)) return node.map((n) => serverRender(n, server));
   if (!React.isValidElement(node)) return node;
@@ -88,7 +81,6 @@ function ClientBox({ children }) {
 }`,
       ["ClientBox"],
     );
-    // The server file reaches the client component the way an import would.
     (globalThis as Record<string, unknown>).__ClientBox = ClientBox;
     const { Panel, Page } = load(
       `
@@ -106,7 +98,6 @@ function Page() {
       ["Panel", "Page"],
     );
     draw(serverRender(React.createElement(Page), new Set([Panel, Page])));
-    // Innermost first: the ClientBox use inside Panel, then Panel's use in Page.
     expect(chainOf("#in")).toEqual(["ClientBox@4", "Panel@8"]);
   });
 

@@ -1,7 +1,4 @@
 // @vitest-environment jsdom
-// Finding a comment's part of the page again (design.md 8.1, 8.2, D-157): by its id, by the places
-// it was used at when the id is gone, by its CSS path, by its text, in that order; sure only when
-// one part is clearly it.
 import type { Anchor, Pin } from "@pinpointjs/shared";
 import { exampleAnchor } from "@pinpointjs/shared/testing";
 import { afterEach, describe, expect, it } from "vitest";
@@ -10,12 +7,10 @@ import { placeAll } from "../use-places";
 
 const notOurs = () => false;
 
-// jsdom draws nothing: each element is given the box it would have on the screen.
 function box(element: Element, x: number, y: number, w: number, h: number) {
   element.getBoundingClientRect = () => ({ left: x, top: y, width: w, height: h, right: x + w, bottom: y + h, x, y, toJSON: () => ({}) }) as DOMRect;
 }
 
-// React's own tree on an element: the places it was used at, innermost first (4.4).
 function usedAt(element: Element, ...places: string[]) {
   let fiber: { memoizedProps: unknown; return: unknown } | null = null;
   for (const place of [...places].reverse()) fiber = { memoizedProps: { "data-pp-at": place }, return: fiber };
@@ -55,7 +50,7 @@ describe("finding a comment's part again", () => {
   it("is not sure of a part that leads clearly but scores under 50", () => {
     page(`<ul><li data-pp="row" id="a">Other</li><li data-pp="row" id="b">$12,480</li></ul>`);
     const found = find(exampleAnchor({ pp_id: "row", index: 5, text: "$12,480", rect: { x: 5000, y: 5000, w: 500, h: 500 } }));
-    expect(found).toEqual({ element: el("#b"), sure: false, by: "id" }); // 30 against 0
+    expect(found).toEqual({ element: el("#b"), sure: false, by: "id" });
   });
 
   it("among parts sharing the whole chain, scores them all and leaves out one holding another", () => {
@@ -77,7 +72,6 @@ describe("finding a comment's part again", () => {
   it("falls back to the CSS path, then the text, never sure of either", () => {
     page(`<main><section><div><div></div><div><p id="by-path">$12,480.</p></div></div></section></main>`);
     expect(find(exampleAnchor({ pp_id: "gone", usage_chain: [] }))).toEqual({ element: el("#by-path"), sure: false, by: "path" });
-    // Something else at that path now: not taken (D-187).
     page(`<main><section><div><div></div><div><p id="by-path">changed words</p></div></div></section></main>`);
     expect(find(exampleAnchor({ pp_id: "gone", usage_chain: [] }))).toBeNull();
     page(`<main><div data-pp="moved" id="holder"><span data-pp="moved-inner" id="said">$12,480</span></div></main>`);
@@ -98,11 +92,8 @@ describe("finding a comment's part again", () => {
   });
 });
 
-// What M5 found on the real app (T-18 to T-20, D-187): once the code changed, ids moved and pins went to
-// wrong parts. A dev id is the file, line and column; a build id the file's code and tag number.
 describe("after the code changed (D-187)", () => {
   it("does not take an id that now names another part: the part is found again in its own file", () => {
-    // Lines above went away: the old id now names the box below, and the section moved up.
     page(`<main><section data-pp="src/stock/stock-page.tsx:99:8" aria-label="Stock levels" id="prices">Teapots 101</section><div data-pp="src/stock/stock-page.tsx:104:8" id="below">All 35 Search the stock</div></main>`);
     const found = find(exampleAnchor({ pp_id: "src/stock/stock-page.tsx:104:8", index: 0, rect: { x: 0, y: 0, w: 100, h: 20 }, text: "Teapots 101", accessible_name: "Stock levels", usage_chain: ["src/app/stock/page.tsx:17:6"] }));
     expect(found).toEqual({ element: el("#prices"), sure: true, by: "file" });
@@ -129,7 +120,6 @@ describe("after the code changed (D-187)", () => {
     expect(find(exampleAnchor({ pp_id: "src/list.tsx:9:4", text: "Mugs 30,740" }))?.element).toBe(el("#mugs"));
   });
   it("in its file, takes only what agrees with it, and the innermost of a holder and what it holds", () => {
-    // Nothing of its file says its words: on to its words elsewhere, not the file's other part.
     page(`<main><p data-pp="src/card.tsx:2:2" id="other">Something else</p><p data-pp="src/moved.tsx:5:2" id="said">$12,480</p></main>`);
     expect(find(exampleAnchor({ pp_id: "src/card.tsx:9:2", usage_chain: [] }))).toEqual({ element: el("#said"), sure: false, by: "text" });
     page(`<div data-pp="src/card.tsx:2:2" id="holder"><p data-pp="src/card.tsx:3:4" id="inner">$12,480</p></div>`);
@@ -162,7 +152,6 @@ describe("the score of a candidate (8.2)", () => {
     expect(scoreOf(el("button"), anchor, 1, window)).toBe(70);
     box(el("button"), 720, 180, 300, 28);
     expect(scoreOf(el("button"), anchor, 0, window)).toBe(75);
-    // The same size within a fifth either way.
     box(el("button"), 320, 180, 110, 28);
     expect(scoreOf(el("button"), anchor, 0, window)).toBe(100);
     box(el("button"), 320, 180, 130, 28);

@@ -1,10 +1,7 @@
 // @vitest-environment jsdom
-// Noticing a page that changes while its picture is copied (D-063).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { watchChanges } from "../watch-changes";
 
-// A stand-in for the real copy: Pinpoint's own reading (which touches the page and puts it back),
-// then the copy, during which a test may change the page, then the end of the copy.
 const copying = vi.hoisted(() => ({ tries: 0, during: (() => undefined) as (tries: number) => unknown }));
 vi.mock("../capture-screen", () => ({
   captureScreen: async (doc: Document, _skip: unknown, hooks: { readDone?(): void; copied?(): void }) => {
@@ -63,7 +60,6 @@ describe("the change watcher", () => {
   it("leaves out the picture library's own helper frame, and things added out of sight", async () => {
     const watch = watchChanges(document, ours);
     watch.readDone();
-    // modern-screenshot adds a hidden frame to the body while it copies; its border still has a size.
     const helper = document.createElement("iframe");
     helper.id = "__SANDBOX__abc";
     helper.getBoundingClientRect = box({ x: 0, y: 0, w: 4, h: 4 });

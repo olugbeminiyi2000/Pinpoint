@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-// How the widget's screen starts: it arrives folded as soon as Pinpoint wakes, and opens picking
-// only if the reviewer asked for it while it was on its way (D-059).
 import { render } from "preact";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { PinpointHub } from "@pinpointjs/loader";
@@ -18,8 +16,6 @@ afterEach(() => {
   render(null, root);
   root.remove();
 });
-// Preact runs effects after the next frame, or after 100 ms at the latest; that timer must fire
-// before the file's browser stand-in is taken down, or it finds no cancelAnimationFrame.
 afterAll(() => new Promise((resolve) => setTimeout(resolve, 150)));
 
 const hubWith = (asked: boolean): PinpointHub => ({
@@ -66,7 +62,6 @@ it("shrinks while picking goes on, and opens the bar from the corner (D-064)", a
   await settle();
   expect(root.querySelector(".toolbar")).toBeNull();
   expect(root.querySelector(".folded.on .fold-button")).not.toBeNull();
-  // Picking goes on: the corner button opens the bar, still picking.
   root.querySelector<HTMLButtonElement>(".folded.on .fold-button")!.click();
   await settle();
   expect(root.querySelector(".toolbar .button.main")?.textContent).toBe("Exit comment mode");
@@ -78,16 +73,13 @@ it("keeps the last state: picking starts shrunk if the bar was left shrunk, in t
   await settle();
   root.querySelector<HTMLButtonElement>('.toolbar button[aria-label="Shrink to the corner"]')!.click();
   await settle();
-  // Alt+C stops picking: the plain button, no ring.
   hub.intercept!(new KeyboardEvent("keydown", { code: "KeyC", altKey: true, cancelable: true }));
   await settle();
   expect(root.querySelector(".folded")!.classList.contains("on")).toBe(false);
-  // Picking again starts shrunk, as it was left.
   root.querySelector<HTMLButtonElement>(".fold-button")!.click();
   await settle();
   expect(root.querySelector(".toolbar")).toBeNull();
   expect(root.querySelector(".folded.on")).not.toBeNull();
-  // A fresh page (the widget drawn again) still remembers; opening the bar is remembered too.
   render(null, root);
   draw(hubWith(true));
   await settle();

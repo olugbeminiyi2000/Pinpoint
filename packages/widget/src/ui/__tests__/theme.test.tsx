@@ -1,7 +1,4 @@
 // @vitest-environment jsdom
-// The widget's colours (D-159): like this computer, or light or dark as chosen in Help, kept in
-// this browser and put on the widget's outer box before it first draws. Marks on the app's own page
-// keep one look; high contrast hands the colours to the computer.
 import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -126,7 +123,6 @@ describe("choosing in Help", () => {
   it("a kept choice is on the box from the first draw", () => {
     localStorage.setItem(THEME_KEY, "dark");
     draw();
-    // No waiting: set before the browser paints.
     expect(root.getAttribute("data-theme")).toBe("dark");
   });
 
@@ -152,7 +148,6 @@ describe("the colours", () => {
     for (const [name, light, dark] of COLOURS) {
       expect(light, name).not.toBe("");
       expect(dark, name).not.toBe(light);
-      // The plain light value first, then both, only where the browser understands it.
       expect(WIDGET_CSS).toContain(`--pp-${name}: ${light};`);
       expect(WIDGET_CSS).toContain(`--pp-${name}: light-dark(${light}, ${dark});`);
     }
@@ -166,8 +161,6 @@ describe("the colours", () => {
   });
 
   it("the widget's own panels use only the themed colours; marks on the page keep one look", () => {
-    // Raw colours stay only where they are fixed on purpose: the page marks' own variables, the
-    // pins' standing colours and white numbers, the mark's flash and its tint when chosen.
     const FIXED = /^(\.pp$|\.pin(\.chosen)?$|\.pin-dot$|\.outline\.locked$|@keyframes pp-flash)/;
     const css = WIDGET_CSS.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@supports[^{]*\{ \.pp \{[^}]*\} \}/, "");
     const own: string[] = [];
@@ -197,7 +190,6 @@ describe("the colours", () => {
 
 describe("the person's appearance from the server (D-180)", () => {
   const COLOURS_SENT = { accent: "light-dark(#0f766e, #2dd4bf)", "accent-strong": "light-dark(#0a524c, #5eead4)", "accent-ink": "light-dark(#ffffff, #0b1220)", "accent-soft": "light-dark(rgba(15, 118, 110, 0.1), rgba(45, 212, 191, 0.16))", "accent-pale": "light-dark(#dbeeec, #1f3b3d)" };
-  // jsdom reads no light-dark(): a browser that does is stood in for.
   beforeEach(() => vi.stubGlobal("CSS", { supports: (_: string, value: string) => value.startsWith("light-dark(") }));
   const theirs = (theme: "computer" | "light" | "dark", colours: Record<string, string> | null, accent: string | null = "#0f766e") => ({
     access: () => Promise.resolve({ permissions: [], extrasMost: 0, look: { theme, accent, colours } }),
@@ -210,11 +202,9 @@ describe("the person's appearance from the server (D-180)", () => {
     expect(root.getAttribute("data-theme")).toBe("dark");
     expect(root.style.getPropertyValue("--pp-accent")).toBe(COLOURS_SENT.accent);
     expect(root.style.getPropertyValue("--pp-accent-ink")).toBe(COLOURS_SENT["accent-ink"]);
-    // Only the widget's own colours are taken.
     expect(root.style.getPropertyValue("--pp-accent-pale")).toBe("");
     expect(localStorage.getItem(THEME_KEY)).toBe("dark");
     expect(readColours(window)).toEqual(COLOURS_SENT);
-    // The next page draws in them before the server answers.
     render(null, root);
     root.removeAttribute("style");
     draw();

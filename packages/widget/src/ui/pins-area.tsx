@@ -1,6 +1,3 @@
-// The pins and their panel, as the widget shows them (6.6, D-157): read, placed, narrowed and
-// opened here. The choices (the filter, done ones, pins on the page) are kept in this browser for
-// the project, so they stay as the person left them.
 import type { EnvironmentName } from "@pinpointjs/shared";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { findPart, forgetOpen, openNumber, planReplay, replay, type Replayed } from "../pins/open-comment";
@@ -29,7 +26,6 @@ function saveChoices(win: Pick<Window, "localStorage">, project: string, choices
   try {
     win.localStorage.setItem(choicesKey(project), JSON.stringify(choices));
   } catch {
-    // Storage switched off: kept until the page is left.
   }
 }
 
@@ -41,15 +37,14 @@ export type PinsAreaProps = {
   server: string;
   environment: EnvironmentName;
   buildCommit: string | null;
-  picking: boolean; // a new comment is being made: the pins fade and let clicks through
-  open: boolean; // the panel
-  fresh: number; // changes when the person sent a comment: read again
-  bottom: number; // the room the bar takes
-  me?: string | null; // the signed-in person's name, for their Me mark
+  picking: boolean;
+  open: boolean;
+  fresh: number;
+  bottom: number;
+  me?: string | null;
   onOpen: (open: boolean) => void;
-  onCount: (count: number | null) => void; // the pins the filter shows, for the bar; null: none to show
+  onCount: (count: number | null) => void;
   onSignIn: () => void;
-  // Open in app (13.3, D-158): the comment the page was opened for, from the loader; null otherwise.
   opening?: string | null;
 };
 
@@ -72,22 +67,18 @@ export function PinsArea(props: PinsAreaProps) {
   const shown = (data.pins ?? []).filter((pin) => passes(pin, choices.filter, choices.withDone));
   const count = data.pins === null || data.signedOut ? null : shown.length;
   useEffect(() => props.onCount(count), [count]);
-  // Another page: nothing chosen there yet.
   useEffect(() => {
     setChosen(null);
     setOnly(null);
   }, [data.page]);
   const pin = chosen ? (data.pins ?? []).find((p) => p.number === chosen) : undefined;
 
-  // Open in app: once the pins are read (so the person is signed in), the comment is read, its steps
-  // repeated, its part flashed and its thread opened. Done once; the address then forgets it.
   const [opened, setOpened] = useState<Opened | null>(null);
   const [flash, setFlash] = useState<Element | null>(null);
   const started = useRef(false);
   const opening = openNumber(props.opening);
   useEffect(() => {
     if (!opening || started.current) return;
-    // Signed out: the panel says to sign in, and the comment opens once that is done.
     if (data.signedOut) return props.onOpen(true);
     if (data.pins === null) return;
     started.current = true;
@@ -106,14 +97,12 @@ export function PinsArea(props: PinsAreaProps) {
           found.element.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
           setFlash(found.element);
         }
-        // What the steps opened is found again, and the thread then shows the pin's latest state.
         setChanged((n) => n + 1);
         show({ ...replayed, number: comment.number, notice: null });
       },
       (error: Error) => show({ listed: [], why: null, number: opening, notice: `${opening} could not be opened. ${error.message}` }),
     );
   }, [opening, data.pins, data.signedOut]);
-  // Opened, but not among this page's comments in this place (made in another place, or one of many).
   const notice = opened && chosen === opened.number && !pin && data.pins !== null ? (opened.notice ?? `${opened.number} is not among this page's comments here. Open it in Pinpoint to see it.`) : null;
   const inbox = (number?: string) =>
     `${props.server}/inbox/projects/${encodeURIComponent(project)}/comments?${new URLSearchParams({ env: environment, ...(number ? { c: number } : {}) })}`;
@@ -191,7 +180,6 @@ export function PinsArea(props: PinsAreaProps) {
   );
 }
 
-// The path and query of a saved address; an address that cannot be read is no page at all.
 function pathOf(url: string): string {
   try {
     const read = new URL(url);

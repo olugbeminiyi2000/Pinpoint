@@ -1,25 +1,17 @@
-// How to use Pinpoint, said in two places (D-050, D-053):
-// - short tips in the toolbar while picking, for what can be done now, which the reviewer can hide
-//   once they know them (the choice is kept in this browser). Beside the outline they covered the
-//   page around it, and were cut off when wider than the label;
-// - the Help panel, which lists everything there is to do, and turns the tips back on.
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { useHint } from "./hint";
 import { Icon, Key, type IconName } from "./icons";
 import { THEME_CHOICES, type ThemeChoice } from "./theme";
 
-// One tip: what to press (icons and keys, in order), then what it does.
 export type Tip = { press: (IconName | `key:${string}`)[]; does: string };
 
-// Alt+C stops picking in one press, even with something selected, and starts it again (D-053).
 const USE_THE_PAGE: Tip = { press: ["key:Alt", "key:C"], does: "Use the page as normal" };
 export const TIPS_FOLLOWING: Tip[] = [
   { press: ["click"], does: "Click to choose" },
   { press: ["area"], does: "Drag to mark an area" },
   { press: ["key:↑", "key:↓"], does: "More, less" },
   { press: ["key:←", "key:→"], does: "Next to it" },
-  // Where a tooltip that goes is caught: while following the mouse, said once (D-186).
   { press: ["key:F"], does: "Freeze the page" },
   USE_THE_PAGE,
 ];
@@ -52,7 +44,6 @@ export function Tips({ tips }: { tips: Tip[] }) {
   );
 }
 
-// Whether to show the tips, kept in this browser for every project.
 const TIPS_KEY = "pp:tips";
 export function readShowTips(win: Window): boolean {
   try {
@@ -66,7 +57,6 @@ export function saveShowTips(win: Window, show: boolean): void {
     if (show) win.localStorage.removeItem(TIPS_KEY);
     else win.localStorage.setItem(TIPS_KEY, "off");
   } catch {
-    // The browser refuses storage: the choice lasts until the page closes.
   }
 }
 
@@ -109,8 +99,6 @@ const HELP: { title: string; rows: Row[] }[] = [
   },
 ];
 
-// `account`: who the widget is signed in as on a team server (11.2), with a way to sign out.
-// `theme`: the colour choice (D-159), with the way to change it.
 type HelpProps = {
   showTips: boolean;
   bottom: number;
@@ -146,7 +134,6 @@ export function HelpPanel({ showTips, bottom, onShowTips, onClose, account = nul
         </button>
         {closeHint.card}
       </div>
-      {/* Who it is signed in as comes first: the first thing looked for, and easy to reach. */}
       {account && (
         <div class="row help-account">
           <span class="count">Signed in as {account.name}</span>

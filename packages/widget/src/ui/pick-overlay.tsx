@@ -1,6 +1,3 @@
-// What picking draws over the page (design.md 6.3, D-049, D-050): the outline, its label (the plain
-// name, and tips saying what the mouse and keys do now), the right-click menu of kinds, and the chip
-// offered over selected words. The outline and label never catch the mouse.
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { CommentKind } from "@pinpointjs/shared";
 import { Icon, Key, type IconName } from "./icons";
@@ -9,15 +6,12 @@ import type { PickedWords } from "../pick/words";
 import type { ScreenBox } from "../picture/take-pictures";
 import { roomHeight, roomWidth } from "./bar-room";
 
-// Preact 11 no longer adds "px" to plain numbers in a style, so every length says its unit.
 export const px = (n: number) => `${Math.round(n * 100) / 100}px`;
 
 const EDGE = 4;
 const GAP = 4;
-const LABEL_MOST = 360; // the widest the label grows before its name ends in "…"
+const LABEL_MOST = 360;
 
-// Where the label goes: above the box if it fits on the screen, else below it, else inside its top
-// edge (a box that fills the screen). Always wholly on the screen.
 export function placeLabel(box: ScreenBox, size: { w: number; h: number }, screenW: number, screenH: number): { left: number; top: number } {
   const above = box.y - GAP - size.h;
   const below = box.y + box.h + GAP;
@@ -28,11 +22,6 @@ export function placeLabel(box: ScreenBox, size: { w: number; h: number }, scree
   };
 }
 
-// The plain name, placed after measuring its size. Only the name, on one line, so it covers
-// little of the page (D-053); the tips are in the toolbar.
-// It is placed again whenever its size or the screen's width changes: Pinpoint's own font can
-// arrive after the first measuring and make it wider, and an app that opens a menu can hide the
-// page's scrollbar. It is never wider than the screen, so it is always whole (D-071).
 function Label({ box, name }: { box: ScreenBox; name: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ left: number; top: number; most: number } | null>(null);
@@ -89,9 +78,6 @@ export function OutlineView({ outline }: { outline: Outline }) {
   );
 }
 
-// The right-click menu on a selection: the four kinds of comment, each opening the form with that
-// kind chosen. It takes the keyboard at once: arrows move between kinds, the kind's letter or
-// Enter chooses, Esc closes.
 export const MENU_KINDS: { kind: CommentKind; label: string; icon: IconName; letter: string }[] = [
   { kind: "change", label: "Change", icon: "change", letter: "C" },
   { kind: "bug", label: "Bug", icon: "bug", letter: "B" },
@@ -99,14 +85,13 @@ export const MENU_KINDS: { kind: CommentKind; label: string; icon: IconName; let
   { kind: "note", label: "Note", icon: "note", letter: "N" },
 ];
 const MENU_W = 232;
-const MENU_H = 196; // a first guess; the menu is measured once drawn (its fonts decide its height)
+const MENU_H = 196;
 
 type MenuProps = { point: Point; name: string | null; onChoose: (kind: CommentKind) => void; onClose: () => void };
 
 export function CommentMenu({ point, name, onChoose, onClose }: MenuProps) {
   const menu = useRef<HTMLDivElement>(null);
   const items = () => [...(menu.current?.querySelectorAll<HTMLButtonElement>(".menu-item") ?? [])];
-  // Focus as soon as it is drawn, so a key pressed straight after the right-click reaches it.
   useLayoutEffect(() => items()[0]?.focus({ preventScroll: true }), []);
   const [height, setHeight] = useState(MENU_H);
   useLayoutEffect(() => {

@@ -1,11 +1,3 @@
-// The notification (D-056): how the last comment's sending went, and any other news Pinpoint has
-// for the reviewer ("Pinpoint can't be used on this page yet"). One card at the bottom-right, above
-// the bar or the small button, the same whether picking is on or off; the bar itself carries no
-// sending line.
-// - "Sending…" stays, with a turning ring, until it is done.
-// - "Sent as SAMPLE-3" stays a few seconds, then goes, with a link to see what was saved (D-057);
-//   while the mouse is on the card it stays.
-// - A problem stays until it changes or the reviewer closes it.
 import { useEffect, useState } from "preact/hooks";
 import { useHint } from "./hint";
 import { Icon } from "./icons";
@@ -17,7 +9,7 @@ type Props = { status: Status; bottom: number; onClose: () => void };
 
 export function Notice({ status, bottom, onClose }: Props) {
   const [shown, setShown] = useState(!!status);
-  const [held, setHeld] = useState(false); // the mouse is on it
+  const [held, setHeld] = useState(false);
   const closeHint = useHint({ text: "Close" });
   useEffect(() => setShown(!!status), [status]);
   useEffect(() => {

@@ -1,8 +1,3 @@
-// The pins' data (6.6, D-157): the page's comments and what the person holds on the project, read
-// when the widget starts, again when the app moves to another page (its address is looked at twice
-// a second, since apps change pages without loading them), every 30 seconds while the page is
-// looked at and when it is come back to, by its tab or its window (D-104, D-181), and after the person changes something. A failed
-// read in the background keeps what is shown.
 import type { EnvironmentName, Permission, Pin } from "@pinpointjs/shared";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { SendError, type ApiClient } from "../send/api-client";
@@ -12,11 +7,11 @@ export const PAGE_LOOK_MS = 500;
 
 export type PinsState = {
   page: string;
-  pins: Pin[] | null; // null: not read yet for this page
+  pins: Pin[] | null;
   more: boolean;
   held: Permission[];
-  failed: string | null; // the first read for this page failed
-  signedOut: boolean; // a team server, and the widget not signed in
+  failed: string | null;
+  signedOut: boolean;
   reload: () => void;
 };
 
@@ -49,14 +44,11 @@ export function usePins(api: Pick<ApiClient, "pins" | "permissions">, win: Windo
           setPins([]);
           return;
         }
-        // What is shown stays when a later read fails. Another page starts with nothing (below), so a
-        // failed first read there shows no pins of the last page.
         setFailed(error.message);
       },
     );
   }, [api, environment, page, enabled]);
 
-  // Another page: its pins, not the last page's.
   useEffect(() => {
     setPins(null);
     setFailed(null);

@@ -4,8 +4,6 @@ import { build } from "esbuild";
 import { describe, expect, it } from "vitest";
 import { widgetBuildOptions } from "../../bundle-options.mjs";
 
-// D-186: the freezer wraps the page's timers, so the widget's bundle must take its own from
-// real-timers.ts, as they were when it started. Preact's effects call them bare too.
 describe("the widget's own timers", () => {
   it("are the ones from before the freezer wrapped the page's", async () => {
     const result = await build({

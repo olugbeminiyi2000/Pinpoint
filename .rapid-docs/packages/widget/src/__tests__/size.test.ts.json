@@ -1,0 +1,535 @@
+{
+  "fileId": "packages/widget/src/__tests__/size.test.ts",
+  "records": {
+    "62e29b34e200caa2982eae757926a0fdadd12a5f5218f2cf79e6a72a520c042b": {
+      "docText": "**What this file brings in.** `path` and `zlib` from Node; esbuild's `build`; `describe`, `expect` and `it` from vitest, the test runner; and the widget's bundle settings.\n\nThis file keeps the widget small.",
+      "members": [
+        {
+          "type": "ImportDeclaration",
+          "hash": "9bec3206aae084057a0dbbd15730580ed716476c6274b8666f806aa03bacf9c4",
+          "isLeaf": false
+        },
+        {
+          "type": "ImportDefaultSpecifier",
+          "hash": "c8c4f316f309f9684285e34bcb045cc59d7f72d1e5279a0cb57cdf3eb9225481",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "36d15dcf0af1f55c9ad4661a1b5874bebe32921bd6217ccd80a61a092224c73d",
+          "isLeaf": true
+        },
+        {
+          "type": "StringLiteral",
+          "hash": "61cd0ebe74cc980634a444c80cbe823129d1586be6043a6adbf2a4abd0850243",
+          "isLeaf": true
+        },
+        {
+          "type": "ImportDeclaration",
+          "hash": "b41a0adbf3714b4d0e829f99d6380b08577099a3055d06782875974d6ebbe0c0",
+          "isLeaf": false
+        },
+        {
+          "type": "ImportDefaultSpecifier",
+          "hash": "d16816ce84d59e5ed7445365dc675184e44df0a6796e328c6d34d69d636da498",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "2d26de0771d83a2ca791a6def89fa56c72b81ff9341d9851c05a10908b15ccd7",
+          "isLeaf": true
+        },
+        {
+          "type": "StringLiteral",
+          "hash": "708e9bec7ba9eb7f75835dd250c7b63523d74cda02455f0825b261c3f25b6297",
+          "isLeaf": true
+        },
+        {
+          "type": "ImportDeclaration",
+          "hash": "582060880de9db6a50adae6d104976a39fbe4732cced28d59a2749b24cafa76f",
+          "isLeaf": false
+        },
+        {
+          "type": "ImportSpecifier",
+          "hash": "dcb7d012f98c4bc63fec8772cca2800a8c3da0761eaa40796bb876089fff77b0",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "8cd66d5379b9db600b58cec2443a7e606bbde563551af19cc5b1792763f0dd2b",
+          "isLeaf": true
+        },
+        {
+          "type": "StringLiteral",
+          "hash": "93e40c6ceb578d650343ca01f53d842822518d9de33ddd9224f6ba84b2f7831e",
+          "isLeaf": true
+        },
+        {
+          "type": "ImportDeclaration",
+          "hash": "e018df0e0c4062175fa25b0f583ac70af4ff290c030df98b600ddb4cd90e8a2a",
+          "isLeaf": false
+        },
+        {
+          "type": "ImportSpecifier",
+          "hash": "9da601e3e763960f4c442614835e189cdb98ead7144056f31b0e74f6946743ab",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "3c2f368060871a441bc9e734e2d67aa23bc2e6b94b3b65cf80c411c7115b95cc",
+          "isLeaf": true
+        },
+        {
+          "type": "ImportSpecifier",
+          "hash": "3cbffbea43ef578f60b055996ab7fdc9ccdec9a6238e40eeebd015fc218e0ffa",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "a72d8a585dc32c6712d0449d265da9d52cfeda1fd0749d6c0211d57ca3285489",
+          "isLeaf": true
+        },
+        {
+          "type": "ImportSpecifier",
+          "hash": "996405f91fa7fe491986350d492d03a182c832662ac2921a86ef66dac569812f",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "72937460998c84f0fc1fa2c3f40026abac970ad802edb5094c58c9aa51ccd399",
+          "isLeaf": true
+        },
+        {
+          "type": "StringLiteral",
+          "hash": "85bf22557cffefe27fba5deda694006b7a469000fd7aeea95329be5341a6851d",
+          "isLeaf": true
+        },
+        {
+          "type": "ImportDeclaration",
+          "hash": "cf5424d235677f35e1ff3a0e9873ca055a6cd8ed07baf6c51835a5f38260f356",
+          "isLeaf": false
+        },
+        {
+          "type": "ImportSpecifier",
+          "hash": "80783a96b31c6b2c43bfb969921e62782b7fa44fda2ce8f0c1a50d07edfc5ecd",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "41fcc51ac683b49ce455f770f7945b2e65403fc1133b97622b11a37f4d13f4c0",
+          "isLeaf": true
+        },
+        {
+          "type": "StringLiteral",
+          "hash": "77d3cd8c197b0a00f341cd428a16eb3a21a26e0d93383fef415a3a243dcc3a2d",
+          "isLeaf": true
+        }
+      ]
+    },
+    "58ca1887a5713979a2d5358a3cd4cc9b10ac1fb1783ba1a852bf293d10c82ab8": {
+      "docText": "**The check**: no zod in the bundle, and under 58 KB compressed.\n\nThe widget takes only types and plain limits from the shared package, never its zod schemas, which would make it about seven times larger (D-047). It grew to 56 KB with the pins and their panel (D-157), and to 58 KB with freezing the page and the widget's own timers (D-186). The widget is fetched only by browsers where Pinpoint was turned on, never by the app's other visitors, who get the loader alone.",
+      "members": [
+        {
+          "type": "ExpressionStatement",
+          "hash": "7a9be600cec271e26c23b1865895a1653c1ade023a3ad4f0ee8a3fcd293468c9",
+          "isLeaf": false
+        },
+        {
+          "type": "CallExpression",
+          "hash": "fd3e17eec31a7312397387314b6904ba4afbf0687fbb130312bc3fd34dcae1cf",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "ca66b567dab07e4b952e8ad0394f324519584f855f2e3d8c3ad7ec54bcffb766",
+          "isLeaf": true
+        },
+        {
+          "type": "StringLiteral",
+          "hash": "2453279f494ccf439726b35e5961b10f95cdb1cdca261dc16226ef9912d853a9",
+          "isLeaf": true
+        },
+        {
+          "type": "ArrowFunctionExpression",
+          "hash": "c97483a5b1c78c542c12f1ed540956755c9cea1b4bf69d399be24a7889d6f4f5",
+          "isLeaf": false
+        },
+        {
+          "type": "BlockStatement",
+          "hash": "3021288d7caf9929084b81a0cfc9d41a51520b4518b9f2ef4f11d6f342ddadcc",
+          "isLeaf": false
+        },
+        {
+          "type": "ExpressionStatement",
+          "hash": "e3cd6bde632b6df0a8d5e98564849643cb3f836449dbae38f538ea93db81f352",
+          "isLeaf": false
+        },
+        {
+          "type": "CallExpression",
+          "hash": "6e89903c78f33e04f0a13eabf5eef190857462902b80fadce62ccc104886dbad",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "fb9118cb722d9ce0eb6f11e21bc4ca62d90965befc4bf843f28445c187d00721",
+          "isLeaf": true
+        },
+        {
+          "type": "StringLiteral",
+          "hash": "ea62669aa111930c9d224869e04985782157d5fa36b8c0cbecf31b3199495980",
+          "isLeaf": true
+        },
+        {
+          "type": "ArrowFunctionExpression",
+          "hash": "f52275f5de1d089f7a2a3b9eb5978422bf277e6474a69c89c52d415b92367d73",
+          "isLeaf": false
+        },
+        {
+          "type": "BlockStatement",
+          "hash": "ea394d97b3cd74cc656b41b805d00a4ceff317142918d6eadcebeea49e221d62",
+          "isLeaf": false
+        },
+        {
+          "type": "VariableDeclaration",
+          "hash": "0fcae6e47047952a8704d2166b34453d4e18504ee2282646051331a6c1121a65",
+          "isLeaf": false
+        },
+        {
+          "type": "VariableDeclarator",
+          "hash": "bdeb0f9f3bf8d909cad947e0ac2771b39970d919dbf3115fd14053e62f1c869d",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "5f0f02b0f6b4026ee291d77deea1e4fa9425f4d560eceb7cd7471296fc96d546",
+          "isLeaf": true
+        },
+        {
+          "type": "AwaitExpression",
+          "hash": "6be54365d7edb9436aac77644bb3f1e0b2e9a9e374e4c2c2dca2e23150089386",
+          "isLeaf": false
+        },
+        {
+          "type": "CallExpression",
+          "hash": "09d41d01c397509b277996587521888fadf65f6ed4fc2b14498def472be47b27",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "c1287d95c75edc8bbc102732fac8274735e9ca7f64c73d99d52b8580407037ee",
+          "isLeaf": true
+        },
+        {
+          "type": "ObjectExpression",
+          "hash": "558e22056c7c2490af6c34cdba102166376b97483f413458d18e77681bd2b74e",
+          "isLeaf": false
+        },
+        {
+          "type": "ObjectProperty",
+          "hash": "501f2e0691822bf82c44284064ee8741dfb755ffcc1633a18859c3e5e59594da",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "8ff7839e5f87c5b899c4adc24cc98c346e171230fc475ed9c699298fe740504f",
+          "isLeaf": true
+        },
+        {
+          "type": "ArrayExpression",
+          "hash": "d55c00666f4261d674fd8367862c8146be8ef00c288bcc32ef87cd41339dd36b",
+          "isLeaf": false
+        },
+        {
+          "type": "CallExpression",
+          "hash": "c62768142bda0b82002694f0d7e8726201981256e348a8b6a7dcb6d64822f7c5",
+          "isLeaf": false
+        },
+        {
+          "type": "MemberExpression",
+          "hash": "6b215d2d548c9e5325783edad9e8cc456f70407a41c043bfdcd2cf33660668f5",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "36d15dcf0af1f55c9ad4661a1b5874bebe32921bd6217ccd80a61a092224c73d",
+          "isLeaf": true
+        },
+        {
+          "type": "Identifier",
+          "hash": "d25405fc655df853563d7b80981f0f9409ed644ef808e8a0682eb644738daa5b",
+          "isLeaf": true
+        },
+        {
+          "type": "Identifier",
+          "hash": "6ec82355f9b9a4fa2a381adffd82aa44d695c9f1b56c789bbe670aab9ca5cc0b",
+          "isLeaf": true
+        },
+        {
+          "type": "StringLiteral",
+          "hash": "32d46092bfbc9cc489c03fad0944d10cdfc0788d5b5a291761daed141599aa32",
+          "isLeaf": true
+        },
+        {
+          "type": "StringLiteral",
+          "hash": "d739b9db1cc0b034c11f5eda252bf931cd1272b7ebf118641a2a72405f5ba906",
+          "isLeaf": true
+        },
+        {
+          "type": "SpreadElement",
+          "hash": "dd0ed5fa1374df66826c4fa4a45eb543eca460fc110841b140d52cb4f808aced",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "d61d2f7bb544f14d621ecacd6faa5af0f077735d531ef4241c4d0507eb22d9f5",
+          "isLeaf": true
+        },
+        {
+          "type": "ObjectProperty",
+          "hash": "31ebaff841212cf94d8b68d4470e3062e07c03af3f91fcf724deb5b0fa4e237a",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "c7c53c14770e7a93c0487892fbfdfef5e92d24ab3ba26f619e1b9b7c404b0908",
+          "isLeaf": true
+        },
+        {
+          "type": "BooleanLiteral",
+          "hash": "7e46e79126aace1c8f1c7cdd05b0891e603767cf1cd5c30e3966435553d98221",
+          "isLeaf": true
+        },
+        {
+          "type": "VariableDeclaration",
+          "hash": "3dabd900a45fbe0061a34f8a73c3fafc70de9e41e64d7183405fb13fdf680885",
+          "isLeaf": false
+        },
+        {
+          "type": "VariableDeclarator",
+          "hash": "9f632fb7073504669685e8c14815be791b402511c901f98c778ab67965873fd5",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "526238a3eea83bcfd63cd7db2201243ec6fc620a6fc781caba9d6c0cc84a1157",
+          "isLeaf": true
+        },
+        {
+          "type": "MemberExpression",
+          "hash": "450a85b2c99d8b8bc6bd21a0aaa4041b25d5304a7da54a8bf436c5bdc5e761ab",
+          "isLeaf": false
+        },
+        {
+          "type": "TSNonNullExpression",
+          "hash": "0a222b96e38fead815cf5f965fc25bad1432d102c4216ff2c248487a62cc7c95",
+          "isLeaf": false
+        },
+        {
+          "type": "MemberExpression",
+          "hash": "8bf3c5aa8d70bb50900eccf6bb19facebabfb4e8a28d446826d17c117b35495d",
+          "isLeaf": false
+        },
+        {
+          "type": "MemberExpression",
+          "hash": "c13d6aed6215e53ff9faa633e7ba3efd40b5b8a39cce3d402737c05c42edaca8",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "5f0f02b0f6b4026ee291d77deea1e4fa9425f4d560eceb7cd7471296fc96d546",
+          "isLeaf": true
+        },
+        {
+          "type": "Identifier",
+          "hash": "c3fca12c2e9c12e5653e06b2465c93fcdb22e8b272adf4b78289c6fc60bb59c4",
+          "isLeaf": true
+        },
+        {
+          "type": "NumericLiteral",
+          "hash": "8d6cd21a7ac6d940a3e24eff4a623b75927d7f075b0c9d785fd19cd4c131e604",
+          "isLeaf": true
+        },
+        {
+          "type": "Identifier",
+          "hash": "bca449165491abfb02a26d87a139288e8abca478d95572287b8eefe90745e69e",
+          "isLeaf": true
+        },
+        {
+          "type": "ExpressionStatement",
+          "hash": "1e438b9292a104e5cdcf3a6f00372d08c7c885b355231643bd98152a026cdcbe",
+          "isLeaf": false
+        },
+        {
+          "type": "CallExpression",
+          "hash": "1aa78db1a5c3a55c5a171adf7deaabe4ef766fb76846c505f1d3a255ad6b9c45",
+          "isLeaf": false
+        },
+        {
+          "type": "MemberExpression",
+          "hash": "b143eeda6895ed1d9efa0fae4bfd221fb536cdaf4146e655a4ae4128e5154fca",
+          "isLeaf": false
+        },
+        {
+          "type": "MemberExpression",
+          "hash": "fe326d24fd2b8061c70e646f5e0020d4b31631a2149d1e98e11dea6b600c19a6",
+          "isLeaf": false
+        },
+        {
+          "type": "CallExpression",
+          "hash": "e42d67bf5ad446d2c1423f668d113b6146f401255d4b1c3c8f88e949ffec468d",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "ee044401aba65505d2816231d5721becb5d6dff1ca009e0e2abacb85528e6bd5",
+          "isLeaf": true
+        },
+        {
+          "type": "CallExpression",
+          "hash": "fd18bd26b667ce8b4df206956abd8e96862f4e46c5e80e566c74d97041938574",
+          "isLeaf": false
+        },
+        {
+          "type": "MemberExpression",
+          "hash": "cc44073206f7fbb99cf653752d05758d888a974c9835861e00da9d5791950db1",
+          "isLeaf": false
+        },
+        {
+          "type": "NewExpression",
+          "hash": "07925363e946ca26977496c58e7b157d2b2027631cb2bfcbde192a87531d5d0a",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "e5db1e3e163816464ae7daf5b855d5b6ae12f3fc2a3ae37a87185d721279b4a5",
+          "isLeaf": true
+        },
+        {
+          "type": "Identifier",
+          "hash": "49a7c27b1f46828c57e8df47ba39534c301ebb94103c3769a40ce35466d0bf97",
+          "isLeaf": true
+        },
+        {
+          "type": "Identifier",
+          "hash": "526238a3eea83bcfd63cd7db2201243ec6fc620a6fc781caba9d6c0cc84a1157",
+          "isLeaf": true
+        },
+        {
+          "type": "Identifier",
+          "hash": "2a5d34160df3bb6b78cab49988d97a1b7f2c4f135b31b8982e3c8b1c7b7791ac",
+          "isLeaf": true
+        },
+        {
+          "type": "Identifier",
+          "hash": "828c50d5d01daf3c8cde3c90dcba31787808441bdc3ebe1167da973ac4542afa",
+          "isLeaf": true
+        },
+        {
+          "type": "RegExpLiteral",
+          "hash": "046cffb0170aa1408432aea7fa81e86c5264ed23f642757e5da4cc4df44f4318",
+          "isLeaf": true
+        },
+        {
+          "type": "ExpressionStatement",
+          "hash": "e84ce7f6104e3b7e143515c5c5b61800c9f3f38b8c30f06369533ad50be89ce6",
+          "isLeaf": false
+        },
+        {
+          "type": "CallExpression",
+          "hash": "23548937a8681f6e1b5d2bc3dbbd92f58cdf9949658ce5772c5362e48b09169c",
+          "isLeaf": false
+        },
+        {
+          "type": "MemberExpression",
+          "hash": "352921dce9ba9bd6c741a6e2e290e30a49b19977d2028d895bfb2ad6afe3c7ae",
+          "isLeaf": false
+        },
+        {
+          "type": "CallExpression",
+          "hash": "37944b7d41a229463bd5750f60599fe64117afd2a6443a8d6467d521e59760b2",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "ee044401aba65505d2816231d5721becb5d6dff1ca009e0e2abacb85528e6bd5",
+          "isLeaf": true
+        },
+        {
+          "type": "MemberExpression",
+          "hash": "5c2014538fcd91c6548c6b639acb18be743a258ca8174def2d62acbc3c1a0e2f",
+          "isLeaf": false
+        },
+        {
+          "type": "CallExpression",
+          "hash": "bfbe7d559ca2f1bf9e8729614b302f15bdcb4fa6e00949721e9f8865d4a92e9f",
+          "isLeaf": false
+        },
+        {
+          "type": "MemberExpression",
+          "hash": "4bb4928e75204cdcfc9ee050dc8bffd471c9ff6916bf760c6a6123181a6499e1",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "2d26de0771d83a2ca791a6def89fa56c72b81ff9341d9851c05a10908b15ccd7",
+          "isLeaf": true
+        },
+        {
+          "type": "Identifier",
+          "hash": "2dd783b9412bd947d51dbb466f06e8f06b48e14327569557d82bb84d81e51b10",
+          "isLeaf": true
+        },
+        {
+          "type": "Identifier",
+          "hash": "526238a3eea83bcfd63cd7db2201243ec6fc620a6fc781caba9d6c0cc84a1157",
+          "isLeaf": true
+        },
+        {
+          "type": "ObjectExpression",
+          "hash": "e7852c209f3eee55b90d788c6ed2be584d594f0df870e219a44a145f90682adf",
+          "isLeaf": false
+        },
+        {
+          "type": "ObjectProperty",
+          "hash": "4f650600d2ce7e0766771ae76b283e6b6a75d4aba40e533703c1766327921f0c",
+          "isLeaf": false
+        },
+        {
+          "type": "Identifier",
+          "hash": "d110505150ab738bd8c2b2a1a17a3c0c8d02b7cdfee112271fbbc5c20fab99ec",
+          "isLeaf": true
+        },
+        {
+          "type": "NumericLiteral",
+          "hash": "47fdbeb49b62a217e4e34dbad13414ac8aa8c885b46ecbdfaf7ec68b79f40a47",
+          "isLeaf": true
+        },
+        {
+          "type": "Identifier",
+          "hash": "8e01e7eacf40f06db6a8d03eebbd7bfed67cdf925f86c4513c1997cf85452de6",
+          "isLeaf": true
+        },
+        {
+          "type": "Identifier",
+          "hash": "c7ba6665d107770afbf5d7d3a12a571fd378ef96cc57be4952b0ed035ad12ebc",
+          "isLeaf": true
+        },
+        {
+          "type": "BinaryExpression",
+          "hash": "724ba1549529080fd7eb0479407bf9906ee5cec289c0a52a20e0027cad0e11ee",
+          "isLeaf": false
+        },
+        {
+          "type": "NumericLiteral",
+          "hash": "00923460d32e1957c73593aab7cea58e6bbe8c1ff7ab065584e7d986b7982800",
+          "isLeaf": true
+        },
+        {
+          "type": "NumericLiteral",
+          "hash": "5518f9fc1b0b0dbc626b04dbddf5566c79ad490cab510d9b70f1b8f30e92ebab",
+          "isLeaf": true
+        }
+      ]
+    }
+  }
+}

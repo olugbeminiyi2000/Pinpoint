@@ -6,8 +6,6 @@ import { flushSync } from "react-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { fiberOf, readChain, type Fiber } from "../read-chain";
 
-// Props written the way the build plugin writes them: data-pp on elements, data-pp-at on
-// component uses. Tags are made with createElement so each test shows the exact props.
 type Props = { children?: ReactNode; [key: string]: unknown };
 
 const roots: Array<() => void> = [];
@@ -46,8 +44,6 @@ describe("readChain on real React", () => {
   });
 
   it("keeps both uses when a component passes its props on, if the inner id comes last", () => {
-    // Card's own use is X. Inside Card, <Inner {...props} data-pp-at="Y">: Y is written after
-    // the spread, so it is not overwritten by X (D-026).
     const Inner = (props: Props) => h("div", { ...props, "data-pp": "inner-div", id: "inner" });
     const Card = (props: Props) => h(Inner, { ...props, "data-pp-at": "Y" });
     draw(h(Card, { "data-pp-at": "X" }));

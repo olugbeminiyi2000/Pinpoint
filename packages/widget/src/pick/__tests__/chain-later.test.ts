@@ -1,7 +1,4 @@
 // @vitest-environment jsdom
-// A part chosen before React has taken over the server's page still gets its chain (D-073): read
-// again at sending, and waited for a moment. Uses React's own server rendering and hydrateRoot,
-// the same takeover as in the browser.
 import { createElement as h, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { hydrateRoot, type Root } from "react-dom/client";
@@ -25,7 +22,6 @@ afterEach(() => {
   hosts = [];
 });
 
-// The page as the server sends it: finished HTML, React not yet in charge.
 function serverPage(): HTMLElement {
   const host = document.createElement("div");
   host.innerHTML = renderToString(app);
@@ -46,10 +42,10 @@ describe("the chain of a part chosen before React takes over", () => {
     const before = anchorOf(chosen, window);
     expect(before.fiber_found).toBe(false);
     expect(before.usage_chain).toEqual([]);
-    expect(withChainNow(before, chosen)).toBe(before); // nothing to read yet
+    expect(withChainNow(before, chosen)).toBe(before);
 
     takeOver(host);
-    expect(document.getElementById("figure")).toBe(chosen); // React kept the server's element
+    expect(document.getElementById("figure")).toBe(chosen);
     const after = withChainNow(before, chosen);
     expect(after).toMatchObject({ fiber_found: true, usage_chain: ["figure-card", "page-figure"], pp_id: "figure-span" });
     expect(after.owners).toEqual(expect.arrayContaining(["FigureCard"]));
@@ -90,14 +86,14 @@ describe("the chain of a part chosen before React takes over", () => {
       looks++;
     };
     await anchorWhenReady(anchorOf(plain, window), plain, look);
-    expect(looks).toBe(0); // not stamped: no React to wait for
+    expect(looks).toBe(0);
 
     const host = serverPage();
     const chosen = document.getElementById("figure")!;
     const before = anchorOf(chosen, window);
     host.remove();
     expect(await anchorWhenReady(before, chosen, look)).toEqual(before);
-    expect(looks).toBe(0); // gone from the page: it can never be taken over
+    expect(looks).toBe(0);
   });
 
   it("is read at once, without waiting, when React already had it", async () => {

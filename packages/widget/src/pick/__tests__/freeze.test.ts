@@ -26,7 +26,7 @@ describe("freezing the page (D-186)", () => {
     vi.advanceTimersByTime(5000);
     expect(gone).not.toHaveBeenCalled();
     freezer.release();
-    expect(gone).not.toHaveBeenCalled(); // on its own turn, as a timer would
+    expect(gone).not.toHaveBeenCalled();
     vi.advanceTimersByTime(0);
     expect(gone).toHaveBeenCalledTimes(1);
   });
@@ -84,7 +84,7 @@ describe("freezing the page (D-186)", () => {
     app.dispatchEvent(new Event("pointermove", { bubbles: true }));
     widget.firstElementChild!.dispatchEvent(new Event("pointermove", { bubbles: true }));
     expect(appSaw).not.toHaveBeenCalled();
-    expect(windowSaw).toHaveBeenCalledTimes(2); // the picker's outline still follows
+    expect(windowSaw).toHaveBeenCalledTimes(2);
     expect(widgetSaw).toHaveBeenCalledTimes(1);
     freezer.release();
     app.dispatchEvent(new Event("pointerleave"));
@@ -107,7 +107,6 @@ describe("freezing the page (D-186)", () => {
     expect(fading.pause).toHaveBeenCalled();
     expect(mine.pause).not.toHaveBeenCalled();
     expect(done.pause).not.toHaveBeenCalled();
-    // One that starts while frozen is caught at the next look.
     all.push(later);
     vi.advanceTimersByTime(200);
     expect(later.pause).toHaveBeenCalled();
@@ -122,7 +121,7 @@ describe("freezing the page (D-186)", () => {
     expect(window.setTimeout).not.toBe(wrapped);
     const ran = vi.fn();
     window.setTimeout(ran, 10);
-    freezer.freeze(); // gone: nothing is held any more
+    freezer.freeze();
     vi.advanceTimersByTime(10);
     expect(ran).toHaveBeenCalled();
   });

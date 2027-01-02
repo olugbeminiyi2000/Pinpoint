@@ -1,25 +1,8 @@
-// A plain name for an element, for the label while picking and for the comment (design.md 6.4).
-// Everyday words a reviewer can check by looking (D-069): never a tag or class name, and never a
-// name from the app's code (a component's or a file's, such as "Menu positioner" or "Figure
-// card"); the code location is saved with the comment for developers. The first of these that exists:
-//   1. its accessible name, said with its kind ("Button: Save");
-//   2. "Icon", for a small picture such as a chevron or a plus;
-//   3. the heading inside it, when it holds one ("Card: Sales this month", or "Section: ..." for
-//      a box not drawn as a card);
-//   4. for a box that only wraps one thing (a library's positioner around a menu), that thing's name;
-//   5. its visible text, cut to 40 characters: "Text: $12,480" for words alone, "Area: …" for a box
-//      holding several things, "Card: Revenue $21,200" for one drawn as a card;
-//   6. its kind alone ("Chart", "Table row", "Image"), or "Area".
-
 const MAX = 40;
 
 export const squash = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ").trim();
-// The words inside an element, with a space between the words of separate elements: textContent
-// runs "AM", "Alex Morgan" and "Shop manager" in three spans together into "AMAlex Morgan…".
-// Words marked up inside a word (<b>, <em>, <sup>…) stay joined. Stops early on a large element.
 const JOINED = new Set(["b", "i", "em", "strong", "small", "sub", "sup", "mark", "code", "abbr", "s", "u", "q"]);
 const TEXT_ENOUGH = 400;
-// The controls a label can hold: their words (a drop-down's every option) are not the label's.
 const CONTROLS = new Set(["select", "textarea", "input", "button", "datalist", "output"]);
 export function textOf(node: Node | null | undefined, { leaveOutControls = false } = {}): string {
   if (!node) return "";
@@ -145,7 +128,6 @@ function labelledBy(element: Element): string {
   return squash(ids.split(/\s+/).map((id) => textOf(element.ownerDocument.getElementById(id))).join(" "));
 }
 
-// The name assistive technology would read for it, for the elements whose name is the point.
 export function accessibleName(element: Element): string | null {
   const own = squash(element.getAttribute("aria-label")) || labelledBy(element);
   if (own) return own;
@@ -161,8 +143,6 @@ export function accessibleName(element: Element): string | null {
   return null;
 }
 
-// A small picture (a chevron, a plus, a bin): an icon, whatever the app's code calls it. Pictures
-// drawn bigger are charts and images. A box holding only an icon is the icon too.
 const ICON_MAX = 32;
 function isIcon(element: Element): boolean {
   const tag = element.tagName.toLowerCase();
@@ -174,8 +154,6 @@ function isIcon(element: Element): boolean {
   return box.width > 0 && box.height > 0 && box.width <= ICON_MAX && box.height <= ICON_MAX;
 }
 
-// The children a reviewer can see: not scripts, nor the hidden helpers libraries put beside what
-// they draw (focus guards, an arrow's holder marked aria-hidden, anything not displayed).
 const elementChildren = (element: Element) =>
   [...element.children].filter((child) => {
     if (/^(script|style|template)$/i.test(child.tagName) || child.hasAttribute("hidden") || child.getAttribute("aria-hidden") === "true") return false;
@@ -183,8 +161,6 @@ const elementChildren = (element: Element) =>
     return !view || view.getComputedStyle(child).display !== "none";
   });
 
-// A box with no kind of its own that only wraps one thing, through any number of such boxes
-// (a library's positioner, a portal's holder): the thing it wraps, if that has a name or kind.
 function wrapped(element: Element): Element | null {
   let at = element;
   for (let depth = 0; depth < 8; depth++) {
@@ -196,13 +172,10 @@ function wrapped(element: Element): Element | null {
   return null;
 }
 
-// A box with a heading is a card only if it is drawn as one, with a border or a shadow; the
-// plain box around a whole page or a page's title is a section (D-049).
 function looksLikeCard(element: Element): boolean {
   const view = element.ownerDocument.defaultView;
   if (!view) return false;
   const cs = view.getComputedStyle(element);
-  // Bordered on every side: one line under a top bar or between rows does not make a card.
   const border = ["Top", "Right", "Bottom", "Left"].every((side) => parseFloat(cs.getPropertyValue(`border-${side.toLowerCase()}-width`)) > 0 && cs.getPropertyValue(`border-${side.toLowerCase()}-style`) !== "none");
   return border || (!!cs.boxShadow && cs.boxShadow !== "none");
 }

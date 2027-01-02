@@ -191,40 +191,35 @@ describe("where the form opens (design.md 6.5)", () => {
   });
 });
 
-// jsdom draws nothing: every box is 0 by 0. These give the elements a box on the screen.
 const giveBox = (el: Element, box = { x: 0, y: 0, w: 10, h: 10 }) => {
   el.getBoundingClientRect = () => ({ x: box.x, y: box.y, left: box.x, top: box.y, width: box.w, height: box.h, right: box.x + box.w, bottom: box.y + box.h, toJSON() {} }) as DOMRect;
 };
 const giveBoxes = () => document.querySelectorAll("[data-pp],[data-pp-at]").forEach((el) => giveBox(el));
 
 describe("a dragged area's element (D-058)", () => {
-  // The Orders page: the page's main box, the table's card, a row, a cell in it.
   const orders = () => {
     page(`<main data-pp="main"><div data-pp="card"><table><tbody><tr data-pp="row"><td data-pp="cell">Dev Raman</td></tr></tbody></table></div></main>`);
     giveBox($("[data-pp=main]"), { x: 0, y: 0, w: 1200, h: 800 });
     giveBox($("[data-pp=card]"), { x: 250, y: 150, w: 1000, h: 500 });
     giveBox($("[data-pp=row]"), { x: 260, y: 200, w: 980, h: 40 });
     giveBox($("[data-pp=cell]"), { x: 400, y: 200, w: 180, h: 40 });
-    // Everything under a point, innermost first, as the browser lists it.
     document.elementsFromPoint = () => ["cell", "row", "card", "main"].map((id) => $(`[data-pp=${id}]`));
   };
   it("is the row when a drag around it runs a few pixels past its ends", () => {
     orders();
-    // 7 pixels past the row's left end, 10 past its right, 2 above and below: as dragged by hand.
     expect(idOf(stampedHolding(document, { x: 253, y: 198, w: 997, h: 44 }, () => false)!)).toBe("row");
   });
   it("allows a thin line's few pixels, but no more than a slip of the hand on a wide area", () => {
-    const line = { left: 100, top: 100, right: 300, bottom: 120 }; // a 20-pixel line of text
-    expect(holdsArea(line, { x: 97, y: 97, w: 206, h: 26 })).toBe(true); // 3 over on each side
-    expect(holdsArea(line, { x: 90, y: 90, w: 220, h: 40 })).toBe(false); // 10 over: a bigger thing
+    const line = { left: 100, top: 100, right: 300, bottom: 120 };
+    expect(holdsArea(line, { x: 97, y: 97, w: 206, h: 26 })).toBe(true);
+    expect(holdsArea(line, { x: 90, y: 90, w: 220, h: 40 })).toBe(false);
     const card = { left: 0, top: 0, right: 1000, bottom: 500 };
     expect(holdsArea(card, { x: -10, y: 0, w: 1010, h: 500 })).toBe(true);
-    expect(holdsArea(card, { x: -40, y: 0, w: 1040, h: 500 })).toBe(false); // 40 over, even on a wide area
+    expect(holdsArea(card, { x: -40, y: 0, w: 1040, h: 500 })).toBe(false);
   });
   it("is not a small part the area only touches, but what holds most of it", () => {
     orders();
     expect(holdsArea($("[data-pp=cell]").getBoundingClientRect(), { x: 253, y: 198, w: 997, h: 44 })).toBe(false);
-    // Two rows' height: the row holds under half of it, so the card is the element.
     expect(idOf(stampedHolding(document, { x: 262, y: 200, w: 970, h: 90 }, () => false)!)).toBe("card");
   });
   it("saves the element's words spaced, as the label reads them", () => {
@@ -255,7 +250,6 @@ describe("moving with the arrows (D-049)", () => {
     expect(idOf(stampedNeighbour($("[data-pp=b]"), 1)!)).toBe("c");
     expect(idOf(stampedNeighbour($("[data-pp=b]"), -1)!)).toBe("a");
     expect(stampedNeighbour($("[data-pp=c]"), 1)).toBeNull();
-    // At the top: among the elements held by nothing.
     expect(idOf(stampedNeighbour($("[data-pp=row]"), 1)!)).toBe("other");
   });
 });

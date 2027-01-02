@@ -1,8 +1,3 @@
-// The two pictures saved with a comment (design.md 7.4), cut from one copy of the screen:
-// - the close-up: the picked element (or area, or words) plus 16 px around it;
-// - the screen: the whole window, the picked part outlined, saved only when asked for.
-// Both are WebP at quality 0.8, at most 1600 px wide (PICTURE_MAX_WIDTH), as measured in the
-// pictures spike (D-029).
 import type { PictureKind } from "@pinpointjs/shared";
 import { PICTURE_MAX_BYTES, PICTURE_MAX_HEIGHT, PICTURE_MAX_WIDTH } from "@pinpointjs/shared/limits";
 import { captureScreen, screenDensity } from "./capture-screen";
@@ -12,25 +7,18 @@ export const CLOSE_UP_PADDING = 16;
 const QUALITY = 0.8;
 const OUTLINE = "#e4572e";
 
-export type ScreenBox = { x: number; y: number; w: number; h: number }; // on the screen, in CSS pixels
+export type ScreenBox = { x: number; y: number; w: number; h: number };
 
-// The part of the window the screen shows (the visual viewport), in the page's CSS pixels. On a
-// desktop it is the whole window. On a phone or tablet, a page made for a wider screen is shown
-// zoomed out, and the reviewer may zoom in: the whole-screen picture is this part, so it shows what
-// the reviewer saw (D-063).
 export function visibleArea(win: Window): { x: number; y: number; width: number; height: number } {
   const vv = win.visualViewport;
   if (!vv || !(vv.width > 0) || !(vv.height > 0)) return { x: 0, y: 0, width: win.innerWidth, height: win.innerHeight };
   return { x: Math.max(0, vv.offsetLeft), y: Math.max(0, vv.offsetTop), width: vv.width, height: vv.height };
 }
-// `mixed`: the page changed on the screen while it was copied, twice running, so parts of the
-// picture may be from just before or just after (D-063).
 export type Picture = { kind: PictureKind; blob: Blob; width: number; height: number; mixed: boolean };
 
 const blobOf = (canvas: HTMLCanvasElement, quality: number) =>
   new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
 
-// Draws part of the copy (in CSS pixels) onto a new canvas no wider than the limit.
 function cut(doc: Document, source: HTMLCanvasElement, dpr: number, box: ScreenBox): { canvas: HTMLCanvasElement; k: number } {
   const k = Math.min(1, PICTURE_MAX_WIDTH / (box.w * dpr), PICTURE_MAX_HEIGHT / (box.h * dpr));
   const canvas = doc.createElement("canvas");
@@ -40,7 +28,6 @@ function cut(doc: Document, source: HTMLCanvasElement, dpr: number, box: ScreenB
   return { canvas, k };
 }
 
-// The part of a box that is on the screen, or null when none of it is.
 export function visiblePart(box: ScreenBox, width: number, height: number): ScreenBox | null {
   const x = Math.max(0, box.x);
   const y = Math.max(0, box.y);
@@ -50,24 +37,21 @@ export function visiblePart(box: ScreenBox, width: number, height: number): Scre
 }
 
 async function encode(kind: PictureKind, canvas: HTMLCanvasElement, mixed: boolean): Promise<Picture | null> {
-  // A picture over the size limit is tried again at lower quality, then left out.
   for (const quality of [QUALITY, 0.6, 0.4]) {
     const blob = await blobOf(canvas, quality);
-    if (!blob || blob.type !== "image/webp") return null; // a browser that cannot make WebP
+    if (!blob || blob.type !== "image/webp") return null;
     if (blob.size <= PICTURE_MAX_BYTES) return { kind, blob, width: canvas.width, height: canvas.height, mixed };
   }
   return null;
 }
 
-// One copy of the screen. If the page changed on the screen while it was copied, it is copied again,
-// once; a change during that copy too keeps the second copy, marked possibly mixed (D-063).
 export const COPY_TRIES = 2;
 export async function copyWhileStill(doc: Document, skip: (node: Node) => boolean): Promise<{ copy: HTMLCanvasElement; mixed: boolean; tries: number }> {
   for (let tries = 1; ; tries++) {
     const watch = watchChanges(doc, skip);
     const seen: { changed: boolean | null } = { changed: null };
     const copy = await captureScreen(doc, skip, { readDone: watch.readDone, copied: () => (seen.changed ??= watch.stop()) });
-    const changed = seen.changed ?? watch.stop(); // the library did not report the end of the copy: count to now
+    const changed = seen.changed ?? watch.stop();
     if (!changed || tries === COPY_TRIES) return { copy, mixed: changed, tries };
   }
 }

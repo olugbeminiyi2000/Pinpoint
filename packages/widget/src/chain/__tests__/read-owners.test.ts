@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// React's owner chain on a picked element (design.md 15), read from a real React development build.
 import { createElement as h, forwardRef, memo } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -31,9 +30,7 @@ describe("the components that made an element (design.md 15)", () => {
       return h(SalesFigures);
     }
     draw(h(Dashboard));
-    // The figure is written by Card; Card is written by SalesFigures, which Dashboard wrote.
     expect(readOwners(document.getElementById("figure")!)).toEqual(["Card", "SalesFigures", "Dashboard"]);
-    // The note is written by SalesFigures, though it is drawn inside Card and Frame.
     expect(readOwners(document.getElementById("note")!)).toEqual(["SalesFigures", "Dashboard"]);
   });
   it("names components kept inside memo and forwardRef, and leaves out minified names", () => {

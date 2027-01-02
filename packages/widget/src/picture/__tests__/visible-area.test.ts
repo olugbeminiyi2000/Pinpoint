@@ -1,4 +1,3 @@
-// The part of the window the screen shows: the whole-screen picture is cut to it (D-063).
 import { expect, it } from "vitest";
 import { visibleArea } from "../take-pictures";
 

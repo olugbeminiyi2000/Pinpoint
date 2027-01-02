@@ -1,9 +1,4 @@
 // @vitest-environment jsdom
-// The pins on the app's page and their panel (design.md 6.6, D-112, D-157), drawn with a stand-in
-// for the server: a pin at each comment's part, coloured and numbered; the panel's four filters,
-// done ones on request, "Could not place" with the close-up; a comment's thread with what the role
-// may do, each action's words checked before sending and the server's refusal said; the reply box;
-// and the pins read again on another page, every 30 seconds, and after a change.
 import type { Permission, Pin, StepRecord, ThreadEvent } from "@pinpointjs/shared";
 import { exampleAnchor, exampleNewComment } from "@pinpointjs/shared/testing";
 import { render } from "preact";
@@ -56,7 +51,6 @@ function fakeApi(more: Partial<Record<keyof ApiClient, unknown>> = {}) {
     signOut: vi.fn(),
     permissions: vi.fn(async () => DEVELOPER),
     pins: vi.fn(async () => ({ items: pins, more: false })),
-    // Kept as changed, as the server keeps it.
     comment: vi.fn(async (number: string) => threads.get(number) ?? fullOf(pins.find((p) => p.number === number)!)),
     act: vi.fn(async (number: string, action: string) => {
       const pin = pins.find((p) => p.number === number)!;
@@ -77,7 +71,6 @@ function fakeApi(more: Partial<Record<keyof ApiClient, unknown>> = {}) {
   } as unknown as ApiClient & Record<string, ReturnType<typeof vi.fn>>;
 }
 
-// The app's page: a part for each comment, with a box on the screen.
 function appPage(...ids: string[]) {
   const main = document.createElement("main");
   main.id = "app";
@@ -166,7 +159,6 @@ describe("the pins on the page", () => {
       ["2", "pin pin-in_progress"],
       ["3", "pin pin-fixed"],
     ]);
-    // A small dot, its middle on the part's top left corner (D-179).
     expect($(".pin")!.style.left).toBe("100px");
     expect($(".pin")!.style.top).toBe("50px");
     expect($(".pin")!.getAttribute("aria-label")).toBe("Comment SAMPLE-1: Comment 1. Open");
@@ -254,7 +246,6 @@ describe("the panel", () => {
   });
 
   it("puts those it cannot place under Could not place, saying why, with their close-up", async () => {
-    // 7: a closed tooltip: nothing its file draws is on the page (D-187).
     pins = [pinOf(1), pinOf(5, { close_up: "pic-5", anchor: exampleAnchor({ pp_id: "gone", usage_chain: [], text: "nothing like it", css_path: "" }) }), pinOf(6), pinOf(7, { anchor: exampleAnchor({ pp_id: "src/tooltip.tsx:9:4", usage_chain: [], text: "Open Sales Report", css_path: "" }) })];
     document.querySelector<HTMLElement>('[data-pp="part-1"]')!.setAttribute("data-pp", "part-6");
     const hidden = document.createElement("p");
@@ -480,10 +471,10 @@ describe("staying fresh (D-104)", () => {
     const part = document.querySelector<HTMLElement>('[data-pp="part-1"]')!;
     part.getBoundingClientRect = () => ({ left: 400, top: 50, width: 200, height: 30, right: 600, bottom: 80, x: 400, y: 50, toJSON: () => ({}) }) as DOMRect;
     const pause = () => act(() => new Promise((done) => setTimeout(done, FIND_AGAIN_MS + 100)));
-    root.querySelector(".pin")!.setAttribute("class", "pin pin-waiting"); // Pinpoint's own
+    root.querySelector(".pin")!.setAttribute("class", "pin pin-waiting");
     await pause();
     expect($(".pin")!.style.left).toBe("100px");
-    part.setAttribute("class", "moved"); // the app's
+    part.setAttribute("class", "moved");
     await pause();
     expect($(".pin")!.style.left).toBe("400px");
   });
@@ -592,7 +583,7 @@ describe("opened from Open in app (13.3, D-158)", () => {
     draw({ open: true });
     await settle();
     expect($(".pins-heading")!.textContent).toBe("Comment 1");
-    expect($(".pins-steps")).toBeNull(); // every step was repeated
+    expect($(".pins-steps")).toBeNull();
   });
 
   it("lists the steps it did not repeat, and why", async () => {
@@ -616,7 +607,6 @@ describe("opened from Open in app (13.3, D-158)", () => {
     window.history.replaceState(null, "", `${OPENED_AT}?pp_open=SAMPLE-99`);
     threads.set("SAMPLE-99", fullOf(pinOf(99), [line({})]));
     const second = await show(fakeApi(), { opening: "SAMPLE-99" });
-    // Its part is not on the page: looked for until PART_WAIT_MS has gone.
     await vi.waitFor(() => expect(second.props.onOpen).toHaveBeenCalledWith(true), { timeout: PART_WAIT_MS + 1000 });
     second.draw({ open: true });
     await settle();
@@ -630,7 +620,7 @@ describe("opened from Open in app (13.3, D-158)", () => {
     const { props, draw } = await show(api, { opening: "SAMPLE-1" });
     expect(props.onOpen).toHaveBeenCalledWith(true);
     expect(api.comment).not.toHaveBeenCalled();
-    draw({ fresh: 1 }); // signed in
+    draw({ fresh: 1 });
     await vi.waitFor(() => expect(api.comment).toHaveBeenCalledWith("SAMPLE-1"), { timeout: 2000 });
   });
 
@@ -655,7 +645,7 @@ describe("the pins' words", () => {
   it("say each thread line and how long ago in plain words", () => {
     expect(threadWords(line({ type: "passed", by: { name: "Ada" }, to: { name: "Tobi" }, text: "Over to you." }))).toBe("Ada passed it on to Tobi");
     expect(threadWords(line({ type: "passed", by: { name: "Ada" }, to: { name: "Tobi" } }))).toBe("Ada made it for Tobi");
-    expect(threadWords(line({ type: "cleared", by: { name: "Dee" } }))).toBe("Dee cleared it for agents"); // D-220
+    expect(threadWords(line({ type: "cleared", by: { name: "Dee" } }))).toBe("Dee cleared it for agents");
     expect(threadWords(line({ type: "tagged", by: { name: "Ada" }, to: { name: "Tobi" } }))).toBe("Ada tagged Tobi");
     expect(threadWords(line({ type: "claimed", by: { name: "Ada" }, to: { name: "Tobi" } }))).toBe("Ada took it over from Tobi");
     expect(threadWords(line({ type: "fix_live", by: null, commit: "1234567890" }))).toBe("The fix went live in the deploy of 1234567");
@@ -663,7 +653,6 @@ describe("the pins' words", () => {
     expect(threadWords(line({ type: "status", by: { name: "Ada" }, from_status: "fixed", to_status: "reopened" }))).toBe("Ada reopened it");
     expect(threadWords(line({ type: "fix_linked", by: { name: "Ada" }, commit: null }))).toBe("Ada marked it fixed, with no commit linked");
     expect(threadWords(line({ type: "fix_linked", by: { name: "Ada" }, commit: "abcdef123456" }))).toBe("Ada marked it fixed in abcdef1");
-    // Only what someone wrote is a message (D-179); an added link or image never is.
     expect([line({ type: "reply", text: "Seen." }), line({ type: "status", text: "Still wrong." }), line({ type: "claimed" }), line({ type: "reply", text: "  " }), line({ type: "extra_added", text: "https://x.test" })].map(isMessage)).toEqual([true, true, false, false, false]);
     const now = Date.parse(AT);
     expect([0, 120, 7200, 3 * 86_400].map((s) => timeAgo(new Date(now - s * 1000).toISOString(), now))).toEqual(["just now", "2 min ago", "2 h ago", "3 days ago"]);

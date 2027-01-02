@@ -1,6 +1,3 @@
-// The widget (design.md 6): fetched by the loader as soon as Pinpoint wakes (D-059),
-// then drawn in its own sealed area of the page. Everything it knows about the page comes through
-// window.__pinpoint, which the loader made.
 import { h, render } from "preact";
 import { addFonts } from "./isolation/fonts";
 import { makeHost } from "./isolation/host";
@@ -20,13 +17,10 @@ export function mountWidget(win: Window & typeof globalThis): boolean {
   if (!hub || win.__pinpointWidget) return false;
   const host = makeHost(win.document);
   addFonts(win.document, hub.server);
-  // The launcher and anything else marked as Pinpoint's are ours too (their clicks are not steps).
   const ours = (node: EventTarget | null) => host.ours(node) || (node instanceof win.Element && !!node.closest("[data-pinpoint-ui]"));
   hub.isOurs = ours;
   hub.launcher.hide();
-  // On a team server the widget sends its sign-in, read afresh at each call (11.2).
   const api = apiClient(hub.server, hub.project, () => readSignIn(win, hub.project)?.token ?? null);
-  // `?pp=0` is the loader's own "turn off and forget" (wake.ts); the page opens again without it.
   const turnOff = () => {
     const url = new URL(win.location.href);
     url.searchParams.set("pp", "0");

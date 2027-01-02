@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-// Open in app (design.md 13.3, 8.4, D-158): which steps are repeated, how a press is made, where the
-// replay stops and what it leaves for the person, and the address forgetting `pp_open`.
 import type { StepRecord } from "@pinpointjs/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FORGET_AGAIN_MS, forgetOpen, openNumber, stateToKeep, pageOf, planReplay, press, replay, STEP_GAP_MS, STEP_WAIT_MS, stepElement, stepWords } from "../open-comment";
@@ -8,7 +6,6 @@ import { FORGET_AGAIN_MS, forgetOpen, openNumber, stateToKeep, pageOf, planRepla
 const notOurs = () => false;
 const step = (more: Partial<StepRecord>): StepRecord => ({ kind: "click", pp_id: "src/menu.tsx:4:2", index: 0, name: "Actions", key: null, path: "/orders", wrote: false, at: "2026-12-27T09:00:00.000Z", ...more });
 
-// jsdom draws nothing: a part is given a box so it counts as shown.
 function part(id: string, text: string, onPress?: () => void): HTMLElement {
   const element = document.createElement("button");
   element.setAttribute("data-pp", id);
@@ -137,7 +134,6 @@ describe("the address afterwards", () => {
   });
 
   it("is taken in by Next.js: its own markers are left out of the state handed over (D-160)", () => {
-    // Next.js lets a change carrying its markers through untouched, and takes in only the others.
     const original = window.history.replaceState.bind(window.history);
     const takenIn: string[] = [];
     window.history.replaceState = (data: unknown, unused: string, url?: string | URL | null) => {
@@ -161,17 +157,14 @@ describe("the address afterwards", () => {
       window.history.replaceState(null, "", "/?pp=1&pp_open=SAMPLE-4");
       forgetOpen(window);
       expect(window.location.search).toBe("?pp=1");
-      // The router starts and writes back the address it began with.
       vi.advanceTimersByTime(FORGET_AGAIN_MS[0]! - 100);
       window.history.replaceState(null, "", "/?pp=1&pp_open=SAMPLE-4");
       vi.advanceTimersByTime(100);
       expect(window.location.search).toBe("?pp=1");
-      // Late too: it looks for ten seconds (9 seconds in, written back; gone at 10).
       vi.advanceTimersByTime(9_000 - FORGET_AGAIN_MS[0]!);
       window.history.replaceState(null, "", "/?pp=1&pp_open=SAMPLE-4");
       vi.advanceTimersByTime(1_000);
       expect(window.location.search).toBe("?pp=1");
-      // After the last look, it is the app's own address again.
       window.history.replaceState(null, "", "/?pp=1&pp_open=SAMPLE-4");
       vi.advanceTimersByTime(60_000);
       expect(window.location.search).toBe("?pp=1&pp_open=SAMPLE-4");

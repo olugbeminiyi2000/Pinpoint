@@ -1,14 +1,5 @@
-// A patch to the picture library, applied when it is bundled (D-030), shared by the widget's
-// bundle and the picture checks (tools/picture-checks, D-063), so both run exactly the same code.
-//
-// Before copying, the library waits for every image and video under the copied element to load,
-// up to its one time limit (30 s). An image that is hidden, or lazy and outside the screen, never
-// loads (the browser does not fetch it), so every picture waited the full 30 s on the real app. Such an
-// image cannot appear in the picture, so the patch waits only for media that can. The build stops
-// if the library's code no longer matches, so the patch never silently lapses.
 import fs from "node:fs";
 
-// The esbuild plugin, and a way to ask after the build whether the patch was applied.
 export function visibleMediaPatch() {
   let applied = false;
   const plugin = {

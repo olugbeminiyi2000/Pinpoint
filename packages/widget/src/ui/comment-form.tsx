@@ -1,7 +1,3 @@
-// The comment form (design.md 6.5), opened next to the picked element: the kind, the text, whether
-// to include the whole screen, and Send. Esc or Cancel closes it without sending. On a team server,
-// for a person who may pass comments on, it also asks who it is for and offers the project's people
-// when an @ is typed (D-169); where the project takes them, links and images can be added.
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { CommentKind } from "@pinpointjs/shared";
 import { COMMENTS_LEFT_SHOWN_FROM, COMMENT_TITLE_MAX, whenCommentsReturn } from "@pinpointjs/shared/limits";
@@ -13,7 +9,6 @@ import { roomHeight, roomWidth } from "./bar-room";
 import { Icon } from "./icons";
 import { MENU_KINDS, px } from "./pick-overlay";
 
-// What the text box asks, for each kind.
 const ASKS: Record<CommentKind, string> = {
   change: "What should change?",
   bug: "What goes wrong?",
@@ -21,10 +16,9 @@ const ASKS: Record<CommentKind, string> = {
   note: "Your note",
 };
 const WIDTH = 372;
-const HEIGHT = 420; // about how tall the form is, to keep it on the screen; it scrolls if taller
+const HEIGHT = 420;
 const GAP = 12;
 
-// Beside the element if there is room, else below or above it, always on the screen.
 export function formPlace(box: ScreenBox, screenW: number, screenH: number): { left: number; top: number } {
   const clampTop = (top: number) => Math.max(GAP, Math.min(top, screenH - HEIGHT - GAP));
   const clampLeft = (left: number) => Math.max(GAP, Math.min(left, screenW - WIDTH - GAP));
@@ -34,30 +28,26 @@ export function formPlace(box: ScreenBox, screenW: number, screenH: number): { l
   return { left: clampLeft(box.x), top: clampTop(box.y - GAP - HEIGHT) };
 }
 
-// Two letters for a person in the @ list.
 export function initialsOf(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   return ((words[0]?.[0] ?? "") + (words.length > 1 ? (words.at(-1)?.[0] ?? "") : "")).toUpperCase() || "?";
 }
 
-// How the "left today" tag looks: green while there are some, amber from 5, red for the last 2.
 export function leftTone(left: number): "ok" | "warn" | "danger" {
   return left <= 2 ? "danger" : left <= 5 ? "warn" : "ok";
 }
 
-// `title`: null when left empty (D-061).
-// `forPerson` and `tagged`: people's ids (D-169); `extras`: links and images to send after it.
 export type FormResult = { kind: CommentKind; title: string | null; text: string; includeScreen: boolean; forPerson: string | null; tagged: string[]; extras: NewExtra[] };
 
 type Props = {
   name: string;
-  kind: CommentKind; // chosen in the right-click menu; Change after Enter
+  kind: CommentKind;
   box: ScreenBox;
   words: string | null;
-  maxChars: number | null; // null: the project's limit is not known yet
-  commentsLeft: number | null; // how many more today (9.5); null: no limit, or not known yet
-  people: PassTarget[]; // who can be tagged or chosen to be it for; empty hides both (D-169)
-  extrasMost: number; // the most links and images it takes; 0 hides them
+  maxChars: number | null;
+  commentsLeft: number | null;
+  people: PassTarget[];
+  extrasMost: number;
   onSend: (result: FormResult) => void;
   onCancel: () => void;
 };
@@ -85,15 +75,12 @@ export function CommentForm({ name, kind: chosen, box, words, maxChars, comments
       : over
         ? `Too long: this project takes up to ${maxChars} characters.`
         : null;
-  // Said only when few are left, so it is not one more line to read every time; a tag whose colour
-  // goes from green to amber to red as they run out (D-122).
   const left = commentsLeft !== null && commentsLeft > 0 && commentsLeft <= COMMENTS_LEFT_SHOWN_FROM ? `${commentsLeft} comment${commentsLeft === 1 ? "" : "s"} left today` : null;
   const send = () => {
     setTried(true);
     if (length === 0 || over || noneLeft) return;
     onSend({ kind, title: title.trim() || null, text, includeScreen, forPerson: forPerson || null, tagged: taggedIn(text, tags), extras: added.map((a) => a.extra) });
   };
-  // The people an @ being typed fits, offered under the words.
   const look = (box: HTMLTextAreaElement) => {
     const tag = people.length ? typingTag(box.value, box.selectionStart) : null;
     const fits = tag ? fitting(people, tag.query) : [];
@@ -153,7 +140,6 @@ export function CommentForm({ name, kind: chosen, box, words, maxChars, comments
         value={title}
         onInput={(event) => setTitle((event.currentTarget as HTMLInputElement).value)}
         onKeyDown={(event) => {
-          // Enter goes on to the text, which a comment needs; it does not send a comment with no text.
           if (event.key === "Enter" && !event.ctrlKey && !event.metaKey) {
             event.preventDefault();
             textBox.current?.focus();
@@ -186,7 +172,6 @@ export function CommentForm({ name, kind: chosen, box, words, maxChars, comments
             event.preventDefault();
             choose(offer.people[offer.active]!);
           } else if (event.key === "Escape") {
-            // Puts the list away; the comment stays open.
             event.preventDefault();
             event.stopPropagation();
             setOffer(null);
@@ -203,7 +188,6 @@ export function CommentForm({ name, kind: chosen, box, words, maxChars, comments
               aria-selected={n === offer.active}
               class={n === offer.active ? "tag-person active" : "tag-person"}
               onMouseDown={(event) => {
-                // Chosen before the words lose the keyboard.
                 event.preventDefault();
                 choose(person);
               }}

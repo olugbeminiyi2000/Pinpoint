@@ -1,7 +1,4 @@
 // @vitest-environment jsdom
-// The widget signed in on a team server (design.md 11.2, M3 step 5, D-109): signed out, it says so
-// with a Sign in button and Comment opens the sign-in window; the window's answer signs it in; Help
-// says who it is signed in as, with Sign out.
 import { render } from "preact";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { PinpointHub } from "@pinpointjs/loader";
@@ -54,7 +51,6 @@ const draw = (api: ApiClient) => {
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 const noticeText = () => root.querySelector(".notice-text")?.textContent;
 const noticeAction = () => root.querySelector<HTMLButtonElement>(".notice .notice-action");
-// Signed out, the bar is folded: its small button is the way in.
 const foldButton = () => root.querySelector<HTMLButtonElement>(".folded .fold-button")!;
 
 it("says to sign in when the server wants it, and the Sign in button opens the sign-in window", async () => {
@@ -62,9 +58,7 @@ it("says to sign in when the server wants it, and the Sign in button opens the s
   const open = vi.spyOn(window, "open").mockReturnValue({} as Window);
   draw(signedOutApi());
   await vi.waitFor(() => expect(noticeText()).toBe("Sign in to leave comments on this app."));
-  // What was kept no longer works, so it is forgotten.
   expect(readSignIn(window, "sample")).toBeNull();
-  // Asked to pick (Alt+C) before the server answered: signed out, the bar folds into its button.
   expect(root.querySelector(".toolbar")).toBeNull();
   expect(root.querySelector(".folded")?.className).toBe("folded");
   expect(noticeAction()?.textContent).toBe("Sign in");
@@ -99,7 +93,6 @@ it("is signed in by the window's answer from the Pinpoint server, and only that"
   await vi.waitFor(() => expect(noticeText()).toBe("Signed in as Ada Lovelace"));
   expect(readSignIn(window, "sample")?.token).toBe(TOKEN);
   expect(localStorage.getItem("pp:sample:on")).toBe("1");
-  // The project and the page's pins are read again with the new sign-in.
   expect(api.project).toHaveBeenCalledTimes(2);
   await vi.waitFor(() => expect((api.pins as ReturnType<typeof vi.fn>).mock.calls.length).toBe(pinReads + 1));
   await vi.waitFor(() => expect(root.querySelector(".pins-button")?.textContent).toBe("0"));
@@ -114,7 +107,6 @@ it("says in Help who it is signed in as, and signs out from there", async () => 
   await settle();
   const row = root.querySelector(".help-account")!;
   expect(row.textContent).toContain("Signed in as Ada Lovelace");
-  // At the top, straight under the panel's heading.
   expect(root.querySelector(".help-head")?.nextElementSibling).toBe(row);
   row.querySelector<HTMLButtonElement>("button")!.click();
   await vi.waitFor(() => expect(noticeText()).toBe("Signed out of Pinpoint on this app."));
@@ -122,7 +114,6 @@ it("says in Help who it is signed in as, and signs out from there", async () => 
   expect(readSignIn(window, "sample")).toBeNull();
   expect(noticeText()).toBe("Signed out of Pinpoint on this app.");
   expect(root.querySelector(".help-account")).toBeNull();
-  // Picking stops and the bar folds back into its small button.
   expect(root.querySelector(".toolbar")).toBeNull();
   expect(root.querySelector(".folded")?.className).toBe("folded");
 });

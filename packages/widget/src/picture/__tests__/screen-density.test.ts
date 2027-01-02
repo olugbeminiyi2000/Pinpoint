@@ -1,9 +1,6 @@
-// The picture's pixels for each CSS pixel: what the screen shows, in every engine (D-063).
 import { describe, expect, it } from "vitest";
 import { screenDensity } from "../capture-screen";
 
-// A window as an engine reports it: its pixel ratio, the device's ratio in the resolution media
-// query, the visual viewport's zoom, and the window's size in CSS pixels.
 const windowOf = (o: { reported: number; device: number | null; zoom: number | null; width?: number; height?: number }) =>
   ({
     devicePixelRatio: o.reported,

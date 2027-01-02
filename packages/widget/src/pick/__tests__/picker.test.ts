@@ -6,7 +6,6 @@ import { makePicker, type Picker, type PickerEvents } from "../picker";
 let host: WidgetHost;
 let picker: Picker;
 let events: PickerEvents;
-// The loader's first listener, as in start.ts.
 const first = (event: Event) => {
   if (picker.intercept(event)) event.stopImmediatePropagation();
 };
@@ -15,8 +14,6 @@ let under: Element;
 
 beforeEach(() => {
   document.body.innerHTML = `<div data-pp="card:1:1"><button data-pp="save:2:2">Save</button><button data-pp="undo:3:3">Undo</button></div>`;
-  // jsdom draws nothing: every stamped element gets a box, and the point is always over `under`.
-  // The card holds its two buttons, side by side.
   const boxes: Record<string, [number, number, number, number]> = { "card:1:1": [0, 0, 300, 100], "save:2:2": [0, 0, 100, 20], "undo:3:3": [110, 0, 100, 20] };
   document.querySelectorAll("[data-pp]").forEach((el) => {
     const [x, y, w, h] = boxes[el.getAttribute("data-pp")!]!;
@@ -100,14 +97,12 @@ describe("selecting, then commenting (D-049)", () => {
     picker.start();
     window.dispatchEvent(new MouseEvent("pointermove", { clientX: 5.6, clientY: 5 }));
     expect(outlined()).toBe("save:2:2");
-    // The click's whole-pixel place is just outside the small element.
     under = document.querySelector("[data-pp='card:1:1']")!;
     press("click");
     expect(outlined()).toBe("save:2:2");
     expect(lastOutline().locked).toBe(true);
   });
   it("follows its element when the page moves it without a scroll event (D-050)", () => {
-    // The browser's frames, run by hand.
     const frames: FrameRequestCallback[] = [];
     window.requestAnimationFrame = (cb) => frames.push(cb);
     window.cancelAnimationFrame = () => {};
@@ -115,16 +110,13 @@ describe("selecting, then commenting (D-049)", () => {
     picker.start();
     press("click");
     expect(lastOutline().box.y).toBe(0);
-    // Pulled down 60 px past the page's top: the element moves, and no scroll event comes.
     under.getBoundingClientRect = () => ({ x: 0, y: 60, left: 0, top: 60, width: 100, height: 20, right: 100, bottom: 80, toJSON() {} }) as DOMRect;
     nextFrame();
     expect(lastOutline().box.y).toBe(60);
     expect(lastOutline().locked).toBe(true);
-    // Unmoved: no redraw.
     const drawn = (events.onOutline as ReturnType<typeof vi.fn>).mock.calls.length;
     nextFrame();
     expect((events.onOutline as ReturnType<typeof vi.fn>).mock.calls.length).toBe(drawn);
-    // Gone from the page: the outline goes too.
     under.remove();
     nextFrame();
     expect(lastOutline()).toBeNull();
@@ -177,7 +169,6 @@ describe("selecting, then commenting (D-049)", () => {
   it("Up passes over holders drawn exactly over the selection, or elsewhere; Down passes through them (D-051)", () => {
     const card = document.querySelector("[data-pp='card:1:1']")!;
     const save = document.querySelector("[data-pp='save:2:2']")!;
-    // A wrapper exactly over the save button, and a portal-like holder whose box is a strip elsewhere.
     const portal = document.createElement("div");
     portal.setAttribute("data-pp-at", "portal:4:4");
     const wrapper = document.createElement("div");
@@ -194,13 +185,12 @@ describe("selecting, then commenting (D-049)", () => {
     press("click");
     key({ key: "ArrowUp" });
     expect(outlined()).toBe("card:1:1");
-    // With no way back to follow, Down goes to the first visibly smaller element inside.
     picker.stop();
     picker.start();
     under = card;
     press("click");
     expect(outlined()).toBe("card:1:1");
-    at(portal, 0, 0, 300, 100); // now drawn exactly over the card: passed through
+    at(portal, 0, 0, 300, 100);
     key({ key: "ArrowDown" });
     expect(outlined()).toBe("save:2:2");
   });
@@ -213,11 +203,9 @@ describe("selecting, then commenting (D-049)", () => {
     const up = new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true, composed: true });
     button.dispatchEvent(up);
     expect(outlined()).toBe("card:1:1");
-    // Enter stays with the focused button.
     const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, composed: true });
     button.dispatchEvent(enter);
     expect(events.onComment).not.toHaveBeenCalled();
-    // In the form, the keys are the form's.
     const form = document.createElement("form");
     const box = document.createElement("textarea");
     form.append(box);
@@ -226,7 +214,6 @@ describe("selecting, then commenting (D-049)", () => {
     expect(outlined()).toBe("card:1:1");
   });
   it("looks through an open menu's invisible sheet to the page beneath it (D-052)", () => {
-    // The menu's portal is a strip below the page; its sheet covers the whole screen.
     const portal = document.createElement("div");
     portal.setAttribute("data-pp-at", "portal:4:4");
     portal.getBoundingClientRect = () => ({ x: 0, y: 900, left: 0, top: 900, width: 1280, height: 2, right: 1280, bottom: 902, toJSON() {} }) as DOMRect;
@@ -294,7 +281,7 @@ describe("freezing the page (D-186)", () => {
     const appSaw = vi.fn();
     document.addEventListener("keydown", appSaw);
     key({ key: "f" });
-    expect(picker.frozen()).toBe(false); // not picking: the F is the page's
+    expect(picker.frozen()).toBe(false);
     expect(appSaw).toHaveBeenCalledTimes(1);
     picker.start();
     key({ key: "f" });
@@ -330,7 +317,7 @@ describe("freezing the page (D-186)", () => {
     press("click");
     picker.freeze(true);
     key({ key: "Enter" });
-    expect(picker.frozen()).toBe(true); // still frozen while the comment is written
+    expect(picker.frozen()).toBe(true);
     picker.resume(true);
     expect(picker.frozen()).toBe(false);
     picker.freeze(true);
@@ -338,8 +325,6 @@ describe("freezing the page (D-186)", () => {
     expect(picker.frozen()).toBe(false);
   });
   it("on a frozen page, a tooltip the mouse passes through can be chosen; the smallest under the mouse wins", () => {
-    // A chart's tooltip: drawn with pointer-events none, so the browser leaves it out of what is
-    // under the mouse. Here it sits over the save button; a see-through layer covers everything.
     document.body.insertAdjacentHTML("beforeend", `<div data-pp="tip:4:4" style="pointer-events: none">3 Dec</div><div data-pp="layer:5:5" style="pointer-events: none"></div><div data-pp="gone:6:6" style="pointer-events: none; visibility: hidden"></div><div data-pp="under:7:7"></div>`);
     const box = (id: string, x: number, y: number, w: number, h: number) => {
       document.querySelector(`[data-pp='${id}']`)!.getBoundingClientRect = () => ({ x, y, left: x, top: y, width: w, height: h, right: x + w, bottom: y + h, toJSON() {} }) as DOMRect;
@@ -347,12 +332,11 @@ describe("freezing the page (D-186)", () => {
     box("tip:4:4", 2, 2, 50, 10);
     box("layer:5:5", 0, 0, 2000, 2000);
     box("gone:6:6", 3, 3, 5, 5);
-    // An ordinary element covered by others: the browser does not give it, and neither does freezing.
     box("under:7:7", 4, 4, 3, 3);
     const move = () => window.dispatchEvent(new MouseEvent("pointermove", { clientX: 5, clientY: 5 }));
     picker.start();
     move();
-    expect(outlined()).toBe("save:2:2"); // not frozen: what the browser says is under the mouse
+    expect(outlined()).toBe("save:2:2");
     picker.freeze(true);
     move();
     expect(outlined()).toBe("tip:4:4");
@@ -377,7 +361,6 @@ describe("the event shield (design.md 6.1)", () => {
     button.addEventListener("click", (e) => widgetSaw(e.isTrusted, e.composed));
     button.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true }));
     expect(appSaw).not.toHaveBeenCalled();
-    // The original, stopped at the window, never reached the button; the copy did.
     expect(widgetSaw).toHaveBeenCalledTimes(1);
     expect(widgetSaw).toHaveBeenCalledWith(false, false);
   });

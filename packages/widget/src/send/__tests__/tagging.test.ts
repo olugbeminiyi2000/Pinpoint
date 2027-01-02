@@ -1,5 +1,3 @@
-// Tagging with @ in the new-comment box (D-169): when an @ counts as a tag being typed, who it fits,
-// how the name goes in, and who is still named at sending.
 import { describe, expect, it } from "vitest";
 import { fitting, putTag, taggedIn, typingTag } from "../tagging";
 
@@ -14,7 +12,6 @@ describe("tagging with @", () => {
     expect(typingTag("@", 1)).toEqual({ start: 0, query: "" });
     expect(typingTag("Ask @da", 7)).toEqual({ start: 4, query: "da" });
     expect(typingTag("Ask @Dana De", 12)).toEqual({ start: 4, query: "Dana De" });
-    // The caret decides: typing earlier in the words is not a tag.
     expect(typingTag("Ask @da about it", 3)).toBeNull();
   });
 

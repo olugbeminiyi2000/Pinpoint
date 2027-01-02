@@ -1,6 +1,3 @@
-// The widget's colours (D-159): like this computer, or light or dark as the person chose in Help.
-// The choice is kept in this browser for every project, like the tips switch, and put on the
-// widget's outer box as data-theme, which picks the colours in isolation/styles.ts.
 export type ThemeChoice = "computer" | "light" | "dark";
 
 export const THEME_KEY = "pp:theme";
@@ -25,7 +22,6 @@ export function saveTheme(win: Window, choice: ThemeChoice): void {
     if (choice === "computer") win.localStorage.removeItem(THEME_KEY);
     else win.localStorage.setItem(THEME_KEY, choice);
   } catch {
-    // The browser refuses storage: the choice lasts until the page closes.
   }
 }
 
@@ -34,12 +30,7 @@ export function applyTheme(box: HTMLElement, choice: ThemeChoice): void {
   else box.setAttribute("data-theme", choice);
 }
 
-// The person's own colour (D-180), as the server worked it out: style variables, each a light-dark
-// pair, put on the outer box over the widget's own. Kept in this browser for the next page's first
-// paint; anything the browser cannot read as a colour is left out.
 const COLOURS_KEY = "pp:colours";
-// With the page in the colour too (D-183), its panels, fields, words and lines take the tint. Its
-// sunken grey is a shade lighter than the inbox's, so it keeps its own: never less readable.
 const ACCENTS = ["accent", "accent-strong", "accent-ink", "accent-soft", "panel", "field", "raised", "ink", "soft", "line"];
 
 export function readColours(win: Window): Record<string, string> | null {
@@ -56,7 +47,6 @@ export function saveColours(win: Window, colours: Record<string, string> | null)
     if (colours) win.localStorage.setItem(COLOURS_KEY, JSON.stringify(colours));
     else win.localStorage.removeItem(COLOURS_KEY);
   } catch {
-    // The browser refuses storage: read again from the server on the next page.
   }
 }
 

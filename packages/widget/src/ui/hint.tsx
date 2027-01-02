@@ -1,25 +1,15 @@
-// Pinpoint's own tooltip (D-067): every control that explains itself on hover does it with this card,
-// never the browser's title box, which looks different in each browser, waits about a second and
-// cannot be styled.
-// - Shown after a short wait on mouse hover, or at once on keyboard focus; not on touch, where a
-//   tap is a press.
-// - A card above the control (below it when there is no room above), kept inside the screen's
-//   width, so a control at the right edge never has its tooltip cut off.
-// - Goes on a press, on Esc, when the mouse leaves or the focus moves on.
-// - When the tooltip says more than the control's name, the control is described by it while it
-//   is shown (aria-describedby); otherwise screen readers already hear the name and it stays hidden.
 import type { ComponentChildren, JSX } from "preact";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "preact/hooks";
 
 export const HINT_DELAY_MS = 300;
-const EDGE = 8; // the least room between the card and the screen's edge
-const GAP = 8; // between the control and the card
+const EDGE = 8;
+const GAP = 8;
 
 export type Hint = {
   text: ComponentChildren;
-  quiet?: string; // a second, softer part: "Show the bar"
-  keys?: string; // the shortcut, drawn as a key: "Alt+C"
-  describes?: boolean; // it says more than the control's name
+  quiet?: string;
+  keys?: string;
+  describes?: boolean;
 };
 
 type Handlers = {
@@ -32,7 +22,6 @@ type Handlers = {
   "aria-describedby": string | undefined;
 };
 
-// Spread `props` on the control and put `card` anywhere next to it.
 export function useHint(hint: Hint): { props: Handlers; card: JSX.Element | null } {
   const [at, setAt] = useState<DOMRect | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -68,7 +57,7 @@ function focusFromKeys(control: HTMLElement): boolean {
   try {
     return control.matches(":focus-visible");
   } catch {
-    return false; // a browser or test without :focus-visible: only the mouse shows it
+    return false;
   }
 }
 
@@ -96,8 +85,6 @@ function HintCard({ id, at, hint }: { id: string; at: DOMRect; hint: Hint }) {
   );
 }
 
-// Where the card goes: centred above the control, moved in to stay on screen, below it when there
-// is no room above.
 export function hintPlace(at: { left: number; top: number; width: number; bottom: number }, width: number, height: number, screenWidth: number, screenHeight: number) {
   const centred = at.left + at.width / 2 - width / 2;
   const left = Math.max(EDGE, Math.min(centred, screenWidth - width - EDGE));

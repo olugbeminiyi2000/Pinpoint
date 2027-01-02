@@ -1,10 +1,3 @@
-// The pins on the app's page and their panel (design.md 6.6, D-112, D-157).
-// - A numbered pin at each comment's part of the page, coloured by where it stands (waiting, being
-//   worked on, fixed, done), dashed when Pinpoint is not sure it is the right part. Pins move with
-//   the page and fade while a new comment is being made, so they never get in the way of picking.
-// - The panel: this page's comments, narrowed to all, mine, waiting or to check, done ones only on
-//   request; those that could not be placed, with their close-up; each opens its thread, with what
-//   the person may do (the same rule as the inbox), a reply box, and Open in Pinpoint.
 import type { Permission, Pin, StepRecord } from "@pinpointjs/shared";
 import { allowedActions, type ActionName } from "@pinpointjs/shared/rules";
 import { COMMENT_TEXT_CEILING } from "@pinpointjs/shared/limits";
@@ -16,19 +9,14 @@ import type { ApiClient, PassTarget, PinComment } from "../send/api-client";
 import { useHint } from "./hint";
 import { Icon } from "./icons";
 
-const EDGE = 14; // the least room between a dot's middle and the screen's edge
-const NEAR = 22; // dots closer than this become one group
+const EDGE = 14;
+const NEAR = 22;
 
 const firstLine = (text: string) => text.split(/\r?\n/).find((line) => line.trim() !== "")?.trim() ?? text;
 export const pinTitle = (pin: Pick<Pin, "title" | "text">) => pin.title ?? firstLine(pin.text);
 
-// Above the small button and the bar, as tall as what it shows and never past the screen's top:
-// the list or the comment fits its amount, and scrolls inside when it is more (D-157).
 export const panelPlace = (bottom: number) => ({ bottom: `${bottom + 16}px`, "--pp-room": `calc(100vh - ${bottom + 32}px)` });
 
-// Where the dots go (D-179): a small dot at each comment's part, its middle on the part's top left
-// corner, kept on the screen; dots that would touch become one group with a count, so a page with
-// many comments stays readable. The open comment is never grouped. Parts out of sight get none.
 export type Spot = { x: number; y: number; numbers: string[] };
 export function pinSpots(pins: readonly Pin[], places: Map<string, Place>, win: Window, chosen: string | null = null): Spot[] {
   const spots: Spot[] = [];
@@ -84,7 +72,6 @@ function PinMark({ pin, at, sure, chosen, quiet, onOpen, onOver }: { pin: Pin; a
   );
 }
 
-// Comments whose dots would touch, as one round count; pressing it lists just them in the panel.
 function PinGroup({ pins, at, quiet, onOpen }: { pins: Pin[]; at: Spot; quiet: boolean; onOpen: () => void }) {
   const hint = useHint({ text: `${pins.length} comments here`, quiet: "Press to list them" });
   const most = URGENT.find((u) => pins.some((p) => STANDING_OF[p.status] === u));
@@ -103,7 +90,6 @@ export function PinsLayer(props: { pins: readonly Pin[]; places: Map<string, Pla
   const [over, setOver] = useState<string | null>(null);
   const spots = pinSpots(pins, places, win, chosen);
   const pinOf = new Map(pins.map((pin) => [pin.number, pin]));
-  // The part of the dot pointed at, or of the open comment, outlined where it is now.
   const shown = places.get(over ?? chosen ?? "");
   const box = shown && typeof shown === "object" && !quiet ? shown.element.getBoundingClientRect() : null;
   return (
@@ -123,7 +109,6 @@ export function PinsLayer(props: { pins: readonly Pin[]; places: Map<string, Pla
   );
 }
 
-// A comment's close-up, through its short-lived address.
 function CloseUp({ id, api, label }: { id: string; api: Pick<ApiClient, "pictureAddress">; label: string }) {
   const [url, setUrl] = useState<string | null | "failed">(null);
   useEffect(() => {
@@ -150,7 +135,7 @@ const PLACE_WORDS = {
 const placeWordsOf = (place: Place | undefined) => (place === "hidden" || place === "absent" ? place : "lost");
 
 export type PanelProps = {
-  notice?: string | null; // Open in app could not show its comment: why
+  notice?: string | null;
   pins: Pin[] | null;
   more: boolean;
   failed: string | null;
@@ -159,7 +144,7 @@ export type PanelProps = {
   filter: PinFilter;
   withDone: boolean;
   shownOnPage: boolean;
-  only?: string[] | null; // a group's comments, pressed on the page (D-179)
+  only?: string[] | null;
   onAll?: () => void;
   inboxAddress: string;
   bottom: number;
@@ -311,7 +296,6 @@ function PinLine({ pin, sure, bare = false, onOpen }: { pin: Pin; sure: boolean;
   return bare ? line : <li>{line}</li>;
 }
 
-// One comment, opened from its pin or the list.
 export type ThreadProps = {
   pin: Pin;
   place: Place | undefined;
@@ -319,10 +303,10 @@ export type ThreadProps = {
   buildCommit: string | null;
   inboxAddress: string;
   bottom: number;
-  me?: string | null; // the signed-in person's name: their round mark reads Me
+  me?: string | null;
   api: Pick<ApiClient, "comment" | "act" | "reply" | "passTargets" | "pictureAddress">;
   fresh: number;
-  opened?: Replayed | null; // opened from Open in app: the steps left for the person
+  opened?: Replayed | null;
   onBack: () => void;
   onChanged: () => void;
 };
@@ -346,8 +330,6 @@ function LeftSteps({ opened }: { opened: Replayed }) {
   );
 }
 
-// Open in app (13.3, D-158): the comment's part flashes twice where it is now, following it while
-// the page scrolls to it.
 export const FLASH_MS = 1600;
 export function Flash({ element, win, onDone }: { element: Element; win: Window; onDone: () => void }) {
   const [box, setBox] = useState(() => element.getBoundingClientRect());
@@ -381,9 +363,6 @@ export function PinThread(props: ThreadProps) {
   const backHint = useHint({ text: "All comments on this page" });
   const heading = useRef<HTMLHeadingElement>(null);
 
-  // The open thread is read again every 10 seconds while the page is looked at, and on coming back
-  // to it (D-181), so a reply from someone else shows without a reload. A later read that fails
-  // keeps what is shown; a change reads it anew, dropping any read still on its way.
   useEffect(() => {
     let current = true;
     const read = () =>
@@ -496,7 +475,6 @@ export function PinThread(props: ThreadProps) {
         {held.includes("reply") ? <ReplyBox key={pin.number} number={pin.number} api={api} onSent={changed} /> : null}
       </div>
       {(actions.length > 0 || refused) && !asking ? (
-        // Kept in view under the scrolling thread, so what the person may do is never scrolled away (D-179).
         <div class="pins-foot">
           {refused ? (
             <p class="problem-text" role="alert">
@@ -526,7 +504,6 @@ export function PinThread(props: ThreadProps) {
   );
 }
 
-// The round mark: Me for the signed-in person, initials for everyone else (D-176).
 const initials = (name: string) =>
   name
     .split(/\s+/)
@@ -554,8 +531,6 @@ const siteOf = (address: string) => {
   }
 };
 
-// The conversation, oldest first (D-178, D-179): what someone wrote as a card under their round
-// mark, name and what they did; everything else one quiet line. An added link's line names its site.
 function Conversation({ thread, author, me }: { thread: PinComment["thread"]; author: string; me?: string | null }) {
   const count = thread.filter(isMessage).length;
   return (
@@ -607,8 +582,6 @@ function Conversation({ thread, author, me }: { thread: PinComment["thread"]; au
 
 const COMMIT = /^[0-9a-f]{40}$/i;
 
-// The words an action needs, asked in the panel: a reason, an answer, a commit and a note, or who
-// to pass it to and a note. Checked before sending; the server's refusal is said here.
 export function ActionBox({ action, api, busy, refused, onCancel, onSend }: { action: ActionName; api: Pick<ApiClient, "passTargets">; busy: boolean; refused: string | null; onCancel: () => void; onSend: (words: Parameters<ApiClient["act"]>[2]) => void }) {
   const [text, setText] = useState("");
   const [commit, setCommit] = useState("");
@@ -621,7 +594,6 @@ export function ActionBox({ action, api, busy, refused, onCancel, onSend }: { ac
   }, [action, api]);
   const ask = ASKS[action]!;
   const form = useRef<HTMLFormElement>(null);
-  // Opened under the thread: brought into view, its first box ready for typing.
   useEffect(() => {
     form.current?.scrollIntoView?.({ block: "nearest" });
     form.current?.querySelector<HTMLElement>("select, input, textarea")?.focus();
@@ -689,9 +661,6 @@ export function ActionBox({ action, api, busy, refused, onCancel, onSend }: { ac
   );
 }
 
-// The reply box (D-174, D-179): one card holding the writing and, under it, the keys and Reply. It
-// grows with the words up to REPLY_TALLEST, then scrolls; near the most a reply may hold it says how
-// much is left, and past it says so and will not send.
 export const REPLY_TALLEST = 160;
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 function ReplyBox({ number, api, onSent }: { number: string; api: Pick<ApiClient, "reply">; onSent: (comment: PinComment) => void }) {

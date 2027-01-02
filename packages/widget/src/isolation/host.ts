@@ -1,19 +1,9 @@
-// Where the widget lives on the page (design.md 6.1, proven in the style-isolation spike, D-034):
-//
-// - A Shadow DOM, so the app's styles cannot reach in and the widget's cannot leak out.
-// - A child of <html>, not <body>: zoom, transforms and filters on the app's body do not reach it,
-//   and dialog libraries that switch off everything in <body> do not switch it off.
-// - A manual popover in the browser's top layer, raised again whenever the app opens or closes a
-//   dialog or popover, so it stays above them whatever their z-index.
-// - Inside the browser's own modal dialog or popover while one is open: the browser makes
-//   everything outside a modal dialog unclickable, and closes a popover on a click outside it.
-// - `inert` or `aria-hidden` put on it by a dialog library is removed at once.
 import { WIDGET_CSS } from "./styles";
 
 export type WidgetHost = {
   host: HTMLElement;
   root: ShadowRoot;
-  mount: HTMLElement; // where Preact draws
+  mount: HTMLElement;
   ours: (node: EventTarget | null) => boolean;
   destroy: () => void;
 };
@@ -40,10 +30,8 @@ export function makeHost(doc: Document): WidgetHost {
     try {
       if (host.isConnected && !host.matches(":popover-open")) host.showPopover();
     } catch {
-      // A browser without popovers still shows it, by z-index.
     }
   };
-  // Showing a popover again puts it on top of the top layer. Focus inside is kept.
   const raise = () => {
     if (!host.isConnected) return;
     const focused = focusedInside();
@@ -51,7 +39,6 @@ export function makeHost(doc: Document): WidgetHost {
       if (host.matches(":popover-open")) host.hidePopover();
       host.showPopover();
     } catch {
-      // as above
     }
     focused?.focus({ preventScroll: true });
   };
@@ -73,15 +60,13 @@ export function makeHost(doc: Document): WidgetHost {
     raise();
   };
 
-  // The app opened or closed a dialog or popover: take the top again, inside a modal if needed.
-  // Ordinary page updates cost one cheap check.
   const onToggle = (event: Event) => {
     if (!ours(event.target)) queueMicrotask(topLayerChanged);
   };
   doc.addEventListener("toggle", onToggle, true);
   const pageWatch = new MutationObserver((records) => {
     if (records.some((r) => r.type === "attributes" && (r.target as Element).tagName === "DIALOG")) queueMicrotask(topLayerChanged);
-    else if (!host.isConnected) place(); // the dialog it sat in was removed from the page
+    else if (!host.isConnected) place();
   });
   pageWatch.observe(doc, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
   const guard = new MutationObserver(() => {

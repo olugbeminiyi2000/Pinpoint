@@ -1,6 +1,3 @@
-// Links and images added in the new-comment box (D-169): a Figma frame, a document, a mock-up. They
-// are sent just after the comment, as its pictures are, and show in the inbox like those added there
-// later. Up to the project's most; an image is shrunk in the browser first, as in the inbox (D-156).
 import { useEffect, useRef, useState } from "preact/hooks";
 import { addressWrong, linkText, NotAnImage, shrinkImage } from "@pinpointjs/shared/extras";
 import { LINK_LABEL_MAX, LINK_MAX_CHARS } from "@pinpointjs/shared/limits";
@@ -18,7 +15,6 @@ export function FormExtras({ added, most, onChange }: { added: Added[]; most: nu
   const file = useRef<HTMLInputElement>(null);
   const addressBox = useRef<HTMLInputElement>(null);
   const open = adding !== null;
-  // The address takes the keyboard once, as the fields open.
   useEffect(() => {
     if (open) addressBox.current?.focus({ preventScroll: true });
   }, [open]);
@@ -47,7 +43,6 @@ export function FormExtras({ added, most, onChange }: { added: Added[]; most: nu
       if (file.current) file.current.value = "";
     }
   };
-  // Enter adds the link and Esc puts the fields away, without sending or closing the comment.
   const keys = (event: KeyboardEvent) => {
     if (event.key === "Enter" && !event.ctrlKey && !event.metaKey) {
       event.preventDefault();

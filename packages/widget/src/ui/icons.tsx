@@ -1,7 +1,3 @@
-// The widget's icons, drawn as plain strokes in the text's own colour (paths after Lucide, ISC
-// licence), and the keyboard keys shown in tips. Each icon says what a control does; none is there
-// for decoration. Each is made afresh where it is drawn: Preact must not draw one element object in
-// two places at once.
 import type { ComponentChildren } from "preact";
 
 const PATHS = {
@@ -97,7 +93,6 @@ const PATHS = {
       <path d="M17 7v10H7" />
     </>
   ),
-  // Freeze the page (D-186): a pause sign.
   freeze: () => (
     <>
       <rect x="6" y="5" width="4" height="14" rx="1" />
@@ -110,7 +105,6 @@ const PATHS = {
       <path d="m6 6 12 12" />
     </>
   ),
-  // The pins (D-157): a map pin; back to the list; open in a new tab; the reply's send.
   pin: () => (
     <>
       <path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0" />
@@ -136,7 +130,6 @@ const PATHS = {
       <path d="m21.85 2.15-10.94 10.94" />
     </>
   ),
-  // Links and images added in the box (D-169).
   link: () => (
     <>
       <path d="M9 17H7A5 5 0 0 1 7 7h2" />
@@ -174,13 +167,10 @@ export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
   );
 }
 
-// A key of the keyboard, as it is printed on the key.
 export function Key({ children }: { children: ComponentChildren }) {
   return <kbd class="key">{children}</kbd>;
 }
 
-// Pinpoint's own mark on the folded button (D-060): a pointer with three click marks. Its parts
-// are named so the hover animation can move them (isolation/styles.ts).
 export function PinpointMark() {
   return (
     <svg class="pp-mark" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

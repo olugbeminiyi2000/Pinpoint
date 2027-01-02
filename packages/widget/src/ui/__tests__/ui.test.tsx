@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// The widget's own controls, drawn with Preact in a plain page (the shield is tested in picker.test).
 import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,7 +13,6 @@ import { roomHeight, setBarHeight } from "../bar-room";
 import { HINT_DELAY_MS, hintPlace } from "../hint";
 import { NotAnImage, shrinkImage } from "@pinpointjs/shared/extras";
 
-// jsdom cannot draw images: the shrink stands in, giving a small WebP or refusing (D-169).
 vi.mock("@pinpointjs/shared/extras", async (real) => ({ ...(await real<typeof import("@pinpointjs/shared/extras")>()), shrinkImage: vi.fn() }));
 
 let root: HTMLElement;
@@ -27,7 +25,6 @@ afterEach(() => {
   render(null, root);
   root.remove();
 });
-// The mouse (or a finger) coming onto a control: Pinpoint's tooltips answer only to the mouse.
 const pointer = (target: Element, type: string, pointerType = "mouse") => {
   const event = new Event(type);
   Object.defineProperty(event, "pointerType", { value: pointerType });
@@ -38,7 +35,6 @@ const pointer = (target: Element, type: string, pointerType = "mouse") => {
 const wait = (ms: number) => act(() => {
   vi.advanceTimersByTime(ms);
 });
-// What the tooltip says once the mouse has rested on the control.
 const hintFor = (target: Element) => {
   vi.useFakeTimers();
   try {
@@ -159,7 +155,7 @@ describe("the form's optional title (D-061)", () => {
     const { onSend, title, text, type, form } = draw();
     expect(title.getAttribute("aria-label")).toBe("Title (optional)");
     expect(title.maxLength).toBe(120);
-    expect(title.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); // above the text
+    expect(title.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     type(text, "Move it above the table.");
     await new Promise((resolve) => setTimeout(resolve, 20));
     form.requestSubmit();
@@ -263,10 +259,8 @@ describe("the bar and the small button (D-055)", () => {
     const button = root.querySelector<HTMLButtonElement>(".fold-button")!;
     expect(button.getAttribute("aria-label")).toBe("Enter comment mode");
     expect(button.getAttribute("aria-keyshortcuts")).toBe("Alt+C");
-    // Pinpoint's own tooltip, never the browser's title box.
     expect(button.hasAttribute("title")).toBe(false);
     expect(hintFor(button)).toBe("Enter comment modeAlt+C");
-    // Pinpoint's own mark, the tap pointer with its click marks, not the old ring (D-060).
     expect(button.querySelector("svg.pp-mark .pp-mark-arrow")).not.toBeNull();
     expect(button.querySelectorAll("svg.pp-mark .pp-mark-rays path")).toHaveLength(3);
     expect(button.querySelector(".mark")).toBeNull();
@@ -282,7 +276,7 @@ describe("the bar and the small button (D-055)", () => {
     expect(main.querySelector("svg")).toBeNull();
     onHeight.mockClear();
     render(toolbar(false, vi.fn(), onHeight), root);
-    expect(onHeight).toHaveBeenCalled(); // the corner's size: measured in the browser check (jsdom draws nothing)
+    expect(onHeight).toHaveBeenCalled();
   });
   it("shrinks into the small button while picking goes on, which says so and opens the bar again (D-064)", () => {
     const onShrink = vi.fn();
@@ -302,7 +296,7 @@ describe("the bar and the small button (D-055)", () => {
     expect(hintFor(button)).toBe("Comment mode is onShow the bar");
     button.click();
     expect(onShowBar).toHaveBeenCalledTimes(1);
-    expect(onComment).not.toHaveBeenCalled(); // picking is not stopped
+    expect(onComment).not.toHaveBeenCalled();
   });
   it("offers no Shrink button when not picking", () => {
     render(toolbar(true, vi.fn(), vi.fn(), { picking: false }), root);
@@ -346,7 +340,7 @@ describe("the bar and the small button (D-055)", () => {
       await vi.advanceTimersByTimeAsync(SENT_SHOWN_MS * 2);
       expect(root.querySelector(".notice")).not.toBeNull();
       root.querySelector(".notice")!.dispatchEvent(new MouseEvent("mouseleave"));
-      await vi.advanceTimersByTimeAsync(SENT_SHOWN_MS + 100); // the timer starts again after the next frame
+      await vi.advanceTimersByTimeAsync(SENT_SHOWN_MS + 100);
       expect(root.querySelector(".notice")).toBeNull();
     } finally {
       vi.useRealTimers();
@@ -364,7 +358,7 @@ describe("the bar and the small button (D-055)", () => {
     const room = giveRoom(document);
     room.set(52);
     expect(rule()).toEqual(["html{padding-bottom:62px!important}"]);
-    room.set(70); // the tips wrapped onto a second line
+    room.set(70);
     expect(rule()).toEqual(["html{padding-bottom:80px!important}"]);
     expect(html.getAttribute("style")).toBe(before);
     room.set(0);
@@ -372,7 +366,7 @@ describe("the bar and the small button (D-055)", () => {
     expect(html.getAttribute("style")).toBe(before);
     html.removeAttribute("style");
     const again = giveRoom(document);
-    again.restore(); // a room never set changes nothing
+    again.restore();
     const last = giveRoom(document);
     last.set(40);
     expect(rule()).toEqual(["html{padding-bottom:40px!important}"]);
@@ -385,7 +379,7 @@ describe("the bar and the small button (D-055)", () => {
     expect(roomHeight({ innerHeight: 800 })).toBe(748);
     render(<CommentMenu point={{ x: 100, y: 790 }} name="Button: Save" onChoose={vi.fn()} onClose={vi.fn()} />, root);
     const menu = root.querySelector<HTMLElement>(".menu")!;
-    expect(parseFloat(menu.style.top) + 196).toBeLessThanOrEqual(window.innerHeight - 52); // jsdom draws nothing: the first guess of its height
+    expect(parseFloat(menu.style.top) + 196).toBeLessThanOrEqual(window.innerHeight - 52);
     setBarHeight(0);
     expect(roomHeight({ innerHeight: 800 })).toBe(800);
   });
@@ -460,10 +454,9 @@ describe("Pinpoint's own tooltip, never the browser's title box (D-067)", () => 
     try {
       pointer(shrink, "pointerenter");
       wait(HINT_DELAY_MS - 1);
-      expect(shown()).toBeNull(); // not at once: the mouse may only be passing
+      expect(shown()).toBeNull();
       wait(1);
       expect(shown()!.getAttribute("role")).toBe("tooltip");
-      // It says more than the button's name, so the button is described by it while shown.
       expect(shrink.getAttribute("aria-describedby")).toBe(shown()!.id);
       pointer(shrink, "pointerleave");
       expect(shown()).toBeNull();
@@ -481,7 +474,6 @@ describe("Pinpoint's own tooltip, never the browser's title box (D-067)", () => 
       pointer(shrink, "pointerenter", "touch");
       wait(HINT_DELAY_MS * 3);
       expect(shown()).toBeNull();
-      // A tooltip that only repeats the button's name is hidden from screen readers.
       const help = root.querySelector('[aria-label="How to use Pinpoint"]')!;
       pointer(help, "pointerenter");
       wait(HINT_DELAY_MS);
@@ -494,9 +486,9 @@ describe("Pinpoint's own tooltip, never the browser's title box (D-067)", () => 
   it("sits centred above its control, moved in to stay on screen, and below it when there is no room above", () => {
     const at = (left: number, top: number) => ({ left, top, width: 34, bottom: top + 34 });
     expect(hintPlace(at(500, 800), 120, 30, 1280, 900)).toEqual({ left: 457, top: 762 });
-    expect(hintPlace(at(1230, 800), 200, 30, 1280, 900)).toEqual({ left: 1072, top: 762 }); // the right edge
-    expect(hintPlace(at(0, 800), 200, 30, 1280, 900)).toEqual({ left: 8, top: 762 }); // the left edge
-    expect(hintPlace(at(500, 20), 120, 30, 1280, 900)).toEqual({ left: 457, top: 62 }); // no room above
+    expect(hintPlace(at(1230, 800), 200, 30, 1280, 900)).toEqual({ left: 1072, top: 762 });
+    expect(hintPlace(at(0, 800), 200, 30, 1280, 900)).toEqual({ left: 8, top: 762 });
+    expect(hintPlace(at(500, 20), 120, 30, 1280, 900)).toEqual({ left: 457, top: 62 });
   });
 });
 
@@ -506,7 +498,6 @@ describe("everyday words on screen, for any reviewer (D-068)", () => {
     <Toolbar unfolded={unfolded} picking={picking} canPick now={null} selected={selected} showTips helpOpen={false}
       onComment={vi.fn()} onShrink={vi.fn()} onShowBar={vi.fn()} onHideTips={vi.fn()} onHelp={vi.fn()} onTurnOff={vi.fn()} onHeight={vi.fn()} />
   );
-  // Each piece of text on its own, so the words of side-by-side parts are not run together.
   const texts = (node: Node) => {
     const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
     const found: string[] = [];
@@ -530,7 +521,6 @@ describe("everyday words on screen, for any reviewer (D-068)", () => {
   });
 });
 
-// Tagging, who it is for, and links and images in the box (D-169).
 describe("the form's people, links and images (D-169)", () => {
   const PEOPLE = [
     { id: "p-dana", name: "Dana Developer" },
@@ -605,7 +595,6 @@ describe("the form's people, links and images (D-169)", () => {
     select.value = "p-dele";
     select.dispatchEvent(new Event("change", { bubbles: true }));
     f.button("Add a link").click();
-    // The address takes the keyboard once Preact has run its effects, at the next frame at the latest.
     await new Promise((resolve) => setTimeout(resolve, 150));
     const [address, words] = [...root.querySelectorAll<HTMLInputElement>(".link-add input")];
     expect(document.activeElement).toBe(address);

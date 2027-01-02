@@ -1,11 +1,5 @@
-// The widget's own look, inside its Shadow DOM (design.md 6.1). Every colour and size is a style
-// variable defined on the widget's own outer box, so the app's variables of the same name never
-// reach it. The fonts are registered under names only Pinpoint uses (fonts.ts).
 import { MONO_FAMILY, TEXT_FAMILY } from "./fonts";
 
-// Themes (D-159): each colour of the widget's own panels as [light, dark]. The computer's choice
-// picks one, unless the person chose in Help (theme.ts puts data-theme on the outer box). A browser
-// without light-dark() gets the light colours.
 export const COLOURS: [name: string, light: string, dark: string][] = [
   ["accent", "#2f5bd3", "#7c9cff"],
   ["accent-strong", "#1f3f99", "#a9bdff"],

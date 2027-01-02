@@ -1,43 +1,8 @@
-// Picture spike: the in-page capture, as plain browser JavaScript (take.ts hands it to the page as
-// text). It calls modern-screenshot once for the visible screen, and repairs the copy where the
-// library alone gets it wrong (each repair was found by comparing with Chrome's own screenshot):
-//
-// 1. Pairing. The library calls `filter` with each original node just before copying it, and
-//    `onCloneEachNode` with each copy just after finishing it. Pushing originals on a stack in
-//    `filter` and popping in `onCloneEachNode` pairs every original element with its copy exactly,
-//    whatever the page looks like. Every repair below needs that pair.
-// 2. Form values. The library copies only `value`; a copy needs ticks as `checked`, choices as
-//    `selected` and text-area text as its text.
-// 3. Scrolled areas. A copy is never scrolled, so a scrolled element's content is moved back with
-//    a transform: the page's body for the page's own scroll, and for any other scrolled element a
-//    copy-only box wrapped around its content, so the content keeps its paint order (the library's
-//    own `restoreScrollPosition` moves each child, which lifts plain rows above sticky ones).
-//    A transform makes an element the reference box for the fixed and absolute elements inside it,
-//    and sticky elements do not stick in an unscrolled copy. So a fixed or absolute element placed
-//    against a box outside a scrolled area moves, in the copy, into that box (the scrolled area
-//    would otherwise clip it, which it does not on the live page); one placed against a moved-back
-//    page body is placed by left and top from (where its box is live) minus (where it is in the
-//    copy); sticky elements are moved by how far they are stuck right now.
-// 4. Top layer. Modal dialogs and open popovers sit above everything, with a ::backdrop. Their
-//    copies move to the end of the picture, above everything, with the backdrop drawn in.
-// 5. iframes. A page from another site cannot be read by any web page: its copy becomes a labelled
-//    box. A page from this site gets its own picture, taken the same way, put in the iframe's box.
-// 6. Images from another site that do not allow reading: a labelled placeholder.
-// 7. Backgrounds. A page's body background fills its whole window (CSS "propagation"); a copy is
-//    given that colour explicitly.
-// Speed (measured on the real app, design-changes D-030):
-// 8. Only the screen is copied. An element with nothing of itself or its contents on screen keeps
-//    its copy (the library copies its width and height, so nothing moves) but not its contents.
-//    Inline elements are never emptied (their text sets their size), nor elements with no box of
-//    their own (a drop-down's options); fixed, sticky and top-layer elements are always kept.
-// 9. CSS variables are not copied: the values that use them are copied already worked out. The
-//    library is given the list of real properties instead of copying every `--name` too.
-// WebGL canvases are handled before the app starts (see take.ts, keepWebGLDrawings).
 async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables = true, keepLines = true, keepColumns = true, inspect = null }) => {
   const ms = window.modernScreenshot;
   const dpr = devicePixelRatio;
   const XHTML = "http://www.w3.org/1999/xhtml";
-  const isHtml = (el) => el.namespaceURI === XHTML; // instanceof fails across iframes
+  const isHtml = (el) => el.namespaceURI === XHTML;
   const report = { pruned: 0, keptOnOneLine: 0, tablesKept: 0, readMs: 0, pairs: 0, pairMismatches: [], formFixed: 0, moved: 0, escaped: 0, stickyMoved: 0, topLayer: 0, scrollAreas: 0, otherSiteFrames: 0, ownFrames: 0, leftOnStack: 0, checkedElements: 0 };
   const t0 = performance.now();
 
@@ -45,7 +10,6 @@ async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables
     '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><defs><pattern id="p" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="14" fill="#e2e6ec"/></pattern></defs>' +
     '<rect width="200" height="100" fill="#eef0f4"/><rect width="200" height="100" fill="url(#p)"/><text x="100" y="54" font-family="sans-serif" font-size="11" fill="#4a5568" text-anchor="middle">Image from another site</text></svg>');
 
-  // Copies what a document shows in its window onto a canvas.
   async function copyScreen(doc) {
     const readStart = performance.now();
     const win = doc.defaultView;
@@ -53,7 +17,6 @@ async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables
     const root = doc.documentElement, pageScroller = doc.scrollingElement || root;
     const css = (el, pseudo) => win.getComputedStyle(el, pseudo);
 
-    // ---------- Before copying: read what the copy will need from the live page ----------
     const flatChildren = (el) => {
       const out = [];
       for (const k of el.shadowRoot ? el.shadowRoot.children : el.children) {
@@ -70,32 +33,28 @@ async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables
     const scrolled = (el) => isHtml(el) && el !== pageScroller && (el.scrollTop || el.scrollLeft);
     const pageScrolled = win.scrollX || win.scrollY;
     const paddingOrigin = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + el.clientLeft, y: r.top + el.clientTop }; };
-    // Where content placed against a box starts on the live screen; it scrolls with the box's content.
     const origin = (el, fixed) => {
       if (!el) return fixed ? { x: 0, y: 0 } : { x: -win.scrollX, y: -win.scrollY };
       const o = paddingOrigin(el);
       return scrolled(el) ? { x: o.x - el.scrollLeft, y: o.y - el.scrollTop } : o;
     };
-    // In the copy, a scrolled element's content sits in the wrapper, at its content box, moved back.
     const wrapperBox = (el) => {
       const o = paddingOrigin(el), cs = css(el);
       return { el: { wrapperOf: el }, origin: { x: o.x + parseFloat(cs.paddingLeft) - el.scrollLeft, y: o.y + parseFloat(cs.paddingTop) - el.scrollTop } };
     };
-    const placeAt = new Map();   // live element -> left, top, width, height for its copy
-    const sticky = [];           // [live element, sticky ancestors]
-    const topLayer = [];         // live elements in the top layer
-    const ownFrames = [];        // iframes showing a page from this site
-    const escapes = new Map();   // live element -> the live box its copy moves into (null: the page)
-    const emptied = new Set();   // live elements whose copies keep their box but not their contents
+    const placeAt = new Map();
+    const sticky = [];
+    const topLayer = [];
+    const ownFrames = [];
+    const escapes = new Map();
+    const emptied = new Set();
     const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.right > 0 && r.top < H && r.left < W; };
-    // Returns whether anything of the element or its contents is on screen.
     const walk = (el, c) => {
       const cs = css(el);
       if (cs.display === "none") return false;
       report.checkedElements++;
       if (isTopLayer(el)) {
         topLayer.push(el);
-        // Inside the top layer everything is placed relative to it, as on the live page.
         const own = { el, origin: origin(el, true) };
         const inner = { fixedBox: formsFixedBox(cs) ? el : null, absBox: el, copyFixedBox: formsFixedBox(cs) ? own : { el: null, origin: { x: 0, y: 0 } }, copyAbsBox: own, stickies: [] };
         for (const k of flatChildren(el)) walk(k, inner);
@@ -105,14 +64,11 @@ async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables
         const fixed = cs.position === "fixed";
         const liveBox = fixed ? c.fixedBox : c.absBox, copyBox = fixed ? c.copyFixedBox : c.copyAbsBox;
         if (copyBox.el && copyBox.el.wrapperOf) {
-          // Its box is outside the scrolled area: its copy moves into that box's copy.
           escapes.set(el, liveBox);
           if (!liveBox && !fixed && pageScrolled) placeAt.set(el, { left: parseFloat(cs.left) - win.scrollX, top: parseFloat(cs.top) - win.scrollY, width: cs.width, height: cs.height });
         } else if (liveBox !== copyBox.el) {
           const a = origin(liveBox, fixed), b = copyBox.origin;
           const dx = a.x - b.x, dy = a.y - b.y;
-          // Placed by left and top in the copy, whichever sides the page used: the browser reports
-          // the used left and top of a positioned element, so this keeps its box exactly.
           if (dx || dy) placeAt.set(el, { left: parseFloat(cs.left) + dx, top: parseFloat(cs.top) + dy, width: cs.width, height: cs.height });
         }
       } else if (cs.position === "sticky") {
@@ -120,7 +76,7 @@ async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables
       }
       if (el.tagName === "IFRAME") {
         let inner = null;
-        try { inner = el.contentDocument; } catch { /* another site */ }
+        try { inner = el.contentDocument; } catch { }
         if (inner && inner.documentElement) ownFrames.push(el);
         return onScreen(el);
       }
@@ -133,13 +89,10 @@ async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables
         copyAbsBox: makesAbsBox ? own : c.copyAbsBox,
         stickies: cs.position === "sticky" ? [...c.stickies, el] : c.stickies,
       };
-      // In the copy a moved-back box is a reference box for everything inside it.
       if (scrolled(el)) next.copyFixedBox = next.copyAbsBox = wrapperBox(el);
       else if (el === doc.body && pageScrolled) next.copyFixedBox = next.copyAbsBox = { el, origin: paddingOrigin(el) };
       let shown = onScreen(el) || cs.position === "fixed" || cs.position === "sticky";
       const kids = flatChildren(el).map((k) => [k, walk(k, next)]);
-      // An element with no box of its own (a drop-down's options) cannot be judged by where it is,
-      // so it is never emptied.
       if (prune) for (const [k, kidShown] of kids) {
         if (!kidShown && !css(k).display.startsWith("inline") && k.childNodes.length && k.getClientRects().length) { emptied.add(k); report.pruned++; }
       }
@@ -148,8 +101,6 @@ async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables
     };
     walk(root, { fixedBox: null, absBox: null, copyFixedBox: { el: null, origin: { x: 0, y: 0 } }, copyAbsBox: { el: null, origin: { x: 0, y: 0 } }, stickies: [] });
 
-    // Sticky elements: how far each is stuck now. Measured by unsticking them all for one moment;
-    // the page is restored before the browser draws again, so nothing visibly changes.
     const stickyShift = new Map();
     if (sticky.length) {
       const before = sticky.map(([el]) => el.getBoundingClientRect());
@@ -162,14 +113,12 @@ async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables
       sticky.forEach(([el], i) => (saved[i] === null ? el.removeAttribute("style") : el.setAttribute("style", saved[i])));
       sticky.forEach(([el, ancestors], i) => {
         let x = before[i].left - after[i].left, y = before[i].top - after[i].top;
-        // An outer sticky element's move already carries this one.
         for (const a of ancestors) { const s = stickyShift.get(a); if (s) { x -= s.x; y -= s.y; } }
         stickyShift.set(el, { x, y });
       });
     }
     if (doc === document) report.readMs = performance.now() - readStart;
 
-    // iframes showing this site: their own pictures, taken first, the same way.
     const framePictures = new Map();
     for (const f of ownFrames) {
       const c = await copyScreen(f.contentDocument);
@@ -177,14 +126,7 @@ async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables
       report.ownFrames++;
     }
 
-    // ---------- Copying, with the repairs ----------
     const stack = [], paired = new WeakSet(), lateRepairs = [], copyOf = new Map();
-    // A table's columns stay where they are on screen. A table normally works its column widths
-    // out from its text, and the picture's slightly wider text moves every column. The copy is set
-    // to fixed layout, where widths come from the table's column list (<colgroup>) and are never
-    // worked out again. Its column list is replaced by one holding each column's width on screen,
-    // measured on the first row with no merged cells. (Fixed layout would otherwise read the very
-    // first row, which may be a merged heading.)
     const keepTableColumns = (live, copy) => {
       if (css(live).tableLayout !== "auto" || !onScreen(live)) return;
       const row = [...live.rows].find((r) => r.cells.length && [...r.cells].every((c) => c.colSpan === 1));
@@ -202,8 +144,6 @@ async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables
       copy.style.width = live.getBoundingClientRect().width + "px";
       report.tablesKept++;
     };
-    // Text that sits on one line on screen must stay on one line in the copy: the picture's text
-    // can come out a fraction wider, and a fraction is enough to push the last word to a new line.
     const onOneLine = (el) => {
       if (!/^(normal|pre-line|pre-wrap|break-spaces)$/.test(css(el).whiteSpace)) return false;
       if (![...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) return false;
@@ -243,7 +183,6 @@ async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables
         copy.textContent = live.value;
         report.formFixed++;
       } else if (tag === "IFRAME") {
-        // Replaced by a plain box with the iframe's own look: border, size, place in the line.
         lateRepairs.push(() => {
           const cs = css(live);
           const own = framePictures.get(live);
@@ -327,16 +266,15 @@ async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables
       fetch: { placeholderImage: placeholder },
       ...(skipVariables ? { includeStyleProperties: realProperties } : {}),
       filter: (node) => {
-        // Contents of an element with nothing on screen are left out (its copy keeps its size).
         const parent = node.parentNode && node.parentNode.nodeType === 11 ? node.parentNode.host : node.parentNode;
         if (parent && emptied.has(parent)) return false;
-        if (node.nodeType === 1 && (node.id || "").startsWith("__SANDBOX__")) return false; // the library's own helper frame
-        if (node.nodeType === 1 && node.hasAttribute("data-pinpoint-ui")) return false;     // Pinpoint's own widget
+        if (node.nodeType === 1 && (node.id || "").startsWith("__SANDBOX__")) return false;
+        if (node.nodeType === 1 && node.hasAttribute("data-pinpoint-ui")) return false;
         if (node.nodeType !== 3) stack.push(node);
         return true;
       },
       onCloneEachNode: (copy) => {
-        if (paired.has(copy)) return; // an iframe's page is reported twice
+        if (paired.has(copy)) return;
         paired.add(copy);
         repair(stack.length ? stack.pop() : root, copy);
       },
@@ -346,9 +284,6 @@ async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables
       },
     };
     if (inspect && doc === document) {
-      // Inspecting: the copy is laid out as a page in a hidden frame of the window's size, and
-      // the boxes of the elements matching `inspect` are read there and on screen, to see where
-      // the copy's layout differs before it becomes a picture.
       const svg = await ms.domToForeignObjectSvg(root, options);
       const frame = doc.createElement("iframe");
       frame.setAttribute("data-pinpoint-ui", "");
@@ -375,7 +310,6 @@ async ({ targets, outline, padding, maxWidth, debug, prune = true, skipVariables
   const captureMs = performance.now() - t0;
   const W = innerWidth, H = innerHeight;
 
-  // ---------- Saving: the whole screen (outlined) and close-ups cut from the one copy ----------
   const rects = {};
   for (const sel of targets) {
     const el = document.querySelector(sel);

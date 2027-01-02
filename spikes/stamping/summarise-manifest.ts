@@ -1,6 +1,3 @@
-// Stamping spike: merges the manifest pieces of a build with the real readPieces (D-015) and
-// checks the ids are unique. Stops on any broken piece or copies that differ.
-// Usage (from the repo root): node --import tsx spikes/stamping/summarise-manifest.ts <pieces folder> <out file>
 import fs from "node:fs";
 import { readPieces } from "../../packages/build-plugin/src/manifest/read-pieces";
 

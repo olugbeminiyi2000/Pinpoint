@@ -1,19 +1,3 @@
-// Style-isolation spike: checks the test widget on a blank page and on the hostile test page,
-// with every protection on and with each one off in turn, so each check is shown failing.
-// Usage, from the repo root, with serve.ts running:
-//   node --import tsx spikes/style-isolation/check.ts <out folder> [variant ...]
-//
-// Checks, all with real mouse clicks and key presses:
-//   look      The open widget, pictured by Chrome, compared pixel by pixel with the same widget on
-//             a blank page (a pixel differs if a colour channel is off by more than 40 of 255).
-//   app       Every computed style of every app element, with the widget and without it: the
-//             number of elements whose styles differ (0 means the widget changed nothing).
-//   overlays  For each of the app's dialogs and menus, opened first: is the widget on top (the
-//             browser's own hit test at the Comment button finds the widget), can a comment be
-//             typed, does the app's dialog stay open through clicking, typing and Esc, and can
-//             something inside the dialog be picked without pressing it.
-//   fonts     Inter and JetBrains Mono load from Pinpoint's server; the clear-letter option
-//             changes the letters; with the fonts blocked, the system font takes over.
 import fs from "node:fs";
 import path from "node:path";
 import { chromium, type BrowserContext, type Page } from "@playwright/test";
@@ -52,7 +36,6 @@ const overlays = [
   { name: "top-layer toast", opener: "#open-toast", action: "#toast-action", key: "toast" },
 ];
 
-// tsx adds a `__name` helper to named functions; functions sent into a page need it there too.
 const nameHelper = "window.__name = (f) => f;";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const viewport = { width: 1280, height: 800 };
@@ -71,7 +54,6 @@ async function open(ctx: BrowserContext, url: string, opts: Record<string, unkno
   return page;
 }
 
-// The widget's parts, found inside its shadow root (or in the page, without one).
 const partBox = (page: Page, sel: string) =>
   page.evaluate((s) => {
     const host = (window as any).__ppHost as HTMLElement;
@@ -90,7 +72,6 @@ async function clickPart(page: Page, sel: string) {
   await page.waitForTimeout(200);
 }
 
-// Pixel comparison, done in a blank tab with canvases.
 async function compare(a: Buffer, b: Buffer) {
   const page = await browser.newPage();
   await page.evaluate(nameHelper);
@@ -108,7 +89,6 @@ async function compare(a: Buffer, b: Buffer) {
   return result;
 }
 
-// Every computed style of every element that is not the widget's.
 const fingerprint = (page: Page) =>
   page.evaluate(() => {
     const host = (window as any).__ppHost as HTMLElement | undefined;
@@ -116,7 +96,6 @@ const fingerprint = (page: Page) =>
     for (const el of document.querySelectorAll("*")) {
       if (host && (el === host || host.contains(el))) continue;
       const cs = getComputedStyle(el);
-      // Sorted: the browser lists style variables in no fixed order.
       out.push(el.tagName + "|" + [...cs].sort().map((p) => p + ":" + cs.getPropertyValue(p)).join(";"));
     }
     return out;
@@ -139,8 +118,6 @@ async function look(ctx: BrowserContext, url: string, opts: Record<string, unkno
   const page = await open(ctx, url, opts);
   await clickPart(page, '[data-pp="comment"]');
   await page.waitForTimeout(300);
-  // Only the widget's solid parts are compared: the inside of the comment box and of the toolbar,
-  // 12 px in from their edges, away from rounded corners and shadows where the page shows through.
   const shots: Buffer[] = [];
   for (const part of [".panel", ".bar"]) {
     const box = await partBox(page, part);
@@ -187,7 +164,6 @@ async function overlayCheck(ctx: BrowserContext, opts: Record<string, unknown>, 
   await page.click(ov.opener);
   await page.waitForTimeout(300);
   await clickPart(page, '[data-pp="pick"]');
-  // A failed step is a failed check, not a crash: e.g. a missed click that closed the app's dialog.
   const target = await page.locator(ov.action).boundingBox({ timeout: 3000 }).catch(() => null);
   if (target) {
     const t = centre(target);

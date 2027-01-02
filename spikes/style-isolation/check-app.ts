@@ -1,18 +1,3 @@
-// Style-isolation spike: the same checks as check.ts, on a real signed-in app (the real app here), in the
-// Chrome kept open by spikes/pictures/keep-browser.ts.
-// Usage, from the repo root, with serve.ts running (for the fonts and the blank reference page):
-//   SIGNED_IN_SELECTOR='<css>' node --import tsx spikes/style-isolation/check-app.ts <cases.json> <out folder> cdp:<port>
-//
-// cases.json: { "base": "http://localhost:3457", "pages": [ { "name", "path",
-//   "overlays": [ { "name", "open": ["<css to click>", ...], "isOpen": "<css present while open>",
-//                   "pick": "<css of something inside it to pick>" } ] } ] }
-//
-// For each page:
-//   app       Every computed style of every app element and a picture of the screen, read before
-//             the widget is added to the page and again after (idle, then while commenting).
-//   look      The widget's solid parts compared with the same widget on a blank page.
-//   overlays  As in check.ts: opened first, then on top, typing, Esc, picking inside it.
-//   fonts     Whether Inter and JetBrains Mono loaded on this app.
 import fs from "node:fs";
 import path from "node:path";
 import type { Page } from "@playwright/test";
@@ -37,7 +22,6 @@ const ctx = run.context;
 async function open(url: string, withWidget: boolean) {
   const page = await ctx.newPage();
   logSignIn(page);
-  // The app's requests still waiting for an answer: a page waiting on its data is not settled.
   const waiting = new Set<unknown>();
   page.on("request", (r) => { if (["fetch", "xhr"].includes(r.resourceType())) waiting.add(r); });
   page.on("requestfinished", (r) => waiting.delete(r));
@@ -46,11 +30,7 @@ async function open(url: string, withWidget: boolean) {
   if (withWidget) { await page.addInitScript(options); await page.addInitScript(widget); }
   await page.goto(url);
   if (!(await looksSignedIn(page))) throw new Error(`not signed in at ${url}`);
-  // No loading spinner left (up to two minutes), then a moment for opening animations.
   await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, { timeout: 120_000 }).catch(() => {});
-  // Settled: the app's fonts are in, no request is waiting, and the page's element count and
-  // text stay the same for two looks a second apart (up to two minutes). A page still loading
-  // is not a fair "before": its own growth would be counted against the widget.
   await page.evaluate(() => document.fonts.ready);
   const size = () => page.evaluate(() => `${document.getElementsByTagName("*").length}/${document.body.innerText.length}`);
   let last = await size();
@@ -62,10 +42,6 @@ async function open(url: string, withWidget: boolean) {
     last = now;
   }
   if (!settled) console.log(`  (not settled after two minutes: ${waiting.size} requests still waiting)`);
-  // Chrome reads an automatic margin (ml-auto) as it was at the last full layout, which can be
-  // stale ("0px" where the real margin is 370px). Adding any font lays the whole page out again,
-  // and the widget adds two, so the "before" is read after the same kind of full layout: one
-  // font the app never uses.
   await page.evaluate(async (base) => {
     const f = new FontFace("Pinpoint Check Unused", `url(${base}/fonts/inter.woff2)`);
     document.fonts.add(f);
@@ -103,7 +79,6 @@ async function clickPart(page: Page, sel: string) {
   await page.waitForTimeout(250);
 }
 
-// Pixel comparison in a blank tab; pixels inside `skip` rectangles (CSS pixels) are left out.
 async function compare(a: Buffer, b: Buffer, skip: { x: number; y: number; width: number; height: number }[] = [], dpr = 1) {
   const page = await ctx.newPage();
   await page.goto("http://localhost:3470/blank");
@@ -130,8 +105,6 @@ async function compare(a: Buffer, b: Buffer, skip: { x: number; y: number; width
   return r;
 }
 
-// Every element's computed styles, keyed by its place in the page (tag and position under each
-// parent), so an element added elsewhere does not shift the others.
 type Print = Record<string, string>;
 const fingerprint = (page: Page): Promise<Print> =>
   page.evaluate(() => {
@@ -146,8 +119,6 @@ const fingerprint = (page: Page): Promise<Print> =>
     walk(document.documentElement, "html");
     return out;
   });
-// A live app changes by itself (lists loading, animations). Elements that change while the page is
-// read three times without the widget are set aside; the rest are compared.
 function fingerprintDiff(steady: Set<string>, a: Print, b: Print) {
   let changed = 0, example = "";
   for (const key of steady) {
@@ -176,7 +147,6 @@ async function solidParts(page: Page) {
   return shots;
 }
 
-// The reference: the widget on a blank page, in this same browser (same screen scale).
 const refPage = await ctx.newPage();
 await refPage.addInitScript(nameHelper);
 await refPage.addInitScript(options);
@@ -195,7 +165,6 @@ for (const c of cases.pages) {
   const row: Record<string, unknown> = { page: c.name };
   console.log(`\n== ${c.name} (${c.path})`);
 
-  // The app, before and after the widget is added to the same page.
   let page = await open(url, false);
   const prints: Print[] = [];
   for (let i = 0; i < 3; i++) { prints.push(await fingerprint(page)); await page.waitForTimeout(1000); }
@@ -228,7 +197,6 @@ for (const c of cases.pages) {
   console.log(`  screen outside the widget: ${(pixels.differs * 100).toFixed(2)}% of pixels with the widget added, ${(noise.differs * 100).toFixed(2)}% by itself over the same second`);
   console.log(`  look: ${typeof row.look === "number" ? (row.look * 100).toFixed(2) + "%" : row.look} against a blank page; fonts ${JSON.stringify(row.fonts)}`);
 
-  // The app's dialogs and menus, with the widget there from the start (as the loader will be).
   for (const ov of c.overlays) {
     const r: Record<string, unknown> = {};
     const isOpen = (p: Page) => p.evaluate((s) => { const el = document.querySelector(s) as HTMLElement | null; return !!el && el.getClientRects().length > 0; }, ov.isOpen);
@@ -280,4 +248,4 @@ for (const c of cases.pages) {
   results.push(row);
 }
 fs.writeFileSync(path.join(outDir, "results.json"), JSON.stringify(results, null, 1));
-process.exit(0); // the kept Chrome stays open
+process.exit(0);

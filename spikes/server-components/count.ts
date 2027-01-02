@@ -1,11 +1,3 @@
-// Server-component spike, step 1: how much of an app's screen code runs only on the server?
-// Read only. Follows imports from Next's entry files (page, layout, template, not-found,
-// default, loading) and stops at each "use client" file, because everything a client file
-// imports runs in the browser too. Then, for every component use written in server code,
-// finds which component the tag refers to and whether that one runs on the server (its use
-// is then invisible in the browser, D-027) or is a client component (visible).
-//
-// Usage, from the repo root: node --import tsx spikes/server-components/count.ts <app folder>
 import fs from "node:fs";
 import path from "node:path";
 import { parseSync, traverse, types as t } from "@babel/core";
@@ -28,7 +20,7 @@ function resolve(from: string, spec: string): string | null {
   let base: string;
   if (spec.startsWith("@/")) base = path.join(srcDir, spec.slice(2));
   else if (spec.startsWith(".")) base = path.resolve(path.dirname(from), spec);
-  else return null; // a package
+  else return null;
   for (const c of [base, `${base}.tsx`, `${base}.ts`, path.join(base, "index.tsx"), path.join(base, "index.ts")]) {
     if (fs.existsSync(c) && fs.statSync(c).isFile()) return c;
   }
@@ -40,7 +32,7 @@ for (const file of walk(srcDir)) {
   const ast = parseSync(code, { filename: file, babelrc: false, configFile: false, parserOpts: { plugins: ["jsx", "typescript"] } });
   if (!ast) continue;
   const client = ast.program.directives.some((d) => d.value.value === "use client");
-  const imports = new Map<string, string>(); // local name -> source ("pkg:name" for packages)
+  const imports = new Map<string, string>();
   const targets: string[] = [];
   const uses: Array<{ tag: string; local: string }> = [];
   traverse(ast, {
@@ -61,7 +53,7 @@ for (const file of walk(srcDir)) {
     JSXOpeningElement(p) {
       const n = p.node.name;
       const local = t.isJSXIdentifier(n) ? n.name : t.isJSXMemberExpression(n) ? (function first(x: t.JSXMemberExpression["object"]): string { return t.isJSXIdentifier(x) ? x.name : first(x.object); })(n.object) : "";
-      if (!local || /^[a-z]/.test(local) && t.isJSXIdentifier(n)) return; // an element, not a component
+      if (!local || /^[a-z]/.test(local) && t.isJSXIdentifier(n)) return;
       if (local === "Fragment" || local.endsWith("Fragment")) return;
       uses.push({ tag: t.isJSXIdentifier(n) ? n.name : `${local}.…`, local });
     },
@@ -71,7 +63,6 @@ for (const file of walk(srcDir)) {
 }
 const targetsOf = (f: string) => (files.get(f) as unknown as { targets: string[] }).targets;
 
-// Server side: from the entry files, through imports, stopping at client files.
 const server = new Set<string>();
 const stack = [...files.keys()].filter((f) => f.includes(`${path.sep}app${path.sep}`) && ENTRY.test(path.basename(f)) && !files.get(f)!.client);
 while (stack.length) {
@@ -80,7 +71,6 @@ while (stack.length) {
   server.add(f);
   stack.push(...targetsOf(f));
 }
-// Browser side: every client file and everything it imports.
 const browser = new Set<string>();
 const stack2 = [...files.keys()].filter((f) => files.get(f)!.client);
 while (stack2.length) {
@@ -94,7 +84,6 @@ const tsx = [...files.keys()].filter((f) => f.endsWith(".tsx"));
 const serverOnly = tsx.filter((f) => server.has(f) && !browser.has(f));
 const both = tsx.filter((f) => server.has(f) && browser.has(f));
 
-// Each component use written in server code: where does its component run?
 const verdict = { visible: 0, invisibleLocal: 0, invisibleServerFile: 0, packageComponent: 0 };
 const invisibleExamples: string[] = [];
 const packages = new Map<string, number>();
@@ -104,7 +93,7 @@ for (const f of server) {
     const from = info.imports.get(u.local);
     const rel = path.relative(appDir, f).split(path.sep).join("/");
     if (from === undefined) {
-      verdict.invisibleLocal++; // defined in this server file
+      verdict.invisibleLocal++;
       if (invisibleExamples.length < 12) invisibleExamples.push(`${rel}: <${u.tag}> (defined in the same file)`);
     } else if (from.startsWith("pkg:")) {
       verdict.packageComponent++;

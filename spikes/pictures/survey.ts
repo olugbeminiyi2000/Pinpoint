@@ -1,6 +1,3 @@
-// Picture spike: what a page holds that pictures must cope with (charts by how they are drawn,
-// pop-up openers, sticky elements, scrollable areas, fonts), so cases are chosen from facts.
-// A case with "survey": true in take.ts prints this for its page.
 export const surveyScript = String.raw`(() => {
   const all = [...document.querySelectorAll("*")];
   const count = (sel) => document.querySelectorAll(sel).length;

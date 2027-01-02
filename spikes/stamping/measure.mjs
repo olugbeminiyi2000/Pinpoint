@@ -1,5 +1,3 @@
-// Stamping spike: sizes of a Next build's browser files, raw and gzip.
-// Usage: node measure.mjs <app folder> [label]
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";

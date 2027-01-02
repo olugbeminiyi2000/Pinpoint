@@ -1,11 +1,3 @@
-// Component-chain spike: opens a page of a stamped production build in a real Chrome, runs the
-// real chain reader (packages/widget/src/chain/read-chain.ts) on every stamped element, and
-// turns each id back into file and line through the joined manifest.
-//
-// Usage, from the repo root:
-//   node --import tsx spikes/component-chain/probe.ts <url> <manifest.json> <app folder> <out.json> [state file]
-// <app folder> is the scratch copy, read only to tell client files ("use client") from server ones.
-// [state file] is a Playwright sign-in state; without it the page is opened signed out.
 import fs from "node:fs";
 import path from "node:path";
 import { build } from "esbuild";
@@ -23,7 +15,6 @@ const where = (id: string) => {
   return e ? `${e.file}:${e.line} <${e.tag}>${e.component ? ` in ${e.component}` : ""}` : `${id} (not in manifest)`;
 };
 
-// The reader, bundled for the browser exactly as written.
 const bundled = await build({
   entryPoints: [path.resolve("packages/widget/src/chain/read-chain.ts")],
   bundle: true,
@@ -36,30 +27,25 @@ const readerScript = bundled.outputFiles[0]!.text;
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const context = await browser.newContext(statePath ? { storageState: statePath } : {});
 const page = await context.newPage();
-// Errors the page itself prints: a change that breaks the app must not go unnoticed.
 const consoleErrors: string[] = [];
 page.on("console", (message) => {
   if (message.type() === "error") consoleErrors.push(message.text().slice(0, 200));
 });
 page.on("pageerror", (error) => consoleErrors.push(`page error: ${error.message.slice(0, 200)}`));
-// Slow pages keep loading figures for a while: wait until the number of stamped elements has
-// not changed for 5 seconds (at most 3 minutes), rather than for a quiet network.
 await page.goto(url, { waitUntil: "load", timeout: 180_000 });
 const settleStart = Date.now();
 for (let last = -1, sameSince = Date.now(); Date.now() - settleStart < 180_000; await page.waitForTimeout(500)) {
   const count = await page.locator("[data-pp]").count();
-  const busy = await page.locator('[aria-busy="true"]').count(); // a loading spinner is showing
+  const busy = await page.locator('[aria-busy="true"]').count();
   if (count !== last || busy > 0) [last, sameSince] = [count, Date.now()];
   else if (Date.now() - sameSince > 5_000) break;
 }
-// PROBE_CLICK: a CSS selector to click first, such as a button that opens a pop-up (portal).
 if (process.env.PROBE_CLICK) {
   await page.locator(process.env.PROBE_CLICK).first().click();
   await page.waitForTimeout(1_500);
 }
 await page.addScriptTag({ content: readerScript });
 
-// Plain text, not a function: tsx would add helpers to a function that do not exist in the page.
 const IN_PAGE = `(() => {
   const reader = window.ppChain;
   const stamped = [...document.querySelectorAll("[data-pp]")];
@@ -93,13 +79,10 @@ const result = (await page.evaluate(IN_PAGE)) as {
   drawnOnPage: string[];
   title: string;
 };
-// The app replaces its refresh cookie each time it is used and the old one stops working, so
-// the new session is saved back for the next probe.
 if (statePath) await context.storageState({ path: statePath });
 await browser.close();
 if (new URL(page.url()).pathname.includes("login") && statePath) throw new Error(`ended on a sign-in page: ${page.url()}`);
 
-// Which files are client components: their uses are in React's tree in the browser.
 const clientFile = new Map<string, boolean>();
 const isClient = (file: string) => {
   if (!clientFile.has(file)) {
@@ -109,7 +92,6 @@ const isClient = (file: string) => {
   return clientFile.get(file)!;
 };
 
-// Uses written in files that drew something on this page: which never reached React's tree?
 const inTree = new Set(result.inTree);
 const filesOnPage = new Set(result.drawnOnPage.map((id) => manifest.elements[id]?.file).filter((f): f is string => !!f));
 const usesInThoseFiles = Object.entries(manifest.elements).filter(([, e]) => e.kind === "usage" && filesOnPage.has(e.file));
@@ -135,7 +117,6 @@ const summary = {
   },
 };
 
-// The longest chains, written out in full, to check by hand against the source.
 const longest = [...result.chains]
   .sort((a, b) => b.usedAt.length - a.usedAt.length)
   .slice(0, 5)

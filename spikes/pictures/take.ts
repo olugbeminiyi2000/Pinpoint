@@ -1,18 +1,3 @@
-// Picture spike: takes in-browser pictures (modern-screenshot, design.md 7.4) of each case in a
-// cases file, and compares each with Chrome's own screenshot of the same moment, element by element.
-//
-// Usage, from the repo root:
-//   node --import tsx spikes/pictures/take.ts <cases.json> <out folder> [sign-in:<sign-in page url> | cdp:<port>]
-// With sign-in:..., a visible Chrome opens; sign in by hand and the whole run uses that browser
-// (browser.ts says why); with cdp:<port> it uses the Chrome keep-browser.ts keeps open. A case with "survey": true only prints what its page holds (survey.ts).
-//
-// For each case it saves, in <out folder>/<case>/:
-//   reference.png   Chrome's own screenshot (the ground truth)
-//   picture.png     our in-browser picture, lossless, for the comparison
-//   diff.png        the reference faded, with every differing pixel in red
-//   screen.webp     the whole-screen picture as it would be saved (at most 1600 px wide), target outlined
-//   <target>.webp   each close-up as it would be saved (element plus 16 px)
-// and prints, per element, the share of pixels that differ from Chrome's screenshot.
 import fs from "node:fs";
 import path from "node:path";
 import { build } from "esbuild";
@@ -36,12 +21,6 @@ const [casesPath, outDir, session] = process.argv.slice(2);
 if (!casesPath || !outDir) throw new Error("usage: take.ts <cases.json> <out folder> [sign-in:<url>]");
 const spec = JSON.parse(fs.readFileSync(casesPath, "utf8")) as Cases;
 
-// A patch to the picture library, applied when it is bundled. Before copying, the library waits
-// for every image and video under the copied element to load, up to its one time limit (30 s, also
-// used for downloads). An image that is hidden, or lazy and outside the screen, never loads (the
-// browser does not fetch it), so every picture waited the full 30 s on the real app (a hidden lazy logo).
-// Such an image cannot appear in the picture, so the patch waits only for media that can.
-// The build stops if the library's code no longer matches, so the patch never silently lapses.
 let mediaPatchApplied = false;
 const onlyWaitForVisibleMedia = {
   name: "only-wait-for-visible-media",
@@ -62,26 +41,20 @@ const onlyWaitForVisibleMedia = {
   },
 };
 
-// The picture library, bundled for the browser and handed over as text: tsx would add helpers
-// to a function passed to page.evaluate that do not exist in the page.
 const bundled = await build({
   stdin: { contents: "export * from 'modern-screenshot'", resolveDir: process.cwd() },
   bundle: true,
   format: "iife",
   globalName: "modernScreenshot",
   write: false,
-  // PICTURES_NO_MEDIA_PATCH=1 bundles the library as published, to compare.
   plugins: process.env.PICTURES_NO_MEDIA_PATCH ? [] : [onlyWaitForVisibleMedia],
 });
 if (!process.env.PICTURES_NO_MEDIA_PATCH && !mediaPatchApplied) throw new Error("the visible-media patch was not applied: the library file was not found");
 const libraryScript = bundled.outputFiles[0]!.text;
 
-// Runs in the app's page: see capture.js.
 const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const captureScript = fs.readFileSync(path.join(here, "capture.js"), "utf8").replace(/^(\/\/.*\r?\n)+/, "").trim();
 
-// Runs before the app: WebGL canvases keep their drawing, so a copy can read it. Browsers clear a
-// WebGL canvas after showing it unless asked not to; Pinpoint's loader would do this in review builds.
 const keepWebGLDrawings = `(() => {
   const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type, options) {
@@ -90,8 +63,6 @@ const keepWebGLDrawings = `(() => {
   };
 })();`;
 
-// Runs in a blank page: compares two pictures pixel by pixel. A pixel differs when any colour
-// channel differs by more than 40 of 255, which ignores small anti-aliasing differences in text.
 const compareScript = String.raw`async ({ ref, pic, rects, dpr }) => {
   const load = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
   const [a, b] = await Promise.all([load(ref), load(pic)]);
@@ -124,8 +95,6 @@ const toBuffer = (dataUrl: string) => Buffer.from(dataUrl.slice(dataUrl.indexOf(
 const fileName = (sel: string) => sel.replace(/[^a-z0-9-]+/gi, "_").replace(/^_|_$/g, "") || "target";
 
 async function settle(page: Page): Promise<string[]> {
-  // No loading spinner left (up to two minutes: some pages wait on slow calculations), then a
-  // moment for charts to finish their opening animation. Returns what is still loading, if any.
   const done = await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, { timeout: 120_000 }).then(() => true, () => false);
   await page.waitForTimeout(1500);
   if (done) return [];
@@ -143,7 +112,6 @@ async function runStep(page: Page, step: Step) {
     await page.evaluate(({ sel, y }) => (sel === "window" ? window.scrollTo(0, y) : document.querySelector(sel)!.scrollTo(0, y)), { sel, y });
   } else if ("wait" in step) await page.waitForTimeout(step.wait);
   else if ("scrollAll" in step) {
-    // The page and every scrollable area, that share of the way down: long tables and lists.
     await page.evaluate((share) => {
       window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * share);
       for (const el of document.querySelectorAll("*")) {
@@ -158,10 +126,6 @@ async function runStep(page: Page, step: Step) {
 const run = await openRun(session, spec.viewport);
 const results: unknown[] = [];
 for (const c of spec.cases) {
-  // Every case is a new tab in the same browser, so a signed-in run keeps its live cookies. A
-  // sharper screen (scale 2, as on a high-resolution laptop) needs its own browser profile: it
-  // takes the live cookies when it starts and hands them back when it ends, with nothing else
-  // running in between, so no renewed cookie is lost.
   const sharp = c.scale && c.scale !== 1;
   const context = sharp
     ? await run.browser.newContext({ viewport: spec.viewport, deviceScaleFactor: c.scale, storageState: await run.context.storageState() })
@@ -172,7 +136,6 @@ for (const c of spec.cases) {
   if (c.keepWebGL !== false) await page.addInitScript({ content: keepWebGLDrawings });
   const consoleErrors: string[] = [];
   page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));
-  // PICTURES_STAGES=1 prints the picture library's own time for each of its stages.
   if (process.env.PICTURES_STAGES) page.on("console", (m) => m.text().includes("[modern-screenshot]") && console.log("  " + m.text().replace(/\[modern-screenshot\]\[#\d+\] /, "stage: ")));
   await page.goto(spec.base + c.path, { waitUntil: "load" });
   const ready = !run.signedIn || (await looksSignedIn(page));
@@ -196,7 +159,6 @@ ${c.name}: still loading after 2 minutes: ${stillLoading.join(" | ")} (screensho
   try {
     for (const step of c.steps ?? []) await runStep(page, step);
   } catch (e) {
-    // The page has no such opener: say so and go on.
     console.log(`\n${c.name}: SKIPPED, a step could not run (${String(e).split("\n")[0]})`);
     await signInQuiet(page); await page.close();
     if (sharp) { await run.context.addCookies(await context.cookies()); await context.close(); }
@@ -219,7 +181,6 @@ ${c.name}: still loading after 2 minutes: ${stillLoading.join(" | ")} (screensho
     screen: { bytes: number; width: number; height: number; data: string }; picture: string;
   };
   if (c.inspect) {
-    // Where the copy lays out the matching elements, against where they are on screen.
     const { inspected } = shot as unknown as { inspected: { live: number[][]; copy: number[][] } };
     console.log(`
 ${c.name}: ${inspected.live.length} on screen, ${inspected.copy.length} in the copy (left, top, width, height)`);
@@ -230,7 +191,6 @@ ${c.name}: ${inspected.live.length} on screen, ${inspected.copy.length} in the c
   }
   const after = await page.screenshot({ type: "png" });
 
-  // The comparison runs in a blank tab, so the app's page is left exactly as it was.
   const blank = await context.newPage();
   const cmp = (await blank.evaluate(`(${compareScript})(${JSON.stringify({ ref: "data:image/png;base64," + reference.toString("base64"), pic: shot.picture, rects: shot.rects, dpr: shot.dpr })})`)) as {
     sameSize: boolean; size: number[]; whole: number; regions: Record<string, number>; diff: string;
@@ -273,5 +233,4 @@ ${c.name}: ${inspected.live.length} on screen, ${inspected.copy.length} in the c
 }
 if (!run.shared) await run.browser.close();
 fs.writeFileSync(path.join(outDir, "results.json"), JSON.stringify(results, null, 2));
-// A kept Chrome stays open for the next run; this script only lets go of it.
 if (run.shared) process.exit(0);

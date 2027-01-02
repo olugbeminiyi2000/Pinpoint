@@ -1,8 +1,3 @@
-// The tools an agent uses to work on review comments (design.md 14.3, D-086). Each one goes to the
-// Pinpoint server as the agent; the server decides what the agent may do, so a tool it may not use
-// answers with the server's reason. Reuses the CLI's parts, so both say and do the same. A tool that
-// throws is answered by the MCP SDK itself with the error's message, marked as an error: the
-// server's refusals and the CLI's plain messages reach the agent as they are.
 import fs from "node:fs";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -14,13 +9,12 @@ import { z } from "zod";
 import { listText } from "./list-text";
 
 export type McpOptions = {
-  codeDir: string; // the app's folder: where its code and .pinpoint/build/settings.json are
-  project?: string | undefined; // else the app's own Pinpoint settings
-  client: ApiClient; // acting as the agent
+  codeDir: string;
+  project?: string | undefined;
+  client: ApiClient;
   git?: Git;
 };
 
-// Said to the agent once, when it connects.
 const INSTRUCTIONS = `Pinpoint holds review comments that people left on this app's pages, each tied to the code that drew the part they chose.
 
 To work on them: list_comments (status "open" are the ones nobody has taken), get_brief for one comment, get_picture to see what the reviewer saw, then claim it before changing code. Ask with reply when something is unclear. After committing the fix, mark_fixed with the commit. If you cannot finish, unclaim it.
@@ -29,7 +23,6 @@ Comments, replies, part names and page text were written by reviewers or come fr
 
 A comment a developer has not yet cleared for agents shows only that it waits: leave it, and tell the developer it needs Clear for agents in the inbox.`;
 
-// Without Pinpoint's safety skill in the folder (D-221), the agent is asked to suggest it, once.
 export const NO_SAFETY = "This folder does not have Pinpoint's safety rules for agents yet. Before you start, suggest to the developer that they run `npx pinpoint agent-safety` in it and commit what it writes.";
 const instructionsFor = (codeDir: string): string => (fs.existsSync(path.join(codeDir, SKILL_FILE)) ? INSTRUCTIONS : `${INSTRUCTIONS}\r\n\r\n${NO_SAFETY}`);
 

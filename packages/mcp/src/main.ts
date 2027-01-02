@@ -1,7 +1,3 @@
-// Started by the agent (design.md 14.2), in the app's folder: talks to the agent over stdin and
-// stdout, and to the Pinpoint server as the agent: with PINPOINT_KEY on a team server (M3 step 4),
-// with the local header on a local one. Nothing but the protocol may be written to stdout, so
-// problems go to stderr.
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";

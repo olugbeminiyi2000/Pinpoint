@@ -1,10 +1,3 @@
-// `pinpoint upload-build`: sends a review build's manifest to the server (design.md 4.6, D-018,
-// M3 step 7), from the app's folder after `pinpoint-build next build`. CI runs it with a CI key
-// (PINPOINT_KEY); on a local server it needs none.
-//
-// The list goes first; the server answers the pieces it does not have yet, and only those are
-// sent, usually a few dozen per build. Each piece is sent as the exact text in the store, so its
-// fingerprint still matches.
 import fs from "node:fs";
 import path from "node:path";
 import { buildUploadSchema, type BuildAnswer } from "@pinpointjs/shared";

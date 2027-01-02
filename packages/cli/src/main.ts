@@ -1,20 +1,3 @@
-// The `pinpoint` command (design.md 14.6, D-083). Run it in the app's folder:
-//
-//   pinpoint pull [--status open,in_progress] [--kind bug] [--page /products] [--file src/x]
-//   pinpoint pull SAMPLE-12             (one comment, with its pictures)
-//   pinpoint brief SAMPLE-12
-//   pinpoint claim SAMPLE-12            pinpoint unclaim SAMPLE-12
-//   pinpoint reply SAMPLE-12 "text"     pinpoint answer SAMPLE-12 "text"
-//   pinpoint fixed SAMPLE-12 "what was changed" [--commit HEAD]
-//   pinpoint wont-do SAMPLE-12 "why"
-//   pinpoint hook install | remove | run   (Fixes SAMPLE-12 in a commit message, 12.4)
-//   pinpoint agent-safety                  (Claude Code's safety skill and permission rules, D-221)
-//   pinpoint upload-build                  (a review build's manifest, 4.6)
-//   pinpoint deploy --env demo [--commit HEAD]   (what went out, and what is live now, 12.3)
-//
-// Everywhere: --project (else the app's Pinpoint settings), --server (else PINPOINT_SERVER, else
-// this machine), --dir (else the current folder), --agent (recorded as the agent, D-079). A team
-// server needs a key: PINPOINT_KEY (M3 step 4).
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runGit } from "@pinpointjs/line-map";
@@ -93,7 +76,6 @@ export async function run(argv: string[], { env = process.env, cwd = process.cwd
     return command || values.help ? 0 : 1;
   }
   const codeDir = path.resolve(cwd, values.dir ?? ".");
-  // The hook waits at most 5 seconds for the server, so a commit is never held up for long.
   const hookRun = command === "hook" && number === "run";
   const send: Fetch | undefined = fetch ?? (hookRun ? (url, init) => globalThis.fetch(url, { ...init, signal: AbortSignal.timeout(5_000) }) : undefined);
   const client = new ApiClient({ server: values.server ?? env.PINPOINT_SERVER ?? DEFAULT_SERVER, asAgent: values.agent, key: env.PINPOINT_KEY, ...(send ? { fetch: send } : {}) });
@@ -164,7 +146,6 @@ export async function run(argv: string[], { env = process.env, cwd = process.cwd
     case "deploy": {
       const environment = environmentOf(values.env);
       const { answer, previous, read, cut, partial } = await deploy(await ctx(), environment, values.commit ?? "HEAD");
-      // Every line names the server, so a terminal pointing at an old one shows it at once (D-118).
       const at = `Pinpoint at ${client.server}:`;
       const short = answer.commit.slice(0, 7);
       const went =
@@ -194,8 +175,6 @@ export async function run(argv: string[], { env = process.env, cwd = process.cwd
   }
 }
 
-// `pinpoint hook install | remove | run` (12.4, D-113). The hook runs this file with this machine's
-// node by their full paths, so it works from a shell whose PATH has no node.
 async function hook(
   what: string | undefined,
   { codeDir, ctx, print, server, project }: { codeDir: string; ctx: () => Promise<Context>; print: (said: string) => void; server: string; project: string | undefined },
@@ -217,7 +196,6 @@ async function hook(
       return 0;
     }
     case "run":
-      // Never fails a commit: whatever happens, one line, and success.
       try {
         const { links, reminder } = await runHook(await ctx(), runGit);
         const at = `Pinpoint at ${server}:`;
@@ -236,7 +214,6 @@ async function hook(
   }
 }
 
-// Run from the command line: a plain message on a problem, never a stack trace.
 export async function main(): Promise<void> {
   try {
     process.exitCode = await run(process.argv.slice(2));

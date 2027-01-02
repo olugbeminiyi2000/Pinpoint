@@ -1,14 +1,3 @@
-// `pinpoint deploy --env demo` (design.md 12.3, D-118, M3 step 8): run by CI in the app's folder
-// right after the app is put on an environment, with a CI key (PINPOINT_KEY).
-//
-// 1. Asks the server where the environment stands: its live commit and the fix commits waiting.
-// 2. Lists with git the commits that went out: previous..new, or, on the first deploy (or when the
-//    previous commit is not behind the new one, as after a rollback), the newest 1000.
-// 3. Checks which waiting fixes the new commit holds (`git merge-base --is-ancestor`), so a fix
-//    made long before still goes live.
-// 4. Sends it all; the server answers which comments a message fixed and which are now live.
-// A copy of the repository holding only its newest commits (CI's usual quick download) cannot show
-// what went out, so the result says so, for the command to warn (D-120).
 import { deployedEnvironmentSchema, type DeployAnswer, type DeployedEnvironment } from "@pinpointjs/shared";
 import { runGit, type Git } from "@pinpointjs/line-map";
 import { PinpointError, type ApiClient } from "./api-client";
@@ -20,10 +9,8 @@ const MESSAGE_MOST = 10_000;
 export type DeployResult = {
   answer: DeployAnswer;
   previous: string | null;
-  // How many commits were read, and whether there were more than that.
   read: number;
   cut: boolean;
-  // The copy holds only part of the history, so commits that went out may have been missed.
   partial: boolean;
 };
 
@@ -43,7 +30,6 @@ export async function deploy(
   const commit = await fullCommit(ctx.codeDir, given, git);
   const state = await ctx.client.environmentState(ctx.project, environment);
   const previous = state.live_commit;
-  // `--is-ancestor` answers by its exit code: "" when it is, null when not (or unknown here).
   const behind = async (older: string) => (await git(ctx.codeDir, ["merge-base", "--is-ancestor", older, commit])) !== null;
   const since = previous !== null && previous !== commit && (await behind(previous)) ? `${previous}..${commit}` : commit;
   const out = previous === commit ? "" : await git(ctx.codeDir, ["log", `-n${MOST_COMMITS + 1}`, "--format=%H%x00%B%x1e", since]);
